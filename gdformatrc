@@ -1,0 +1,9 @@
+# gdtoolkit config (gdformat). Keep in step with gdtoolkit==4.8.0.
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  .claude: null
+  build: null
+line_length: 100
+safety_checks: null
+use_spaces: null
