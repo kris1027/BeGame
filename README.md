@@ -9,6 +9,10 @@ BeGame is a working title. Plans live in `docs/scope/`, decisions in `docs/specs
    (or set `GODOT_BIN` to your own Godot 4.8.x stable binary).
 2. Install the matching export templates once, only needed for builds:
    in the editor, *Editor > Manage Export Templates > Download and Install*.
+3. Install the GDScript formatter and linter: `brew install pipx`, then
+   `pipx install gdtoolkit==4.8.0`.
+4. Turn on the pre-commit hook (format check and lint on staged `.gd` files):
+   `tools/install_hooks.sh`.
 
 ## Commands
 
@@ -18,8 +22,13 @@ All commands run from the repository root.
 |---|---|
 | `godot --path .` | Play the game |
 | `godot -e --path .` | Open the project in the Godot editor |
-| `tools/check.sh` | Run every check without a window |
+| `tools/check.sh` | Run every check without a window (format, lint, compile, links, 300 frame run) |
+| `godot --headless --path . --script res://tests/test_runner.gd` | Run the unit tests in `tests/` |
+| `gdformat .` | Format every script in place |
 | `tools/build.sh` | Run the checks, then build macOS and Windows into `build/` |
+
+GitHub Actions runs the format check, lint, `tools/check.sh` and the unit tests on every
+push and pull request (`.github/workflows/ci.yml`).
 
 In debug runs, **F3** shows or hides the frame rate display.
 
