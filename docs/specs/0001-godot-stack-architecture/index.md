@@ -45,7 +45,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 | Mac signing | Ad hoc signing (free, no Apple account) | Friends approve the app once by hand. Paid signing can be added later. |
 | Error records | Godot's local log files only | No tracking and no accounts. Friends can send you the log. |
 | Version control | Git, plain files without Git LFS (a large file add on) | Low poly files are small. |
-| Hosting | Public GitHub repository `begame`, MIT licence for your code | Backup and sharing. Publishing needs your clear yes first. |
+| Hosting | Public GitHub repository `BeGame` ([kris1027/BeGame](https://github.com/kris1027/BeGame)), MIT licence for your code | Backup and sharing. Created on 2026-12-18 with your yes; renamed from `begame` the same day. |
 
 ### Project layout
 
