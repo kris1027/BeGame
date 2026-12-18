@@ -23,7 +23,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | done |
-| 2 | Coding standards & tooling | Foundation | planned |
+| 2 | Coding standards & tooling | Foundation | in-progress |
 | 3 | Game data model | Foundation | planned |
 | 4 | Art style & UI foundation | Foundation | planned |
 | 5 | Walking & camera | Release 1 | planned |
@@ -54,11 +54,13 @@ Choose what the game is built with and set up an empty project that runs. This i
 
 Spec [0001](../specs/0001-godot-stack-architecture/index.md) · code in `project.godot`, `main/`, `debug/`, `tools/`
 
-### 2. Coding standards & tooling
+### 2. Coding standards & tooling · in-progress
 Write down how the project is organised, then install the checks that keep it tidy.
 **Done when:** root `AGENTS.md` describes the real project, and the formatting and code checks run clean.
 - [ ] Capture conventions and tooling choices: `/audit`
-- [ ] Install the tooling: `/develop tooling`
+- [x] Install the tooling: `/develop tooling`
+
+Code in `gdformatrc`, `gdlintrc`, `tools/check.sh`, `tools/hooks/`, `tests/`, `.github/workflows/ci.yml`
 
 ### 3. Game data model · needs a decision
 Decide how the game describes its world: player, vehicles, people, weapons, wanted level, money and mission progress. Getting this right early makes saving and new content cheap to add.
