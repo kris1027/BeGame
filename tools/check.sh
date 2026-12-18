@@ -7,19 +7,25 @@ source "$(dirname "$0")/lib.sh"
 
 MAX_FILE_BYTES=$((10 * 1024 * 1024))
 
-step "1/4 Godot version and import"
+step "1/5 Format and lint (gdtoolkit)"
+command -v gdformat >/dev/null 2>&1 && command -v gdlint >/dev/null 2>&1 \
+  || fail "gdformat or gdlint not found. Install them with 'pipx install gdtoolkit==4.8.0'."
+gdformat --check . || fail "Some scripts need formatting. Run 'gdformat .' to fix them."
+gdlint . || fail "gdlint found problems (see above)."
+
+step "2/5 Godot version and import"
 require_godot_48
 "$GODOT" --headless --path . --import >"$LOG_DIR/import.log" 2>&1 \
   || fail "Import exited with an error. Log: $LOG_DIR/import.log"
 scan_log "$LOG_DIR/import.log" "Import"
 
-step "2/4 Every script compiles"
+step "3/5 Every script compiles"
 "$GODOT" --headless --path . --script res://tools/check_scripts_compile.gd \
   >"$LOG_DIR/compile.log" 2>&1 || { cat "$LOG_DIR/compile.log"; fail "Some scripts do not compile."; }
 grep -E '^scripts checked' "$LOG_DIR/compile.log"
 scan_log "$LOG_DIR/compile.log" "Compile check"
 
-step "3/4 File links, file sizes, debug paths"
+step "4/5 File links, file sizes, debug paths"
 python3 tools/check_godot_project.py . || fail "Broken file links (see above)."
 
 # Files in git when this is a repo, otherwise every project file.
@@ -49,7 +55,7 @@ debug_refs="$(printf '%s\n' "$files" \
 [[ -z "$debug_refs" ]] || fail "Only main/main.gd may name res://debug:"$'\n'"$debug_refs"
 echo "No res://debug path outside main/main.gd"
 
-step "4/4 Main scene runs for 300 frames"
+step "5/5 Main scene runs for 300 frames"
 "$GODOT" --headless --path . --quit-after 300 >"$LOG_DIR/run_headless.log" 2>&1 \
   || fail "Main scene exited with an error. Log: $LOG_DIR/run_headless.log"
 scan_log "$LOG_DIR/run_headless.log" "Headless run"
