@@ -1,0 +1,8 @@
+# Godot's own cache, rebuilt on import
+.godot/
+# Finished builds
+build/
+# macOS
+.DS_Store
+# Personal Claude Code settings
+.claude/settings.local.json

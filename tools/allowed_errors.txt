@@ -1,0 +1,4 @@
+# Known harmless Godot error lines. One per line: the exact text to ignore,
+# then " # " and the reason. Lines starting with # are comments.
+# Example:
+# ERROR: Some harmless engine message # why it is safe to ignore

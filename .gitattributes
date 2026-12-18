@@ -1,0 +1,23 @@
+# Text files keep LF line endings on every system
+* text=auto eol=lf
+
+# Models, images, sounds and fonts are binary
+*.glb binary
+*.gltf binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.woff2 binary
+*.exr binary
+*.hdr binary
+*.res binary
+*.scn binary
+*.tpz binary
+*.zip binary
