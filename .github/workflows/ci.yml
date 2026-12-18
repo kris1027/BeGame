@@ -1,4 +1,4 @@
-# Runs the same checks as your Mac on every push and pull request:
+# Runs the same checks as your Mac on pull requests and on pushes to main:
 # format check, lint, tools/check.sh and the unit tests, on Linux with Godot 4.8 headless.
 name: CI
 
