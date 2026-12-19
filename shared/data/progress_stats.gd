@@ -1,7 +1,8 @@
 class_name ProgressStats
 extends RefCounted
-## The player's lifetime stats. Nothing public can lower them, and changing them
-## emits no signal. `PlayerProgress` owns exactly one, for its whole life.
+## The player's lifetime stats. Nothing a feature calls can lower them, and
+## changing them emits no signal. `PlayerProgress` owns exactly one, for its
+## whole life.
 
 var _cars_stolen := 0
 var _distance_driven_m := 0.0
@@ -57,15 +58,8 @@ func get_times_wasted() -> int:
 	return _times_wasted
 
 
-## Sets every stat back to 0. Used when a new game starts.
-func reset() -> void:
-	_cars_stolen = 0
-	_distance_driven_m = 0.0
-	_times_busted = 0
-	_times_wasted = 0
-
-
-## Copies every stat from `other`. Used when a new game or a load is applied.
+## Copies every stat from `other`. Only `PlayerProgress` calls this, when a new
+## game or a load is applied; features never do.
 func copy_from(other: ProgressStats) -> void:
 	if other == null:
 		push_error("ProgressStats.copy_from: other is null")

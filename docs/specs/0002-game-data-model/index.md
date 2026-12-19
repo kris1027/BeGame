@@ -5,7 +5,7 @@
 
 ## Summary
 
-Cars and weapons are described in small data files (Godot `.tres` resources) inside `shared/data/`, and the game finds them on its own when it starts, so adding a car means adding one file and no code. Everything the player earns (money, weapons and ammo, finished missions, stats) lives in one `PlayerProgress` object that `main` creates and hands to the features that need it. That object can turn itself into plain data and back, so the later save feature only has to write that data to a file. This feature builds the shared types, two sample cars, three sample weapons, the progress object and their tests.
+Cars and weapons are described in small data files (Godot `.tres` resources) inside `shared/data/`, and the game finds them on its own when it starts, so adding a car means adding one file and no code. Everything the player earns (money, weapons and ammo, finished missions, stats) lives in one `PlayerProgress` object that `main` creates and hands to the features that need it (weapons and stats sit in two small objects it owns, reached with `get_weapons()` and `get_stats()`). That object can turn itself into plain data and back, so the later save feature only has to write that data to a file. This feature builds the shared types, two sample cars, three sample weapons, the progress object and their tests.
 
 ## Requirements
 
@@ -25,9 +25,9 @@ Cars and weapons are described in small data files (Godot `.tres` resources) ins
 - **AC-7**: The player holds at most one weapon per slot. `get_weapons().give_weapon(id, ammo)` returns `true` when anything changed. Giving the weapon already in that slot adds ammo, capped at its `max_ammo` (returns `false` when already at the cap). Giving a different weapon of the same slot replaces it, and its ammo becomes the given amount, capped. Weapons that use no ammo (`magazine_size` 0, like fists) always hold 0 ammo. `use_ammo()` never goes below 0 and returns `false` when there is not enough or the slot is empty.
 - **AC-8**: `complete_mission(id)` records an id once. Completing it again changes nothing and emits nothing.
 - **AC-9**: Stats (`cars_stolen`, `distance_driven_m`, `times_busted`, `times_wasted`) only go up. The three counters go up by exactly `count` per call (1 when left out), and a `count` of 0 or less is refused with `push_error`. `add_distance_driven()` refuses a value of 0 or less, NaN or infinity with `push_error` and changes nothing. Stat changes emit no signal.
-- **AC-10**: Every real change to money, a weapon slot, ammo or completed missions emits its typed signal exactly once, carrying the new value. A call that changes nothing emits nothing. The one exception: `start_new_game()` and a successful `from_dict()` emit a full refresh (money, then each slot's weapon and ammo in slot order), so listeners redraw everything.
+- **AC-10**: Every real change to money, a weapon slot, ammo or completed missions emits its typed signal exactly once (money and missions on `PlayerProgress`, slots and ammo on `get_weapons()`), carrying the new value. A call that changes nothing emits nothing. A new or replacing weapon always emits `weapon_changed` then `ammo_changed`, even when the ammo number did not change (fists into an empty slot emit `ammo_changed(slot, 0)`). The one exception: `start_new_game()` and a successful `from_dict()` emit a full refresh (money, then each slot's weapon and ammo in slot order), so listeners redraw everything.
 - **AC-11**: `to_dict()`, then `JSON.stringify()`, `JSON.parse_string()` and `from_dict()` into a fresh `PlayerProgress` gives back equal money, weapons, ammo, completed missions and stats (distance within 0.001 m).
-- **AC-12**: `from_dict()` refuses data that is not a dictionary, has a missing or wrong typed field, a `version` that is not a whole number from 1 to 1, a negative number, a duplicate or empty mission id, or is called before `setup()`. It returns a message naming the problem and leaves the current progress untouched.
+- **AC-12**: `from_dict()` refuses data that is not a dictionary, has a missing or wrong typed field, a `version` that is not a whole number from 1 to 1, a negative number, a duplicate or empty mission id, or is called before `setup()`. It returns a message naming the problem, logs it with `push_error`, and leaves the current progress untouched.
 - **AC-13**: `from_dict()` drops a weapon whose id is no longer in `GameData`, and a weapon whose slot is already taken by an earlier entry, each with a `push_warning` naming the id, and loads the rest. Money and ammo above their caps are clamped to the cap.
 - **AC-14**: `main` creates a `GameData` and a `PlayerProgress` at start, starts a new game, and prints `GameData: N vehicles, M weapons`. Running the main scene and the exported builds logs no errors, and both counts are above 0 (an empty folder is reported as a problem, which catches a build that left the data out).
 
@@ -169,7 +169,7 @@ Ammo rules: 0 to that weapon's `max_ammo`, and always 0 for a weapon with `magaz
 **Reading rules for `from_dict()`** (`ProgressCodec.decode_into()`), checked in this order, refusing on the first failure:
 1. `setup()` was called, and the data is a `Dictionary`.
 2. All five top level keys are present (`version`, `money`, `weapons`, `completed_missions`, `stats`), and all four `stats` keys. Extra keys are ignored, so a newer minor addition does not break an older read.
-3. Every whole number field (`version`, `money`, the three counters) is an `int`, or a `float` that is finite and holds a whole number. JSON returns every number as a float. A float is range checked before conversion, so `1e30` is refused rather than wrapped.
+3. Every whole number field (`version`, `money`, the three counters) is an `int`, or a `float` that is finite and holds a whole number. JSON returns every number as a float. A float is range checked before conversion: anything beyond 2^53 (`ProgressCodec.MAX_WHOLE`, the biggest whole number a float holds exactly) is refused, so `1e30` is refused rather than wrapped. Counters have no cap of their own.
 4. `version` is from 1 to `DATA_VERSION` (1).
 5. No number is negative. `distance_driven_m` is a finite float or int.
 6. `weapons` is an array of dictionaries, each with a `String` `id` and a whole number `ammo`, 0 or more (checked here, with its entry, by the rule in step 3). `completed_missions` is an array of non empty `String`s with no duplicates.
@@ -225,7 +225,7 @@ That is 13 public methods, under the lint cap.
 | `use_ammo(slot, rounds)` | `WeaponData.Slot`, `int` | `bool` | rounds ≤ 0: `push_error`, `false`; empty slot, a weapon with no ammo, or too few rounds: `false`, no error |
 | `get_weapon_id(slot)` / `get_ammo(slot)` | `WeaponData.Slot` | `StringName` (`&""` when empty) / `int` (0 when empty) | |
 | `clear_weapons()` | none | `void` | for each filled slot in slot order: empties it, emits `weapon_changed(slot, &"")` then `ammo_changed(slot, 0)` (feature 14 decides what to give back) |
-| `copy_from(other)` | `ProgressWeapons` | `void` | used when a load or new game is applied; emits the full slot refresh |
+| `copy_from(other)` | `ProgressWeapons` | `void` | only `PlayerProgress` calls it, when a load or new game is applied; emits the slot part of the full refresh |
 
 **`ProgressStats`**:
 
@@ -234,8 +234,7 @@ That is 13 public methods, under the lint cap.
 | `add_car_stolen(count = 1)`, `add_busted(count = 1)`, `add_wasted(count = 1)` | `int` | `void` | count ≤ 0: `push_error`, nothing changes |
 | `add_distance_driven(metres)` | `float` | `void` | ≤ 0, NaN or infinity: `push_error`, nothing changes |
 | `get_cars_stolen()`, `get_times_busted()`, `get_times_wasted()`, `get_distance_driven_m()` | none | `int` / `float` | |
-| `reset()` | none | `void` | sets all to 0 |
-| `copy_from(other)` | `ProgressStats` | `void` | used when a load or new game is applied |
+| `copy_from(other)` | `ProgressStats` | `void` | only `PlayerProgress` calls it, when a load or new game is applied |
 
 **`ProgressCodec`** (static functions only, no state):
 
@@ -244,7 +243,7 @@ That is 13 public methods, under the lint cap.
 | `encode(progress)` | `PlayerProgress` | the version 1 `Dictionary`, built only from public getters |
 | `decode_into(data, game_data, target)` | `Variant`, `GameData`, a fresh `PlayerProgress` already `setup()` | `String` problem, empty on success; fills `target` through its public methods |
 
-**How `start_new_game()` and `from_dict()` stay all or nothing**: each builds a fresh `PlayerProgress` (set up with the same `GameData`, no listeners), fills it through the normal public methods (so the caps and slot rules are the same code: `NewGameData.fill_into(target, game_data)` for a new game, `ProgressCodec.decode_into()` for a load, and stats are filled with the `add_*` functions so nothing public can lower them), and only on success copies its money, missions, stats and slots into `self` through the other object's getters and `copy_from()`. Then it emits the full refresh: `money_changed`, then for every `Slot` in enum order `weapon_changed` then `ammo_changed` (empty slots report `&""` and 0). `mission_completed` is not emitted for loaded missions, because that signal means "just finished".
+**How `start_new_game()` and `from_dict()` stay all or nothing**: each builds a fresh `PlayerProgress` (set up with the same `GameData`, no listeners), fills it through the normal public methods (so the caps and slot rules are the same code: `NewGameData.fill_into(target, game_data)` for a new game, `ProgressCodec.decode_into()` for a load, and stats are filled with the `add_*` functions so nothing public can lower them), and only on success a private `_apply_from(other)` sets this object's own money and missions from the other object's getters and calls `copy_from()` on its stats and weapons. The full refresh is sent once, in this order: `PlayerProgress` emits `money_changed`, then `ProgressWeapons.copy_from()` emits, for every `Slot` in enum order, `weapon_changed` then `ammo_changed` (empty slots report `&""` and 0). `mission_completed` is not emitted for loaded missions, because that signal means "just finished".
 
 **`main/main.gd`** additions:
 - Constants `VEHICLES_DIR := "res://shared/data/vehicles/"`, `WEAPONS_DIR := "res://shared/data/weapons/"`, `NEW_GAME_PATH := "res://shared/data/new_game.tres"`.
@@ -274,9 +273,10 @@ That is 13 public methods, under the lint cap.
 
 - A definition resource is never changed while the game runs. Anything that changes per car or per player lives on a node or in `PlayerProgress`.
 - Ids are unique within their kind and match `^[a-z0-9_]+$`. A car and a weapon may share an id, but should not.
-- Money stays between 0 and `MONEY_CAP`. Ammo stays between 0 and the weapon's `max_ammo`. Stats never go down.
+- Money stays between 0 and `MONEY_CAP`. Ammo stays between 0 and the weapon's `max_ammo`. Stats never go down: nothing a feature calls lowers a stat. A load fills a fresh object through `add_*`, and `copy_from()` (on stats and weapons) is called only by `PlayerProgress` when it applies a new game or a load.
 - At most one weapon per slot, and every held weapon id exists in `GameData`.
 - `start_new_game()` and `from_dict()` either apply everything or nothing.
+- Every refusal at a public function logs exactly one `push_error`. Private helpers (the loader's quiet inserts, `fill_into()`, `decode_into()`) return the problem without logging, and the public caller logs it once.
 - Only `main` creates `GameData` and `PlayerProgress`. No autoload holds them, and `Events` does not carry progress changes.
 
 ### Security model
@@ -290,16 +290,16 @@ No environment variables or credentials. The only fixed settings are the two fol
 ### Critical test scenarios
 
 - Happy path: load the shipped folders with no problems, get `sedan` and `pistol` by id, instantiate and `free()` their scenes, start a new game, earn money, pick up the pistol, finish a mission, add stats, go through `to_dict()` → JSON → `from_dict()` and compare, verifies **AC-1**, **AC-2**, **AC-5**, **AC-11**
-- Bad data: loading `tests/fixtures/data/` returns one problem each for the negative top speed, the missing scene, the later duplicate id and the weapon in the vehicles folder, and the good fixture still loads; `add_vehicle()` reports the same through its return value, verifies **AC-3**
+- Bad data: loading `tests/fixtures/data/` returns one problem each for the negative top speed, the missing scene, the later duplicate id and the weapon in the vehicles folder, and the good fixture still loads; `add_vehicle()` returns the same problem and logs it once, verifies **AC-3**
 - Unknown id: `has_vehicle(&"nope")` is `false`; `get_vehicle(&"nope")` is `null`, verifies **AC-4**
 - Money edges: spending more than you have returns `false`; a penalty larger than your money leaves 0; adding past the cap stops at the cap; 0 or less is refused, verifies **AC-6**
 - Slots: a second pistol adds ammo up to 120, then returns `false` at the cap; an `smg` does not touch the pistol; a new `HANDGUN` weapon would replace the pistol; fists hold 0 ammo; `use_ammo` with too few rounds returns `false`, verifies **AC-7**
 - Signals: count emissions per call; a refused spend, a gift at the cap and a repeated mission emit nothing; `start_new_game` emits the full refresh, verifies **AC-8**, **AC-10**
-- Stats: counters go up by 1; distance of 0, negative, NaN and infinity is refused, verifies **AC-9**
+- Stats: counters go up by 1 by default and by `count` when given; a count of 0 or less, and a distance of 0, negative, NaN or infinity, are refused; nothing public lowers a stat, verifies **AC-9**
 - Untrusted data: version 2, version 1.5, money as a string, money of `1e30`, a negative ammo, a missing `stats` key, a duplicate mission and a call before `setup()` are each refused with progress unchanged; a removed weapon id and a second weapon in one slot are dropped and the rest loads; ammo of 9999 is clamped to the cap, verifies **AC-12**, **AC-13**
 - Startup: the main scene run in `tools/check.sh` and the exported runs in `tools/build.sh` print both counts above 0 and log no errors, verifies **AC-14**
 
-Tests prefer the paths that report through return values (`validate()`, `add_vehicle()`, `load_folders()`, `has_*()`, `from_dict()`) over those that call `push_error`. The few that must hit a `push_error` path (AC-4, AC-6, AC-9) check that nothing changed; the unit test runner counts failures, not error lines, so they still pass. Run `godot --headless --path . --import` before the test runner so the new class names resolve.
+Tests check behaviour through return values (`validate()`, `add_vehicle()`, `load_folders()`, `has_*()`, `from_dict()`) and state. Many refusals also call `push_error` (AC-3, AC-4, AC-6, AC-9, AC-12); those tests check that nothing changed, and that a problem came back, never its exact wording; the unit test runner counts failures, not error lines, so they still pass. Run `godot --headless --path . --import` before the test runner so the new class names resolve.
 
 ## Build plan
 
@@ -310,9 +310,9 @@ Ordered Skateboard style: first the smallest whole thing that proves "a car is j
 3. Create `GameData` (`load_folders()` returning problems, `add_*`, `has_*`, `get_*`, `all_*`), the fixture files in `tests/fixtures/data/`, and `tests/test_game_data.gd`, satisfies **AC-1**, **AC-2**, **AC-3**, **AC-4**
 4. Wire `main/main.gd` to create and load `game_data` and print the counts; run `tools/check.sh` and `tools/build.sh` to prove the exported builds find both folders, satisfies **AC-14**
 5. Prove AC-1 by hand: copy `sedan.tres` to a third file with a new id, start the game, confirm the vehicle count goes up, then delete the copy, satisfies **AC-1**
-6. Create `ProgressStats`, `NewGameData`, `new_game.tres` and `PlayerProgress` (money, slots with `OwnedWeapon`, missions, signals, `start_new_game()` with its all or nothing apply), plus `tests/test_player_progress.gd`, satisfies **AC-5**, **AC-6**, **AC-7**, **AC-8**, **AC-9**, **AC-10**
+6. Create `ProgressStats`, `OwnedWeapon`, `ProgressWeapons`, `NewGameData` (with `fill_into()`), `new_game.tres` and `PlayerProgress` (money, missions, signals, `get_weapons()`, `get_stats()`, `start_new_game()` with its all or nothing apply), plus `tests/test_player_progress.gd`, satisfies **AC-5**, **AC-6**, **AC-7**, **AC-8**, **AC-9**, **AC-10**
 7. Create `ProgressCodec` and `PlayerProgress.to_dict()` / `from_dict()` following the reading rules, plus `tests/test_progress_codec.gd` including the JSON round trip, satisfies **AC-10**, **AC-11**, **AC-12**, **AC-13**
-8. Wire `main` to create `progress`, call `setup()` and `start_new_game()` from `new_game.tres`, satisfies **AC-5**, **AC-14**
+8. Wire `main` to create a `PlayerProgress`, call `setup()` and `start_new_game()` from `new_game.tres`, and keep it in `progress` only when that succeeds, satisfies **AC-5**, **AC-14**
 9. Run `gdformat --check . && gdlint .`, the import plus unit tests, and `tools/check.sh`, all clean, satisfies **AC-2**, **AC-3**, **AC-14**
 
 ## Consequences
@@ -329,7 +329,7 @@ Ordered Skateboard style: first the smallest whole thing that proves "a car is j
 - The folder scan means there is no list saying which cars exist. To turn a car off you move or delete its file.
 - Car handling fields are a first guess. Feature 7 will add fields and may rename or drop some, so sample values will be retuned.
 - A weapon removed from the game is dropped from old progress with only a warning, so a player could lose a gun after you remove it.
-- Three progress classes instead of one is more files to read, a cost of the lint cap.
+- Four progress classes (plus the small `OwnedWeapon`) instead of one is more files to read, a cost of the lint cap and the 200 line aim. Callers take one extra step for weapons (`progress.get_weapons().give_weapon(...)`), the same step stats already need.
 - Placeholder boxes are throwaway work, replaced in feature 4.
 
 **Neutral**:
@@ -339,8 +339,8 @@ Ordered Skateboard style: first the smallest whole thing that proves "a car is j
 ## Follow-up
 
 - [ ] Feature 7 (arcade driving) extends `VehicleData` with its handling fields and replaces the placeholder car scenes; changes beyond adding fields go back through `/architect`.
-- [ ] Feature 12 (guns) uses `WeaponData` and `PlayerProgress` ammo; the magazine count stays on the player node.
-- [ ] Feature 14 (wasted and busted) decides what `clear_weapons()` gives back and what `take_penalty()` charges.
+- [ ] Feature 12 (guns) uses `WeaponData` and the ammo in `progress.get_weapons()`; the magazine count stays on the player node.
+- [ ] Feature 14 (wasted and busted) decides what `get_weapons().clear_weapons()` gives back and what `take_penalty()` charges.
 - [ ] Feature 15 (mission system) decides mission data and starts checking ids passed to `complete_mission()`.
 - [ ] Save and load (deferred) writes `to_dict()` as JSON under `user://` and never saves progress as a `.tres`.
 - [ ] The rule "never change a loaded definition at runtime" belongs in root `AGENTS.md` `## Rules` once built (`/sync` owns that edit).

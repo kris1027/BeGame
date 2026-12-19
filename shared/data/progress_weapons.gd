@@ -91,7 +91,8 @@ func clear_weapons() -> void:
 
 ## Copies every slot from `other`, then emits the full refresh: for every slot
 ## in slot order, `weapon_changed` then `ammo_changed` (empty slots report
-## `&""` and 0). Used when a load or new game is applied.
+## `&""` and 0). Only `PlayerProgress` calls this, when a new game or a load
+## is applied; features never do.
 func copy_from(other: ProgressWeapons) -> void:
 	if other == null:
 		push_error("ProgressWeapons.copy_from: other is null")
