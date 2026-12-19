@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NewGameData" format=3]
+
+[ext_resource type="Script" path="res://shared/data/new_game_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://shared/data/weapon_data.gd" id="2_weapon"]
+[ext_resource type="Resource" path="res://shared/data/weapons/fists.tres" id="3_fists"]
+
+[resource]
+script = ExtResource("1_script")
+start_money = 0
+start_weapons = Array[ExtResource("2_weapon")]([ExtResource("3_fists")])

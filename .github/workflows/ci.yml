@@ -52,7 +52,10 @@ jobs:
         run: |
           set -euo pipefail
           "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd 2>&1 | tee test.log
-          if grep -E '^[[:space:]]*(SCRIPT ERROR:|ERROR:|Parse Error)' test.log; then
+          # Plain "ERROR:" lines are expected: tests feed bad input on purpose and the
+          # game refuses it with push_error. Fail only on script errors, parse errors
+          # and test failures (the runner logs those as "ERROR: FAIL ...").
+          if grep -E '^[[:space:]]*(SCRIPT ERROR:|Parse Error|ERROR: FAIL)' test.log; then
             echo "Errors in the test log (see above)." >&2
             exit 1
           fi

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://shared/data/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://shared/data/placeholders/smg_pickup.tscn" id="2_pickup"]
+[ext_resource type="PackedScene" path="res://shared/data/placeholders/smg_held.tscn" id="3_held"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"smg"
+display_name = "SMG"
+slot = 2
+damage = 15.0
+shots_per_second = 10.0
+automatic = true
+magazine_size = 30
+max_ammo = 300
+reload_seconds = 1.8
+range_m = 30.0
+spread_degrees = 4.0
+pickup_scene = ExtResource("2_pickup")
+held_scene = ExtResource("3_held")

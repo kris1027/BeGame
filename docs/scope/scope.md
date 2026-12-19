@@ -24,7 +24,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---------|-------|--------|
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
-| 3 | Game data model | Foundation | planned |
+| 3 | Game data model | Foundation | done |
 | 4 | Art style & UI foundation | Foundation | planned |
 | 5 | Walking & camera | Release 1 | planned |
 | 6 | Starter city blocks | Release 1 | planned |
@@ -62,10 +62,18 @@ Write down how the project is organised, then install the checks that keep it ti
 
 Code in `gdformatrc`, `gdlintrc`, `tools/check.sh`, `tools/hooks/`, `tests/`, `.github/workflows/ci.yml`
 
-### 3. Game data model · needs a decision
+### 3. Game data model · done
 Decide how the game describes its world: player, vehicles, people, weapons, wanted level, money and mission progress. Getting this right early makes saving and new content cheap to add.
 **Done when:** a new car or weapon can be added as data without changing game code, and all progress lives in one place that save and load can use later.
-- [ ] Design it (spec): `/architect game data model`
+- [x] Design it (spec): `/architect game data model`
+- [x] Build it: `/develop game data model`
+  - [x] Car and weapon data types, placeholder scenes and sample files (AC-2, AC-3)
+  - [x] `GameData` catalog found by folder scan, wired into `main` and proven in the exported builds (AC-1, AC-3, AC-4, AC-14)
+  - [x] `PlayerProgress` with money, weapon slots, missions, stats and signals, started from `new_game.tres` (AC-5 to AC-10)
+  - [x] Progress to and from plain data with safe reading rules and a JSON round trip test (AC-10 to AC-13)
+- [x] Verify it: `/check verify game data model`
+
+Spec [0002](../specs/0002-game-data-model/index.md) · code in `shared/data/`, `main/main.gd`, `tests/`
 
 ### 4. Art style & UI foundation · needs a decision
 Set the colors, scale, lighting and screen text style, and choose asset packs that look right together.

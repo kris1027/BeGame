@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="VehicleData" format=3]
+
+[ext_resource type="Script" path="res://shared/data/vehicle_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://shared/data/placeholders/sedan.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fixture_car"
+display_name = "Fixture car"
+scene = ExtResource("2_scene")
+max_health = 500.0
+mass_kg = 1000.0
+top_speed = 30.0
+acceleration = 5.0
+grip = 1.0
+handbrake_grip = 0.5

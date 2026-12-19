@@ -68,5 +68,6 @@ MCP servers: godot (`@coding-solo/godot-mcp`, configured; predates 4.8, so `tool
 ## Context files
 
 <!-- Nested AGENTS.md files are listed here as they are created -->
+- [shared/data/AGENTS.md](shared/data/AGENTS.md): car and weapon definitions, the `GameData` catalog and `PlayerProgress`
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
