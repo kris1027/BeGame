@@ -44,9 +44,11 @@ func _create_game_data() -> void:
 	if new_game == null:
 		push_error("Main: %s did not load as NewGameData, no game started" % NEW_GAME_PATH)
 		return
-	progress = PlayerProgress.new()
-	progress.setup(game_data)
-	progress.start_new_game(new_game)
+	var fresh := PlayerProgress.new()
+	fresh.setup(game_data)
+	# start_new_game() logs its own problem; only a started progress is handed out.
+	if fresh.start_new_game(new_game):
+		progress = fresh
 
 
 func _add_debug_helpers() -> void:

@@ -13,10 +13,10 @@ const MELEE := WeaponData.Slot.MELEE
 func test_new_game_from_shipped_file() -> bool:
 	var progress := Shipped.started_progress()
 	expect_eq(progress.get_money(), 0, "money")
-	expect_eq(progress.get_weapon_id(MELEE), &"fists", "melee slot holds fists")
-	expect_eq(progress.get_ammo(MELEE), 0, "fists hold no ammo")
-	expect_eq(progress.get_weapon_id(HANDGUN), &"", "handgun slot empty")
-	expect_eq(progress.get_weapon_id(AUTOMATIC), &"", "automatic slot empty")
+	expect_eq(progress.get_weapons().get_weapon_id(MELEE), &"fists", "melee slot holds fists")
+	expect_eq(progress.get_weapons().get_ammo(MELEE), 0, "fists hold no ammo")
+	expect_eq(progress.get_weapons().get_weapon_id(HANDGUN), &"", "handgun slot empty")
+	expect_eq(progress.get_weapons().get_weapon_id(AUTOMATIC), &"", "automatic slot empty")
 	expect_eq(progress.get_completed_missions(), [] as Array[StringName], "no missions")
 	_expect_zero_stats(progress.get_stats())
 	return true
@@ -28,13 +28,13 @@ func test_new_game_resets_and_refreshes() -> bool:
 	var progress := Shipped.started_progress()
 	var stats := progress.get_stats()
 	progress.add_money(500)
-	progress.give_weapon(&"pistol", 30)
+	progress.get_weapons().give_weapon(&"pistol", 30)
 	progress.complete_mission(&"intro")
 	stats.add_car_stolen()
 	var log := Shipped.record_signals(progress)
 	expect_true(progress.start_new_game(Shipped.new_game()), "start_new_game succeeds")
 	expect_eq(progress.get_money(), 0, "money reset")
-	expect_eq(progress.get_weapon_id(HANDGUN), &"", "pistol gone")
+	expect_eq(progress.get_weapons().get_weapon_id(HANDGUN), &"", "pistol gone")
 	expect_true(not progress.has_completed(&"intro"), "missions reset")
 	expect_true(progress.get_stats() == stats, "same stats object")
 	_expect_zero_stats(stats)
@@ -108,22 +108,24 @@ func test_money_cap_and_refusals() -> bool:
 func test_weapon_slots() -> bool:
 	var progress := Shipped.started_progress()
 	var log := Shipped.record_signals(progress)
-	expect_true(progress.give_weapon(&"pistol", 12), "pistol given")
+	expect_true(progress.get_weapons().give_weapon(&"pistol", 12), "pistol given")
 	expect_eq(log, [["weapon", HANDGUN, &"pistol"], ["ammo", HANDGUN, 12]] as Array[Array], "new")
 	log.clear()
-	expect_true(progress.give_weapon(&"pistol", 500), "more pistol ammo")
-	expect_eq(progress.get_ammo(HANDGUN), 120, "ammo capped at max_ammo")
+	expect_true(progress.get_weapons().give_weapon(&"pistol", 500), "more pistol ammo")
+	expect_eq(progress.get_weapons().get_ammo(HANDGUN), 120, "ammo capped at max_ammo")
 	expect_eq(log, [["ammo", HANDGUN, 120]] as Array[Array], "only ammo_changed for more ammo")
 	log.clear()
-	expect_true(not progress.give_weapon(&"pistol", 5), "nothing changes at the cap")
+	expect_true(not progress.get_weapons().give_weapon(&"pistol", 5), "nothing changes at the cap")
 	expect_eq(log.size(), 0, "nothing emitted at the cap")
-	expect_true(progress.give_weapon(&"smg", 1000), "smg given")
-	expect_eq(progress.get_ammo(AUTOMATIC), 300, "smg ammo capped")
-	expect_eq(progress.get_weapon_id(HANDGUN), &"pistol", "smg leaves the pistol alone")
-	expect_true(not progress.give_weapon(&"fists", 50), "fists again change nothing")
-	expect_eq(progress.get_ammo(MELEE), 0, "fists still hold 0 ammo")
-	expect_true(not progress.give_weapon(&"nope", 1), "unknown weapon refused")
-	expect_true(not progress.give_weapon(&"pistol", -1), "negative ammo refused")
+	expect_true(progress.get_weapons().give_weapon(&"smg", 1000), "smg given")
+	expect_eq(progress.get_weapons().get_ammo(AUTOMATIC), 300, "smg ammo capped")
+	expect_eq(
+		progress.get_weapons().get_weapon_id(HANDGUN), &"pistol", "smg leaves the pistol alone"
+	)
+	expect_true(not progress.get_weapons().give_weapon(&"fists", 50), "fists again change nothing")
+	expect_eq(progress.get_weapons().get_ammo(MELEE), 0, "fists still hold 0 ammo")
+	expect_true(not progress.get_weapons().give_weapon(&"nope", 1), "unknown weapon refused")
+	expect_true(not progress.get_weapons().give_weapon(&"pistol", -1), "negative ammo refused")
 	return true
 
 
@@ -135,11 +137,11 @@ func test_replacing_a_weapon() -> bool:
 	revolver.max_ammo = 36
 	expect_eq(data.add_weapon(revolver), "", "revolver added")
 	var progress := Shipped.started_progress(data)
-	progress.give_weapon(&"pistol", 100)
+	progress.get_weapons().give_weapon(&"pistol", 100)
 	var log := Shipped.record_signals(progress)
-	expect_true(progress.give_weapon(&"revolver", 50), "revolver replaces the pistol")
-	expect_eq(progress.get_weapon_id(HANDGUN), &"revolver", "slot holds the revolver")
-	expect_eq(progress.get_ammo(HANDGUN), 36, "ammo is the given amount, capped")
+	expect_true(progress.get_weapons().give_weapon(&"revolver", 50), "revolver replaces the pistol")
+	expect_eq(progress.get_weapons().get_weapon_id(HANDGUN), &"revolver", "slot holds the revolver")
+	expect_eq(progress.get_weapons().get_ammo(HANDGUN), 36, "ammo is the given amount, capped")
 	expect_eq(
 		log, [["weapon", HANDGUN, &"revolver"], ["ammo", HANDGUN, 36]] as Array[Array], "signals"
 	)
@@ -149,15 +151,15 @@ func test_replacing_a_weapon() -> bool:
 ## use_ammo() never goes below 0.
 func test_use_ammo() -> bool:
 	var progress := Shipped.started_progress()
-	progress.give_weapon(&"pistol", 10)
+	progress.get_weapons().give_weapon(&"pistol", 10)
 	var log := Shipped.record_signals(progress)
-	expect_true(progress.use_ammo(HANDGUN, 4), "4 rounds used")
-	expect_eq(progress.get_ammo(HANDGUN), 6, "6 left")
-	expect_true(not progress.use_ammo(HANDGUN, 7), "too few rounds")
-	expect_true(not progress.use_ammo(AUTOMATIC, 1), "empty slot")
-	expect_true(not progress.use_ammo(MELEE, 1), "fists use no ammo")
-	expect_true(not progress.use_ammo(HANDGUN, 0), "0 rounds refused")
-	expect_eq(progress.get_ammo(HANDGUN), 6, "refusals change nothing")
+	expect_true(progress.get_weapons().use_ammo(HANDGUN, 4), "4 rounds used")
+	expect_eq(progress.get_weapons().get_ammo(HANDGUN), 6, "6 left")
+	expect_true(not progress.get_weapons().use_ammo(HANDGUN, 7), "too few rounds")
+	expect_true(not progress.get_weapons().use_ammo(AUTOMATIC, 1), "empty slot")
+	expect_true(not progress.get_weapons().use_ammo(MELEE, 1), "fists use no ammo")
+	expect_true(not progress.get_weapons().use_ammo(HANDGUN, 0), "0 rounds refused")
+	expect_eq(progress.get_weapons().get_ammo(HANDGUN), 6, "refusals change nothing")
 	expect_eq(log, [["ammo", HANDGUN, 6]] as Array[Array], "one signal for the one real change")
 	return true
 
@@ -165,9 +167,9 @@ func test_use_ammo() -> bool:
 ## clear_weapons() empties every filled slot in slot order.
 func test_clear_weapons() -> bool:
 	var progress := Shipped.started_progress()
-	progress.give_weapon(&"smg", 30)
+	progress.get_weapons().give_weapon(&"smg", 30)
 	var log := Shipped.record_signals(progress)
-	progress.clear_weapons()
+	progress.get_weapons().clear_weapons()
 	var expected: Array[Array] = [
 		["weapon", MELEE, &""],
 		["ammo", MELEE, 0],
@@ -175,7 +177,7 @@ func test_clear_weapons() -> bool:
 		["ammo", AUTOMATIC, 0],
 	]
 	expect_eq(log, expected, "filled slots emptied in slot order")
-	expect_eq(progress.get_weapon_id(MELEE), &"", "no fists")
+	expect_eq(progress.get_weapons().get_weapon_id(MELEE), &"", "no fists")
 	return true
 
 
@@ -203,11 +205,16 @@ func test_stats() -> bool:
 	stats.add_car_stolen()
 	stats.add_busted()
 	stats.add_wasted()
+	stats.add_busted(3)
 	stats.add_distance_driven(120.5)
 	for bad: float in [0.0, -3.0, NAN, INF]:
 		stats.add_distance_driven(bad)
-	expect_eq(stats.get_cars_stolen(), 2, "cars stolen")
-	expect_eq(stats.get_times_busted(), 1, "busted")
+	for bad_count: int in [0, -2]:
+		stats.add_car_stolen(bad_count)
+		stats.add_busted(bad_count)
+		stats.add_wasted(bad_count)
+	expect_eq(stats.get_cars_stolen(), 2, "cars stolen, a count of 0 or less refused")
+	expect_eq(stats.get_times_busted(), 4, "busted, counts add up")
 	expect_eq(stats.get_times_wasted(), 1, "wasted")
 	expect_eq(stats.get_distance_driven_m(), 120.5, "bad distances refused")
 	expect_eq(log.size(), 0, "stats emit no signal")

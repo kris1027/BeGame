@@ -5,16 +5,19 @@ extends RefCounted
 ##
 ## Data read back is untrusted (it comes from the player's folder), so
 ## `decode_into()` checks every type and range before using any of it, and
-## refuses on the first problem.
+## refuses on the first problem, in the order spec 0002 lists.
 
 ## The format version `encode()` writes and the newest `decode_into()` reads.
 const DATA_VERSION := 1
 ## The keys every progress dictionary must have.
 const TOP_KEYS: Array[String] = ["version", "money", "weapons", "completed_missions", "stats"]
-## The whole number keys inside `stats`.
-const COUNTER_KEYS: Array[String] = ["cars_stolen", "times_busted", "times_wasted"]
-## The distance key inside `stats`.
+## The stats keys, one per stat.
+const CARS_STOLEN_KEY := "cars_stolen"
 const DISTANCE_KEY := "distance_driven_m"
+const TIMES_BUSTED_KEY := "times_busted"
+const TIMES_WASTED_KEY := "times_wasted"
+## The whole number keys inside `stats`.
+const COUNTER_KEYS: Array[String] = [CARS_STOLEN_KEY, TIMES_BUSTED_KEY, TIMES_WASTED_KEY]
 ## The biggest whole number a float holds exactly (2^53). Bigger floats are
 ## refused rather than converted, so `1e30` can never wrap around.
 const MAX_WHOLE := 9_007_199_254_740_992.0
@@ -23,10 +26,11 @@ const MAX_WHOLE := 9_007_199_254_740_992.0
 ## The version `DATA_VERSION` dictionary for `progress`, built from its public getters.
 static func encode(progress: PlayerProgress) -> Dictionary:
 	var weapons: Array[Dictionary] = []
+	var owned := progress.get_weapons()
 	for slot: WeaponData.Slot in WeaponData.Slot.values():
-		var weapon_id := progress.get_weapon_id(slot)
+		var weapon_id := owned.get_weapon_id(slot)
 		if weapon_id != &"":
-			weapons.append({"id": String(weapon_id), "ammo": progress.get_ammo(slot)})
+			weapons.append({"id": String(weapon_id), "ammo": owned.get_ammo(slot)})
 	var missions: Array[String] = []
 	for mission_id in progress.get_completed_missions():
 		missions.append(String(mission_id))
@@ -38,10 +42,10 @@ static func encode(progress: PlayerProgress) -> Dictionary:
 		"completed_missions": missions,
 		"stats":
 		{
-			"cars_stolen": stats.get_cars_stolen(),
+			CARS_STOLEN_KEY: stats.get_cars_stolen(),
 			DISTANCE_KEY: stats.get_distance_driven_m(),
-			"times_busted": stats.get_times_busted(),
-			"times_wasted": stats.get_times_wasted(),
+			TIMES_BUSTED_KEY: stats.get_times_busted(),
+			TIMES_WASTED_KEY: stats.get_times_wasted(),
 		},
 	}
 
@@ -84,16 +88,21 @@ static func _check_keys(data: Dictionary) -> String:
 	return ""
 
 
+## Whole number types first, then the version range, then no negatives.
 static func _check_numbers(data: Dictionary) -> String:
-	var version := whole_number(data["version"])
-	if version < 1 or version > DATA_VERSION:
-		return "version must be a whole number from 1 to %d" % DATA_VERSION
-	if whole_number(data["money"]) < 0:
-		return "money must be a whole number, 0 or more"
 	var stats: Dictionary = data["stats"]
+	var fields := {"version": data["version"], "money": data["money"]}
 	for key in COUNTER_KEYS:
-		if whole_number(stats[key]) < 0:
-			return "stats.%s must be a whole number, 0 or more" % key
+		fields["stats." + key] = stats[key]
+	for field: String in fields:
+		if not _is_whole(fields[field]):
+			return "%s must be a whole number" % field
+	var version := _to_whole(data["version"])
+	if version < 1 or version > DATA_VERSION:
+		return "version must be from 1 to %d" % DATA_VERSION
+	for field: String in fields:
+		if _to_whole(fields[field]) < 0:
+			return "%s must be 0 or more" % field
 	var distance: Variant = stats[DISTANCE_KEY]
 	if not (distance is int or distance is float) or not is_finite(distance) or distance < 0:
 		return "stats.%s must be a finite number, 0 or more" % DISTANCE_KEY
@@ -109,7 +118,7 @@ static func _check_weapons(weapons: Variant) -> String:
 		var weapon: Dictionary = entry
 		if not weapon.get("id") is String:
 			return "a weapons entry has no text id"
-		if whole_number(weapon.get("ammo")) < 0:
+		if not _is_whole(weapon.get("ammo")) or _to_whole(weapon["ammo"]) < 0:
 			return 'weapon "%s" ammo must be a whole number, 0 or more' % weapon["id"]
 	return ""
 
@@ -131,40 +140,55 @@ static func _check_missions(missions: Variant) -> String:
 ## `GameData` and weapons whose slot an earlier entry took, each with a warning.
 ## Money and ammo above their caps are clamped by the normal public rules.
 static func _fill(data: Dictionary, game_data: GameData, target: PlayerProgress) -> void:
-	var money := whole_number(data["money"])
+	var money := _to_whole(data["money"])
 	if money > 0:
 		target.add_money(mini(money, PlayerProgress.MONEY_CAP))
+	var owned := target.get_weapons()
 	for weapon: Dictionary in data["weapons"]:
 		var weapon_id := StringName(weapon["id"] as String)
 		if not game_data.has_weapon(weapon_id):
 			push_warning('Progress load: weapon "%s" is no longer in the game, dropped' % weapon_id)
 			continue
 		var slot := game_data.get_weapon(weapon_id).slot
-		if target.get_weapon_id(slot) != &"":
+		if owned.get_weapon_id(slot) != &"":
 			push_warning(
 				'Progress load: weapon "%s" uses a slot already filled, dropped' % weapon_id
 			)
 			continue
-		target.give_weapon(weapon_id, whole_number(weapon["ammo"]))
+		owned.give_weapon(weapon_id, _to_whole(weapon["ammo"]))
 	for mission_id: String in data["completed_missions"]:
 		target.complete_mission(StringName(mission_id))
-	var stats: Dictionary = data["stats"]
-	target.get_stats().restore(
-		whole_number(stats["cars_stolen"]),
-		float(stats[DISTANCE_KEY]),
-		whole_number(stats["times_busted"]),
-		whole_number(stats["times_wasted"])
-	)
+	_fill_stats(data["stats"], target.get_stats())
 
 
-## `value` as a whole number 0 or more, or -1 when it is not one. JSON gives every
-## number back as a float, so a finite float holding a whole number up to
-## `MAX_WHOLE` is accepted too.
-static func whole_number(value: Variant) -> int:
+## Adds the checked stats to `stats`, which is fresh (all 0), through its public
+## `add_*` functions, so stats still only ever go up.
+static func _fill_stats(saved: Dictionary, stats: ProgressStats) -> void:
+	var adders := {
+		CARS_STOLEN_KEY: stats.add_car_stolen,
+		TIMES_BUSTED_KEY: stats.add_busted,
+		TIMES_WASTED_KEY: stats.add_wasted,
+	}
+	for key: String in adders:
+		var count := _to_whole(saved[key])
+		if count > 0:
+			(adders[key] as Callable).call(count)
+	var distance := float(saved[DISTANCE_KEY])
+	if distance > 0.0:
+		stats.add_distance_driven(distance)
+
+
+## True when `value` is an `int`, or a finite `float` holding a whole number no
+## bigger than `MAX_WHOLE` either way. JSON gives every number back as a float.
+static func _is_whole(value: Variant) -> bool:
 	if value is int:
-		return value if value >= 0 else -1
-	if value is float and is_finite(value) and value >= 0.0 and value <= MAX_WHOLE:
+		return true
+	if value is float and is_finite(value) and absf(value) <= MAX_WHOLE:
 		var number: float = value
-		if number == floorf(number):
-			return int(number)
-	return -1
+		return number == floorf(number)
+	return false
+
+
+## `value` as an `int`. Only call it after `_is_whole(value)` said yes.
+static func _to_whole(value: Variant) -> int:
+	return int(value)

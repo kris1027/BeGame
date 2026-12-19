@@ -36,3 +36,20 @@ func validate() -> PackedStringArray:
 		else:
 			slots_taken[weapon.slot] = weapon.id
 	return problems
+
+
+## Checks these settings, then fills `target` (a fresh `PlayerProgress` already
+## set up with `game_data`) through its public functions. Returns an empty
+## string on success, else the problem, with `target` possibly half filled (the
+## caller throws it away). Logs nothing; the caller reports the problem.
+func fill_into(target: PlayerProgress, game_data: GameData) -> String:
+	var problems := validate()
+	if not problems.is_empty():
+		return "; ".join(problems)
+	if start_money > 0:
+		target.add_money(start_money)
+	for weapon in start_weapons:
+		if not game_data.has_weapon(weapon.id):
+			return 'weapon "%s" is not in GameData' % weapon.id
+		target.get_weapons().give_weapon(weapon.id, weapon.magazine_size)
+	return ""

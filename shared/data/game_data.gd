@@ -19,33 +19,23 @@ func load_folders(vehicles_dir: String, weapons_dir: String) -> PackedStringArra
 	_vehicles.clear()
 	_weapons.clear()
 	var problems := PackedStringArray()
-	problems.append_array(_load_folder(vehicles_dir, true))
-	problems.append_array(_load_folder(weapons_dir, false))
+	problems.append_array(_load_folder(vehicles_dir, "vehicle", _insert_vehicle))
+	problems.append_array(_load_folder(weapons_dir, "weapon", _insert_weapon))
 	for problem in problems:
 		push_error(problem)
 	return problems
 
 
 ## Adds one car definition. Returns an empty string when added, else the problem
-## (invalid data or an id already used). Logs nothing.
+## (invalid data or an id already used), also logged with `push_error`.
 func add_vehicle(data: VehicleData) -> String:
-	if data == null:
-		return "not a VehicleData"
-	var problem := _validation_problem(data.validate(), data.id, _vehicles.has(data.id))
-	if problem.is_empty():
-		_vehicles[data.id] = data
-	return problem
+	return _logged("add_vehicle", _insert_vehicle(data))
 
 
 ## Adds one weapon definition. Returns an empty string when added, else the
-## problem (invalid data or an id already used). Logs nothing.
+## problem (invalid data or an id already used), also logged with `push_error`.
 func add_weapon(data: WeaponData) -> String:
-	if data == null:
-		return "not a WeaponData"
-	var problem := _validation_problem(data.validate(), data.id, _weapons.has(data.id))
-	if problem.is_empty():
-		_weapons[data.id] = data
-	return problem
+	return _logged("add_weapon", _insert_weapon(data))
 
 
 ## True when a car with this id is in the catalog. Never logs an error.
@@ -60,49 +50,35 @@ func has_weapon(id: StringName) -> bool:
 
 ## Returns the car with this id, or `null` (with `push_error`) when there is none.
 func get_vehicle(id: StringName) -> VehicleData:
-	if not _vehicles.has(id):
-		push_error('GameData: no vehicle with id "%s"' % id)
-		return null
-	return _vehicles[id]
+	return _lookup(_vehicles, id, "vehicle") as VehicleData
 
 
 ## Returns the weapon with this id, or `null` (with `push_error`) when there is none.
 func get_weapon(id: StringName) -> WeaponData:
-	if not _weapons.has(id):
-		push_error('GameData: no weapon with id "%s"' % id)
-		return null
-	return _weapons[id]
+	return _lookup(_weapons, id, "weapon") as WeaponData
 
 
 ## Every car, in a new array sorted by id.
 func all_vehicles() -> Array[VehicleData]:
 	var out: Array[VehicleData] = []
-	out.assign(_vehicles.values())
-	out.sort_custom(
-		func(a: VehicleData, b: VehicleData) -> bool: return String(a.id) < String(b.id)
-	)
+	out.assign(_sorted_by_id(_vehicles))
 	return out
 
 
 ## Every weapon, in a new array sorted by id.
 func all_weapons() -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
-	out.assign(_weapons.values())
-	out.sort_custom(func(a: WeaponData, b: WeaponData) -> bool: return String(a.id) < String(b.id))
+	out.assign(_sorted_by_id(_weapons))
 	return out
 
 
-func _load_folder(dir: String, vehicles: bool) -> PackedStringArray:
-	var kind := "vehicle" if vehicles else "weapon"
+## Loads every definition file in `dir` through `insert` (which returns a
+## problem or an empty string) and returns one problem line per bad file.
+func _load_folder(dir: String, kind: String, insert: Callable) -> PackedStringArray:
 	var problems := PackedStringArray()
 	var added := 0
 	for path in _definition_files(dir):
-		var resource := load(path)
-		var problem := ""
-		if vehicles:
-			problem = add_vehicle(resource as VehicleData)
-		else:
-			problem = add_weapon(resource as WeaponData)
+		var problem: String = insert.call(load(path))
 		if problem.is_empty():
 			added += 1
 		else:
@@ -127,9 +103,53 @@ func _definition_files(dir: String) -> PackedStringArray:
 	return out
 
 
-func _validation_problem(problems: PackedStringArray, id: StringName, taken: bool) -> String:
+## Adds `resource` when it is a valid `VehicleData` with a new id. Logs nothing.
+func _insert_vehicle(resource: Resource) -> String:
+	var data := resource as VehicleData
+	if data == null:
+		return "not a VehicleData"
+	return _insert(_vehicles, data, data.id, data.validate())
+
+
+## Adds `resource` when it is a valid `WeaponData` with a new id. Logs nothing.
+func _insert_weapon(resource: Resource) -> String:
+	var data := resource as WeaponData
+	if data == null:
+		return "not a WeaponData"
+	return _insert(_weapons, data, data.id, data.validate())
+
+
+func _insert(
+	catalog: Dictionary, item: Resource, id: StringName, problems: PackedStringArray
+) -> String:
 	if not problems.is_empty():
 		return "; ".join(problems)
-	if taken:
+	if catalog.has(id):
 		return 'id "%s" is already used by an earlier file' % id
+	catalog[id] = item
 	return ""
+
+
+func _logged(function_name: String, problem: String) -> String:
+	if not problem.is_empty():
+		push_error("GameData.%s: %s" % [function_name, problem])
+	return problem
+
+
+func _lookup(catalog: Dictionary, id: StringName, kind: String) -> Resource:
+	if not catalog.has(id):
+		push_error('GameData: no %s with id "%s"' % [kind, id])
+		return null
+	return catalog[id]
+
+
+## The catalog's items in a new array, sorted by `String(id)`.
+func _sorted_by_id(catalog: Dictionary) -> Array:
+	var ids: Array[String] = []
+	for id: StringName in catalog:
+		ids.append(String(id))
+	ids.sort()
+	var out := []
+	for id in ids:
+		out.append(catalog[StringName(id)])
+	return out

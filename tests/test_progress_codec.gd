@@ -16,11 +16,11 @@ func test_json_round_trip() -> bool:
 	var copy := Shipped.started_progress(data)
 	expect_eq(copy.from_dict(JSON.parse_string(text)), "", "from_dict accepts its own output")
 	expect_eq(copy.get_money(), 1500, "money")
-	expect_eq(copy.get_weapon_id(HANDGUN), &"pistol", "pistol")
-	expect_eq(copy.get_ammo(HANDGUN), 34, "pistol ammo")
-	expect_eq(copy.get_weapon_id(AUTOMATIC), &"smg", "smg")
-	expect_eq(copy.get_ammo(AUTOMATIC), 90, "smg ammo")
-	expect_eq(copy.get_weapon_id(WeaponData.Slot.MELEE), &"fists", "fists")
+	expect_eq(copy.get_weapons().get_weapon_id(HANDGUN), &"pistol", "pistol")
+	expect_eq(copy.get_weapons().get_ammo(HANDGUN), 34, "pistol ammo")
+	expect_eq(copy.get_weapons().get_weapon_id(AUTOMATIC), &"smg", "smg")
+	expect_eq(copy.get_weapons().get_ammo(AUTOMATIC), 90, "smg ammo")
+	expect_eq(copy.get_weapons().get_weapon_id(WeaponData.Slot.MELEE), &"fists", "fists")
 	var missions: Array[StringName] = [&"intro_ride", &"bank_job"]
 	expect_eq(copy.get_completed_missions(), missions, "missions in order")
 	var stats := copy.get_stats()
@@ -127,18 +127,20 @@ func test_drops_and_clamps() -> bool:
 	var progress := Shipped.started_progress()
 	expect_eq(progress.from_dict(dict), "", "accepted with drops")
 	expect_eq(progress.get_money(), PlayerProgress.MONEY_CAP, "money clamped to the cap")
-	expect_eq(progress.get_weapon_id(HANDGUN), &"pistol", "pistol kept")
-	expect_eq(progress.get_ammo(HANDGUN), 120, "ammo clamped to max_ammo")
-	expect_eq(progress.get_ammo(AUTOMATIC), 12, "smg kept")
-	expect_eq(progress.get_weapon_id(WeaponData.Slot.MELEE), &"", "no fists in this data")
+	expect_eq(progress.get_weapons().get_weapon_id(HANDGUN), &"pistol", "pistol kept")
+	expect_eq(progress.get_weapons().get_ammo(HANDGUN), 120, "ammo clamped to max_ammo")
+	expect_eq(progress.get_weapons().get_ammo(AUTOMATIC), 12, "smg kept")
+	expect_eq(
+		progress.get_weapons().get_weapon_id(WeaponData.Slot.MELEE), &"", "no fists in this data"
+	)
 	return true
 
 
 func _busy_progress(data: GameData) -> PlayerProgress:
 	var progress := Shipped.started_progress(data)
 	progress.add_money(1500)
-	progress.give_weapon(&"pistol", 34)
-	progress.give_weapon(&"smg", 90)
+	progress.get_weapons().give_weapon(&"pistol", 34)
+	progress.get_weapons().give_weapon(&"smg", 90)
 	progress.complete_mission(&"intro_ride")
 	progress.complete_mission(&"bank_job")
 	var stats := progress.get_stats()

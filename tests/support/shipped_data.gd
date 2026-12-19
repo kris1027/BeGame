@@ -2,9 +2,11 @@ extends RefCounted
 ## Helpers the data tests share: the shipped catalog, a started progress, and
 ## a signal recorder. Not a test file itself (its name does not start with `test_`).
 
-const VEHICLES_DIR := "res://shared/data/vehicles/"
-const WEAPONS_DIR := "res://shared/data/weapons/"
-const NEW_GAME_PATH := "res://shared/data/new_game.tres"
+const Main := preload("res://main/main.gd")
+## The shipped paths, read from `main` so they live in one place.
+const VEHICLES_DIR := Main.VEHICLES_DIR
+const WEAPONS_DIR := Main.WEAPONS_DIR
+const NEW_GAME_PATH := Main.NEW_GAME_PATH
 const FIXTURE_VEHICLES_DIR := "res://tests/fixtures/data/vehicles/"
 const FIXTURE_WEAPONS_DIR := "res://tests/fixtures/data/weapons/"
 
@@ -35,10 +37,10 @@ static func started_progress(data: GameData = null) -> PlayerProgress:
 static func record_signals(progress: PlayerProgress) -> Array[Array]:
 	var log: Array[Array] = []
 	progress.money_changed.connect(func(money: int) -> void: log.append(["money", money]))
-	progress.weapon_changed.connect(
+	progress.get_weapons().weapon_changed.connect(
 		func(slot: WeaponData.Slot, id: StringName) -> void: log.append(["weapon", slot, id])
 	)
-	progress.ammo_changed.connect(
+	progress.get_weapons().ammo_changed.connect(
 		func(slot: WeaponData.Slot, ammo: int) -> void: log.append(["ammo", slot, ammo])
 	)
 	progress.mission_completed.connect(func(id: StringName) -> void: log.append(["mission", id]))

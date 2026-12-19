@@ -1,20 +1,15 @@
 class_name PlayerProgress
 extends RefCounted
-## Everything the player earns and keeps: money, one weapon per slot with its
-## ammo, finished missions and stats. `main` creates one and hands it down
-## through `setup()`; save and load later only write `to_dict()` and read
-## `from_dict()`.
+## Everything the player earns and keeps: money, owned weapons with their ammo
+## (`get_weapons()`), finished missions and stats (`get_stats()`). `main`
+## creates one and hands it down through `setup()`; save and load later only
+## write `to_dict()` and read `from_dict()`.
 ##
-## Stores weapon ids only. To read a weapon's numbers, ask `GameData`. Health,
-## wanted level, the selected weapon and the loaded magazine are not kept here:
-## they belong to the scene that owns them.
+## Health, wanted level, the selected weapon and the loaded magazine are not
+## kept here: they belong to the scene that owns them.
 
 ## Money changed. Carries the new amount.
 signal money_changed(money: int)
-## A weapon slot changed. `weapon_id` is `&""` when the slot is now empty.
-signal weapon_changed(slot: WeaponData.Slot, weapon_id: StringName)
-## The ammo carried for a slot changed. Carries the new amount.
-signal ammo_changed(slot: WeaponData.Slot, ammo: int)
 ## A mission was just finished for the first time.
 signal mission_completed(mission_id: StringName)
 
@@ -23,7 +18,7 @@ const MONEY_CAP := 999_999_999
 
 var _game_data: GameData
 var _money := 0
-var _slots: Dictionary[int, OwnedWeapon] = {}
+var _weapons := ProgressWeapons.new()
 var _completed_missions: Array[StringName] = []
 var _stats := ProgressStats.new()
 
@@ -34,32 +29,22 @@ func setup(game_data: GameData) -> void:
 		push_error("PlayerProgress.setup: game_data is null")
 		return
 	_game_data = game_data
+	_weapons.setup(game_data)
 
 
 ## Resets everything, then applies `new_game`. All or nothing: on any problem it
 ## logs with `push_error`, changes nothing and returns `false`. On success every
 ## listener gets a full refresh (money, then each slot's weapon and ammo).
 func start_new_game(new_game: NewGameData) -> bool:
-	if _game_data == null:
-		push_error("PlayerProgress.start_new_game: call setup() first")
-		return false
 	if new_game == null:
 		push_error("PlayerProgress.start_new_game: new_game is null")
 		return false
-	var problems := new_game.validate()
-	if not problems.is_empty():
-		push_error("PlayerProgress.start_new_game: %s" % "; ".join(problems))
-		return false
-	var fresh := _make_fresh()
-	if new_game.start_money > 0:
-		fresh.add_money(new_game.start_money)
-	for weapon in new_game.start_weapons:
-		if not _game_data.has_weapon(weapon.id):
-			push_error('PlayerProgress.start_new_game: weapon "%s" is not in GameData' % weapon.id)
-			return false
-		fresh.give_weapon(weapon.id, weapon.magazine_size)
-	_apply_from(fresh)
-	return true
+	var problem := _replace_with(
+		func(fresh: PlayerProgress) -> String: return new_game.fill_into(fresh, _game_data)
+	)
+	if not problem.is_empty():
+		push_error("PlayerProgress.start_new_game: %s" % problem)
+	return problem.is_empty()
 
 
 ## Money held, from 0 to `MONEY_CAP`.
@@ -69,8 +54,7 @@ func get_money() -> int:
 
 ## Adds money, stopping at `MONEY_CAP`. Refuses 0 or less with `push_error`.
 func add_money(amount: int) -> void:
-	if amount <= 0:
-		push_error("PlayerProgress.add_money: amount must be above 0, got %d" % amount)
+	if not _is_above_zero(amount, "add_money"):
 		return
 	var added := mini(amount, MONEY_CAP - _money)
 	if added == 0:
@@ -82,8 +66,7 @@ func add_money(amount: int) -> void:
 ## Spends money. Returns `false` and changes nothing when the player has too
 ## little. Refuses 0 or less with `push_error`.
 func spend_money(amount: int) -> bool:
-	if amount <= 0:
-		push_error("PlayerProgress.spend_money: amount must be above 0, got %d" % amount)
+	if not _is_above_zero(amount, "spend_money"):
 		return false
 	if amount > _money:
 		return false
@@ -95,8 +78,7 @@ func spend_money(amount: int) -> bool:
 ## Takes up to `amount`, stopping at 0, and returns what was taken. Refuses 0 or
 ## less with `push_error`.
 func take_penalty(amount: int) -> int:
-	if amount <= 0:
-		push_error("PlayerProgress.take_penalty: amount must be above 0, got %d" % amount)
+	if not _is_above_zero(amount, "take_penalty"):
 		return 0
 	var taken := mini(amount, _money)
 	if taken == 0:
@@ -106,69 +88,9 @@ func take_penalty(amount: int) -> int:
 	return taken
 
 
-## Gives a weapon with `ammo` rounds and returns `true` when anything changed.
-## The same weapon already in its slot gains ammo up to its `max_ammo`. A
-## different weapon of that slot is replaced, holding `ammo` (capped). Weapons
-## that use no ammo always hold 0.
-func give_weapon(weapon_id: StringName, ammo: int) -> bool:
-	if ammo < 0:
-		push_error("PlayerProgress.give_weapon: ammo must be 0 or more, got %d" % ammo)
-		return false
-	if _game_data == null or not _game_data.has_weapon(weapon_id):
-		push_error('PlayerProgress.give_weapon: weapon "%s" is not in GameData' % weapon_id)
-		return false
-	var data := _game_data.get_weapon(weapon_id)
-	var gained := mini(ammo, data.max_ammo)
-	var owned: OwnedWeapon = _slots.get(data.slot)
-	if owned != null and owned.id == weapon_id:
-		var new_ammo := mini(owned.ammo + gained, data.max_ammo)
-		if new_ammo == owned.ammo:
-			return false
-		owned.ammo = new_ammo
-		ammo_changed.emit(data.slot, new_ammo)
-		return true
-	_slots[data.slot] = OwnedWeapon.new(weapon_id, gained)
-	weapon_changed.emit(data.slot, weapon_id)
-	ammo_changed.emit(data.slot, gained)
-	return true
-
-
-## Spends `rounds` from a slot. Returns `false` with no error when the slot is
-## empty, its weapon uses no ammo, or there are too few rounds. Refuses 0 or
-## less with `push_error`.
-func use_ammo(slot: WeaponData.Slot, rounds: int) -> bool:
-	if rounds <= 0:
-		push_error("PlayerProgress.use_ammo: rounds must be above 0, got %d" % rounds)
-		return false
-	var owned: OwnedWeapon = _slots.get(slot)
-	if owned == null or owned.ammo < rounds:
-		return false
-	if not _game_data.get_weapon(owned.id).uses_ammo():
-		return false
-	owned.ammo -= rounds
-	ammo_changed.emit(slot, owned.ammo)
-	return true
-
-
-## The weapon id in a slot, or `&""` when it is empty.
-func get_weapon_id(slot: WeaponData.Slot) -> StringName:
-	var owned: OwnedWeapon = _slots.get(slot)
-	return owned.id if owned != null else &""
-
-
-## The ammo carried for a slot, or 0 when it is empty.
-func get_ammo(slot: WeaponData.Slot) -> int:
-	var owned: OwnedWeapon = _slots.get(slot)
-	return owned.ammo if owned != null else 0
-
-
-## Empties every slot, in slot order, emitting `weapon_changed(slot, &"")` then
-## `ammo_changed(slot, 0)` for each slot that held a weapon.
-func clear_weapons() -> void:
-	for slot: WeaponData.Slot in WeaponData.Slot.values():
-		if _slots.erase(slot):
-			weapon_changed.emit(slot, &"")
-			ammo_changed.emit(slot, 0)
+## The live weapons object. It stays the same object for the life of this progress.
+func get_weapons() -> ProgressWeapons:
+	return _weapons
 
 
 ## Records a finished mission once. Finishing it again changes nothing.
@@ -204,47 +126,45 @@ func to_dict() -> Dictionary:
 
 
 ## Replaces this progress with `data`, which is untrusted (read from a file).
-## Returns an empty string on success, else the problem, leaving progress
-## untouched. On success every listener gets a full refresh.
+## Returns an empty string on success, else the problem (also logged with
+## `push_error`), leaving progress untouched. On success every listener gets a
+## full refresh.
 func from_dict(data: Variant) -> String:
-	if _game_data == null:
-		return "PlayerProgress has no GameData: call setup() before from_dict()"
-	var fresh := _make_fresh()
-	var problem := ProgressCodec.decode_into(data, _game_data, fresh)
+	var problem := _replace_with(
+		func(fresh: PlayerProgress) -> String:
+			return ProgressCodec.decode_into(data, _game_data, fresh)
+	)
 	if not problem.is_empty():
-		return problem
-	_apply_from(fresh)
-	return ""
+		push_error("PlayerProgress.from_dict: %s" % problem)
+	return problem
 
 
-func _make_fresh() -> PlayerProgress:
+## Builds a fresh progress with the same `GameData`, lets `fill` fill it through
+## the public rules, and only when `fill` returns no problem copies it into this
+## one. Returns the problem, or an empty string.
+func _replace_with(fill: Callable) -> String:
+	if _game_data == null:
+		return "call setup() first"
 	var fresh := PlayerProgress.new()
 	fresh.setup(_game_data)
-	return fresh
+	var problem: String = fill.call(fresh)
+	if problem.is_empty():
+		_apply_from(fresh)
+	return problem
 
 
-## Copies everything from a filled `other` (built with the normal public rules),
-## then emits the full refresh.
+## Copies everything from a filled `other` through its getters, emitting the
+## full refresh: `money_changed`, then each slot's weapon and ammo.
 func _apply_from(other: PlayerProgress) -> void:
-	_money = other._money
-	_slots = other._slots.duplicate()
-	_completed_missions = other._completed_missions.duplicate()
-	_stats.copy_from(other._stats)
+	_money = other.get_money()
+	_completed_missions = other.get_completed_missions()
+	_stats.copy_from(other.get_stats())
 	money_changed.emit(_money)
-	for slot: WeaponData.Slot in WeaponData.Slot.values():
-		weapon_changed.emit(slot, get_weapon_id(slot))
-		ammo_changed.emit(slot, get_ammo(slot))
+	_weapons.copy_from(other.get_weapons())
 
 
-## One filled slot: which weapon, and how many rounds the player carries for it.
-class OwnedWeapon:
-	extends RefCounted
-
-	## The weapon's id in `GameData`.
-	var id: StringName
-	## Rounds carried, from 0 to the weapon's `max_ammo`.
-	var ammo: int
-
-	func _init(weapon_id: StringName, rounds: int) -> void:
-		id = weapon_id
-		ammo = rounds
+## True when `amount` is above 0, else logs which function got the bad amount.
+func _is_above_zero(amount: int, function_name: String) -> bool:
+	if amount <= 0:
+		push_error("PlayerProgress.%s: amount must be above 0, got %d" % [function_name, amount])
+	return amount > 0

@@ -17,7 +17,7 @@ _Steps derived from spec 0002 acceptance criteria. `/check verify` runs these; `
 ## Value sourcing
 - [x] Folder paths: rename `shared/data/weapons/` temporarily (or point `WEAPONS_DIR` elsewhere) → an `ERROR:` saying no valid weapon files were found; restore it → `VEHICLES_DIR` / `WEAPONS_DIR`
 - [x] Start money: set `start_money = 500` in `new_game.tres`, run a debug check (e.g. a print of `progress.get_money()` in `main`) → 500; set it back to 0 → `NewGameData` from `NEW_GAME_PATH`
-- [x] Starting ammo: add `pistol.tres` to `start_weapons` → `get_ammo(HANDGUN)` is 12 (its `magazine_size`); revert → derived from `magazine_size`
+- [x] Starting ammo: add `pistol.tres` to `start_weapons` → `get_weapons().get_ammo(HANDGUN)` is 12 (its `magazine_size`); revert → derived from `magazine_size`
 - [x] Weapon slot and cap on load: covered by `test_drops_and_clamps` (ammo 9999 → 120, slot from `GameData`) → `GameData` lookup by id
 - [x] Format version: covered by `test_refuses_bad_data` (version 2 and 1.5 refused) → `ProgressCodec.DATA_VERSION`
 - [x] Money cap: covered by `test_money_cap_and_refusals` → `PlayerProgress.MONEY_CAP`
