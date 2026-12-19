@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://shared/data/weapon_data.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://shared/data/placeholders/pistol_pickup.tscn" id="2_pickup"]
+[ext_resource type="PackedScene" path="res://shared/data/placeholders/pistol_held.tscn" id="3_held"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pistol"
+display_name = "Pistol"
+slot = 1
+damage = 25.0
+shots_per_second = 3.0
+automatic = false
+magazine_size = 12
+max_ammo = 120
+reload_seconds = 1.2
+range_m = 40.0
+spread_degrees = 1.5
+pickup_scene = ExtResource("2_pickup")
+held_scene = ExtResource("3_held")
