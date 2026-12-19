@@ -12,7 +12,7 @@ The game's data model: car and weapon definitions, the `GameData` catalog and th
 
 - Features get `game_data` and `progress` through their own `setup()` from `main`, never a global.
 - `PlayerProgress` holds money and missions, and owns one `ProgressWeapons` (`get_weapons()`) and one `ProgressStats` (`get_stats()`). Listen to weapon signals on `get_weapons()`.
-- Stats only go up: there is no public setter. A load fills a fresh object through the `add_*` functions.
+- Stats only go up: features call only the `add_*` functions, which refuse a count of zero or less. A load fills a fresh object through those same functions. `copy_from()` is for `PlayerProgress` only, when it applies a new game or a load.
 - New game and load are all or nothing: build a fresh `PlayerProgress`, fill it through the public rules, copy it over only on success. Keep that path when adding fields.
 - Data read back by `ProgressCodec.decode_into()` is untrusted. Add a check for any new field, in the spec's order, and bump `DATA_VERSION` for a breaking change.
 
