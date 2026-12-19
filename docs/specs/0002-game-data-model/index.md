@@ -1,7 +1,7 @@
 # 0002. Game data model: definitions as resource files, progress in one object
 
 **Date**: 2026-12-19
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
