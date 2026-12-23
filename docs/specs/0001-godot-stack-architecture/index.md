@@ -38,7 +38,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 | Screen text and menus | Godot's built in Control nodes | Nothing extra to install. Feature 4 decides the look. |
 | Sound | Godot's built in audio | Enough for engines, sirens and street noise. |
 | Models | glTF binary files (`.glb`) | Open format that Godot imports directly and asset makers commonly offer. |
-| Asset licence | CC0 only (public domain) | The repository is public, so raw files are shared with everyone. |
+| Asset licence | CC0 only (public domain). Fonts may also use the Open Font License, see [spec 0003](../0003-art-style-ui-foundation/index.md) | The repository is public, so raw files are shared with everyone. |
 | Automatic checks | One smoke check script, no test tool yet | Neither common Godot test tool listed final 4.8 support on the date above. |
 | Debug helpers | Frame rate display now, cheat keys added by the features that need them | You see early when the city gets too heavy. Left out of shared builds. |
 | Builds | One local script on the Mac makes both builds. The Windows PC only runs finished builds. | Same result every time, with nothing to run online and no scripts to support on Windows. |
