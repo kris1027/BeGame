@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://ccbhbco"]
+
+[ext_resource type="ArrayMesh" path="res://shared/buildings/built/dom_parterowy_mesh.res" id="1_iebt0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ovj74"]
+size = Vector3(11, 3.5, 10)
+
+[node name="DomParterowy" type="Node3D" unique_id=1665048407]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=782490499]
+mesh = ExtResource("1_iebt0")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1516522763]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=997293653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 5)
+shape = SubResource("BoxShape3D_ovj74")

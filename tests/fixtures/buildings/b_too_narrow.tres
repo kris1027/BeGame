@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://shared/buildings/building_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"b_too_narrow"
+kind = 0
+width_m = 2.0
+floors = 2
+wall = &"cream"
+roof = &"tile"
+wear = 0.25
+wear_seed = 1

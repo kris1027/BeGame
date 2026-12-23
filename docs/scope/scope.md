@@ -1,6 +1,6 @@
 # Scope: BeGame
 
-A 3D open world crime game for desktop with one protagonist: a small time crook working up in a fictional modern city. It borrows the feeling of Grand Theft Auto 3 (free roaming, stealing cars, police chases, missions) with its own city, names, characters and story. BeGame is a working title.
+A 3D open world crime game for desktop with one protagonist: a small time crook working up in the real Kraków, squeezed to be fun to drive, starting on ulica Do Wilgi and the area around it in Łagiewniki. It borrows the feeling of Grand Theft Auto 3 (free roaming, stealing cars, police chases, missions) with its own names, characters and story. BeGame is a working title.
 
 **Version one:** one small city district where you can walk, steal and drive cars, fight, escape the police and finish a short set of missions.
 **Version one worked when:** a friend plays for 20 minutes, finishes the missions without your help, and wants to keep messing around.
@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Game data model | Foundation | done |
-| 4 | Art style & UI foundation | Foundation | planned |
+| 4 | Art style & UI foundation | Foundation | done |
 | 5 | Walking & camera | Release 1 | planned |
 | 6 | Starter city blocks | Release 1 | planned |
 | 7 | Arcade driving | Release 1 | planned |
@@ -75,10 +75,19 @@ Decide how the game describes its world: player, vehicles, people, weapons, want
 
 Spec [0002](../specs/0002-game-data-model/index.md) · code in `shared/data/`, `main/main.gd`, `tests/`
 
-### 4. Art style & UI foundation · needs a decision
+### 4. Art style & UI foundation · done
 Set the colors, scale, lighting and screen text style, and choose asset packs that look right together.
 **Done when:** `design.md` covers colors, model scale, lighting and on screen text, and a test scene with a person, a car and a building from the chosen packs looks like one game.
-- [ ] Design it (spec): `/architect art style & UI foundation`
+- [x] Design it (spec): `/architect art style & UI foundation`
+- [x] Build it: `/develop art style & UI foundation`
+  - [x] Models, font, licence rows and the two real cars in `GameData` (AC-7, AC-13)
+  - [x] Sample street with light, gardens, lamps and the flying camera (AC-2, AC-11)
+  - [x] Building tool and the five buildings of Do Wilgi (AC-3 to AC-6)
+  - [x] Text theme and sample HUD (AC-8 to AC-10)
+  - [x] `design.md` and the speed check in the exported build (AC-1, AC-12)
+- [x] Verify it: `/check verify art style & UI foundation`
+
+Spec [0003](../specs/0003-art-style-ui-foundation/index.md) · code in `design.md`, `shared/look/`, `shared/buildings/`, `shared/models/`, `features/sample_street/`, `features/hud/`, `tools/make_buildings.sh`
 
 ## Release 1: Joyride
 The smallest thing that is fun: run around a few blocks, jump in a car and drive like a maniac. Play it a lot before moving on. If driving is not fun here, more content will not fix it.

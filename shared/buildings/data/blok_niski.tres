@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://shared/buildings/building_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"blok_niski"
+kind = 1
+width_m = 42.0
+floors = 4
+wall = &"panel_cream"
+accent = &"orange"
+wear = 0.35
+wear_seed = 4
