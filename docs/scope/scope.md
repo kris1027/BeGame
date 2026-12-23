@@ -25,7 +25,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 1 | Stack & architecture | Foundation | done |
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Game data model | Foundation | done |
-| 4 | Art style & UI foundation | Foundation | in-progress |
+| 4 | Art style & UI foundation | Foundation | done |
 | 5 | Walking & camera | Release 1 | planned |
 | 6 | Starter city blocks | Release 1 | planned |
 | 7 | Arcade driving | Release 1 | planned |
@@ -75,7 +75,7 @@ Decide how the game describes its world: player, vehicles, people, weapons, want
 
 Spec [0002](../specs/0002-game-data-model/index.md) · code in `shared/data/`, `main/main.gd`, `tests/`
 
-### 4. Art style & UI foundation · in-progress
+### 4. Art style & UI foundation · done
 Set the colors, scale, lighting and screen text style, and choose asset packs that look right together.
 **Done when:** `design.md` covers colors, model scale, lighting and on screen text, and a test scene with a person, a car and a building from the chosen packs looks like one game.
 - [x] Design it (spec): `/architect art style & UI foundation`
@@ -85,7 +85,7 @@ Set the colors, scale, lighting and screen text style, and choose asset packs th
   - [x] Building tool and the five buildings of Do Wilgi (AC-3 to AC-6)
   - [x] Text theme and sample HUD (AC-8 to AC-10)
   - [x] `design.md` and the speed check in the exported build (AC-1, AC-12)
-- [ ] Verify it: `/check verify art style & UI foundation`
+- [x] Verify it: `/check verify art style & UI foundation`
 
 Spec [0003](../specs/0003-art-style-ui-foundation/index.md) · code in `design.md`, `shared/look/`, `shared/buildings/`, `shared/models/`, `features/sample_street/`, `features/hud/`, `tools/make_buildings.sh`
 

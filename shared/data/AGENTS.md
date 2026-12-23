@@ -4,7 +4,7 @@ The game's data model: car and weapon definitions, the `GameData` catalog and th
 
 ## Adding content
 
-- A new car or weapon is one `.tres` file dropped directly in `vehicles/` or `weapons/`. No code or list changes; `GameData.load_folders()` scans both folders on start. Keep only definition files there; scenes go in `placeholders/` (or the feature's own folder).
+- A new car or weapon is one `.tres` file dropped directly in `vehicles/` or `weapons/`. No code or list changes; `GameData.load_folders()` scans both folders on start. Keep only definition files there; car scenes live in `shared/models/`, gun placeholders in `placeholders/`.
 - Every definition class has `validate() -> PackedStringArray`. Shared checks live in `DataRules`; write a rule once there or in the class's `validate()`.
 - Folder and `new_game.tres` paths live only in `main/main.gd`. Tests read them from there (`tests/support/shipped_data.gd`).
 

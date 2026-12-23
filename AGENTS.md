@@ -7,7 +7,7 @@ A 3D open world crime game for desktop (Mac and Windows). Plans in `docs/scope/`
 - **Engine**: Godot 4.8 standard build (not .NET), stay on 4.8.x; `tools/` scripts refuse anything else (`GODOT_BIN` overrides `godot`)
 - **Language**: GDScript, untyped declarations are errors (`:=` inference is fine)
 - **Rendering / physics**: Forward+; Jolt at 120 ticks per second with physics interpolation
-- **Data / assets**: text scenes (`.tscn`), custom resources (`.tres`), `.glb` models, CC0 assets only
+- **Data / assets**: text scenes (`.tscn`), custom resources (`.tres`), `.glb` models, CC0 assets only (fonts may also use the OFL)
 - **Package manager**: none; Godot via Homebrew cask `godot`. Full stack: [spec 0001](docs/specs/0001-godot-stack-architecture/index.md)
 
 ## Build approach
@@ -20,6 +20,7 @@ Skateboard: ship the smallest thing that is fun to play first, then grow it.
 godot --path .        # play the game (godot -e --path . opens the editor)
 tools/check.sh        # import, compile every script, file links and sizes, 300 frame headless run
 tools/build.sh        # check, then export macOS and Windows into build/
+tools/make_buildings.sh  # rebuild shared/buildings/built/ from the settings files
 # Added by /develop tooling:
 gdformat --check . && gdlint .                                      # format and lint (gdtoolkit)
 godot --headless --path . --script res://tests/test_runner.gd       # unit tests
@@ -38,7 +39,8 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/index.md` (plus `rationa
 - **Naming**: official GDScript style. snake_case files, folders, functions, variables and signals; PascalCase `class_name` and node names; CONSTANT_CASE constants; leading `_` for private members.
 - **Docs**: every script starts with a `##` doc comment; public functions, signals and `@export` properties get one too.
 - **Errors**: bad state means `push_error("<what and why>")` then an early return, never a silent failure. Error lines fail `tools/check.sh`; a known harmless one goes in `tools/allowed_errors.txt` with a reason.
-- **Files**: the game writes only under `user://`. A single file stays under 10 MB. Keep `.uid` and `.import` files in git. Each asset pack keeps its licence file and gets an `ASSETS.md` row in the same commit.
+- **Files**: the game writes only under `user://`. A single file stays under 10 MB. Keep `.uid` and `.import` files in git. Each asset pack keeps its licence file, and each file gets an `ASSETS.md` row in the same commit.
+- **Design system**: build everything you see to `design.md`; color values live in `shared/look/palette.gd`, text styles in `shared/look/game_theme.tres`.
 - **Tests**: game rules (damage, wanted level, missions) get tests in `tests/` run by the home made headless SceneTree runner, which counts failures and exits non zero (no bare `assert()`). Swap to GUT or gdUnit4 once they support 4.8. Behaviour is also proved with `/check verify` in the real game.
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`).
 
@@ -69,5 +71,6 @@ MCP servers: godot (`@coding-solo/godot-mcp`, configured; predates 4.8, so `tool
 
 <!-- Nested AGENTS.md files are listed here as they are created -->
 - [shared/data/AGENTS.md](shared/data/AGENTS.md): car and weapon definitions, the `GameData` catalog and `PlayerProgress`
+- [shared/buildings/AGENTS.md](shared/buildings/AGENTS.md): settings files turned into finished houses and blocks by a tool
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
