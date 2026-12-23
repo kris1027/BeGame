@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://b0k7l08"]
+
+[ext_resource type="ArrayMesh" path="res://shared/buildings/built/dom_kremowy_mesh.res" id="1_ntxoj"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kl4by"]
+size = Vector3(10, 6.4, 10)
+
+[node name="DomKremowy" type="Node3D" unique_id=931238671]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=639689574]
+mesh = ExtResource("1_ntxoj")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=2041321198]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1409701499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 5)
+shape = SubResource("BoxShape3D_kl4by")

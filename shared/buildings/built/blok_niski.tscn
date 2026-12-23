@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://tb3ykt"]
+
+[ext_resource type="ArrayMesh" path="res://shared/buildings/built/blok_niski_mesh.res" id="1_ytyj5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_avy1r"]
+size = Vector3(42, 12.8, 12)
+
+[node name="BlokNiski" type="Node3D" unique_id=929007230]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=181151402]
+mesh = ExtResource("1_ytyj5")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1288144958]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=2033188326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 6)
+shape = SubResource("BoxShape3D_avy1r")

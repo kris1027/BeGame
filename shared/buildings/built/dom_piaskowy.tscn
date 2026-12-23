@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bew1rhg"]
+
+[ext_resource type="ArrayMesh" path="res://shared/buildings/built/dom_piaskowy_mesh.res" id="1_fhiro"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h0nhd"]
+size = Vector3(9, 6.4, 10)
+
+[node name="DomPiaskowy" type="Node3D" unique_id=546790750]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=63306055]
+mesh = ExtResource("1_fhiro")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1989436060]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1566812345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 5)
+shape = SubResource("BoxShape3D_h0nhd")
