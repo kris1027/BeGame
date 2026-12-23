@@ -1,0 +1,48 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/roboto_condensed/RobotoCondensed.ttf" id="1_font"]
+
+[sub_resource type="StyleBoxFlat" id="HealthBack"]
+bg_color = Color(0, 0, 0, 0.5)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="HealthFill"]
+bg_color = Color(1, 0.964706, 0.890196, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 28
+HudHealth/base_type = &"ProgressBar"
+HudHealth/styles/background = SubResource("HealthBack")
+HudHealth/styles/fill = SubResource("HealthFill")
+HudMission/base_type = &"Label"
+HudMission/colors/font_color = Color(1, 0.964706, 0.890196, 1)
+HudMission/colors/font_outline_color = Color(0.0784314, 0.0705882, 0.0588235, 0.9)
+HudMission/constants/outline_size = 12
+HudMission/font_sizes/font_size = 44
+HudMoney/base_type = &"Label"
+HudMoney/colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+HudMoney/colors/font_outline_color = Color(0.0784314, 0.0705882, 0.0588235, 0.9)
+HudMoney/constants/outline_size = 12
+HudMoney/font_sizes/font_size = 56
+HudPlace/base_type = &"Label"
+HudPlace/colors/font_color = Color(1, 0.964706, 0.890196, 1)
+HudPlace/colors/font_outline_color = Color(0.0784314, 0.0705882, 0.0588235, 0.9)
+HudPlace/constants/outline_size = 10
+HudPlace/font_sizes/font_size = 28
+HudSubtitle/base_type = &"Label"
+HudSubtitle/colors/font_color = Color(1, 0.964706, 0.890196, 1)
+HudSubtitle/colors/font_outline_color = Color(0.0784314, 0.0705882, 0.0588235, 0.9)
+HudSubtitle/constants/outline_size = 12
+HudSubtitle/font_sizes/font_size = 40
+Label/colors/font_color = Color(1, 0.964706, 0.890196, 1)
+Label/colors/font_outline_color = Color(0.0784314, 0.0705882, 0.0588235, 0.9)
+Label/constants/outline_size = 8
+Label/font_sizes/font_size = 28

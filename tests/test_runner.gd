@@ -8,6 +8,8 @@ extends SceneTree
 ## The last line reads `Results: N passed, M failed`. CI also treats a run with
 ## no passing checks as a failure, so a runner that silently skips everything
 ## cannot go green.
+##
+## A test may `await` (a frame for a layout to settle, for example).
 
 const TESTS_DIR := "res://tests"
 const BASE_SCRIPT := "res://tests/test_case.gd"
@@ -17,11 +19,13 @@ var _failed := 0
 
 
 func _initialize() -> void:
+	# Nodes added to the tree only work once the first frame has started.
+	await process_frame
 	var own_path: String = get_script().resource_path
 	for path in _test_files(TESTS_DIR):
 		if path == own_path:
 			continue
-		_run_file(path)
+		await _run_file(path)
 	print("Results: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -43,7 +47,7 @@ func _run_file(path: String) -> void:
 			continue
 		# A fresh instance per test, so no state leaks from one test to the next.
 		var case: RefCounted = script.new()
-		var finished: Variant = case.call(name)
+		var finished: Variant = await case.call(name)
 		var case_failed := int(case.get("failed"))
 		_passed += int(case.get("passed"))
 		_failed += case_failed
