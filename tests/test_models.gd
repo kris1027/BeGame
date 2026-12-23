@@ -7,6 +7,7 @@ const MODELS_DIR := "res://shared/models/"
 const GROUND_TOLERANCE := 0.02
 
 
+## Both cars load through `GameData` with real lengths and headlights in front.
 func test_cars_have_real_size_and_face_forward() -> bool:
 	var data := Shipped.game_data()
 	expect_eq(data.all_vehicles().size(), 2, "both cars load")
@@ -28,6 +29,7 @@ func test_cars_have_real_size_and_face_forward() -> bool:
 	return true
 
 
+## The hero has a real height, stands on the ground and looks along -Z.
 func test_hero_has_real_size_and_faces_forward() -> bool:
 	var hero := _spawn("hero")
 	var skeleton := hero.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
@@ -44,6 +46,7 @@ func test_hero_has_real_size_and_faces_forward() -> bool:
 	return true
 
 
+## Standing and walking repeat, shooting does not.
 func test_people_animations_loop() -> bool:
 	for pair: Array in [["hero", "Idle_Neutral"], ["passer_by", "Walk"]]:
 		var person := _spawn(pair[0])
@@ -63,6 +66,7 @@ func test_people_animations_loop() -> bool:
 	return true
 
 
+## Lamps and trees have a real height and stand on the ground.
 func test_props_have_real_size() -> bool:
 	for scene: String in ["street_lamp", "tree"]:
 		var prop := _spawn(scene)

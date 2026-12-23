@@ -13,7 +13,7 @@ A golden late afternoon on an ordinary Kraków estate: ulica Do Wilgi in Łagiew
 - Flat colors and simple shapes. No image textures on world surfaces.
 - Every outdoor scene uses `world_look.tscn`. No scene sets its own sun, sky or tonemap.
 - Every color comes from `Palette`. Add a name there before you use a new one. A material stored in a scene is named after its `Palette` constant.
-- Every text uses the project theme. No font, size or color overrides in a scene.
+- Every text uses the project theme. No font, size or color overrides in a scene. The one exception is a sign in the world (`Label3D`): it sets its own size, with the project font and a `Palette` color.
 - Color never carries meaning alone.
 - The screen stays quiet: only what you need while playing, and no boxes behind text.
 
@@ -93,7 +93,7 @@ Roboto Condensed in its default weight, cream with a dark outline. Base size 192
 | `HudMission` | 44 | FFF6E3 | 12 | mission goal |
 | `HudPlace` | 28 | FFF6E3 | 10 | district and street |
 | `HudSubtitle` | 40 | FFF6E3 | 12 | spoken lines |
-| `HudHealth` | 276 × 14 | FFF6E3 on black at 50% | | health bar |
+| `HudHealth` | 276 × 14 | FFF6E3 on `HEALTH_BACK` (black at 50%) | | health bar |
 
 - The outline is 14120F at 90%. It is what keeps text readable over a bright wall, so do not thin it.
 - Danger is C8402F, always together with a word, a shape or a movement.

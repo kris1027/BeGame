@@ -11,7 +11,7 @@ Houses and blocks of flats, made by a tool from small settings files. Shapes, si
 
 ## Code
 
-- `BuildingBuilder` turns settings into a mesh and a scene. `HouseShape` and `BlockShape` add the parts, `BuildingWear` adds patches and blinds and runs last, `BuildingSurface` collects faces. Reading, comparing and saving files lives in `tools/building_files.gd`.
+- `BuildingBuilder` turns settings into a mesh and a scene. `HouseShape` and `BlockShape` extend `BuildingShape` and hold everything that differs between kinds: parts, sizes and patch settings. Only `BuildingBuilder._shape_for()` picks between them. `BuildingWear` adds patches and blinds and runs last, `BuildingSurface` collects faces. Reading, comparing and saving files lives in `tools/building_files.gd`.
 - The root stands at the middle of the front wall on the ground, and the front faces -Z.
 - At most two mesh surfaces (matte and glass) and one collision box around the walls only, so porches and balconies do not catch cars.
 - The same settings must always give the same mesh. The only randomness is a generator seeded with `wear_seed`.

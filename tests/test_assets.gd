@@ -7,6 +7,7 @@ const LIST_PATH := "res://ASSETS.md"
 const LICENCE_FILES: Array[String] = ["LICENSE.txt", "OFL.txt"]
 
 
+## Each file is listed with its maker, link and an allowed licence.
 func test_every_file_has_a_row_and_a_licence() -> bool:
 	var rows := _rows()
 	var files := _files(ASSETS_DIR)

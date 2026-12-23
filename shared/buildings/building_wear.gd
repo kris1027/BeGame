@@ -6,12 +6,10 @@ extends RefCounted
 ## `BuildingData.wear_seed` is the only source of randomness, so the same settings
 ## always give the same patches.
 
-const HOUSE_PATCHES := 12.0
-const BLOCK_PATCHES := 30.0
 const PATCH_FRONT := 0.02
 const PATCH_SIZE := Vector2(0.4, 1.4)
 const PATCH_CORNERS := Vector2i(5, 7)
-## The nearest a patch corner comes to the middle, as a share of the patch radius.
+## The nearest a patch corner comes to the middle, as a share of the farthest.
 const PATCH_ROUGHNESS := 0.65
 const SPOTS_TO_TRY := 20
 const BLIND_CHANCE := 0.4
@@ -38,19 +36,17 @@ static func _add_blinds(builder: BuildingBuilder, random: RandomNumberGenerator)
 
 
 static func _add_patches(builder: BuildingBuilder, random: RandomNumberGenerator) -> void:
-	var is_house := builder.data.kind == BuildingData.Kind.HOUSE
-	var count := roundi(builder.data.wear * (HOUSE_PATCHES if is_house else BLOCK_PATCHES))
-	var color := Palette.EXPOSED_BRICK if is_house else Palette.BARE_PANEL
-	var base_height := HouseShape.BASE_HEIGHT if is_house else BlockShape.BASE_HEIGHT
-	# The part of the wall above the base and below the roof edge.
-	var top := builder.walls.y - BlockShape.ROOF_EDGE_HEIGHT / 2.0
-	var wall := Rect2(-builder.walls.x / 2.0, base_height, builder.walls.x, top - base_height)
+	var shape := builder.shape
+	var count := roundi(builder.data.wear * shape.most_patches)
+	# The part of the wall above the base and below the roof.
+	var height := builder.walls.y - shape.patch_top_gap - shape.base_height
+	var wall := Rect2(-builder.walls.x / 2.0, shape.base_height, builder.walls.x, height)
 	for index in count:
 		var size := random.randf_range(PATCH_SIZE.x, PATCH_SIZE.y)
 		var spot := _find_spot(builder, random, wall, size)
 		if spot.has_area():
 			builder.front_parts.append(spot)
-			_add_patch(builder, random, spot, color)
+			_add_patch(builder, random, spot, shape.patch_color)
 
 
 ## A free square on the wall, or an empty one when every try hit another part.
@@ -71,18 +67,26 @@ static func _find_spot(
 	return Rect2()
 
 
+## An uneven patch that reaches all four sides of `spot`, so it is as big as asked.
 static func _add_patch(
 	builder: BuildingBuilder, random: RandomNumberGenerator, spot: Rect2, color: Color
 ) -> void:
 	var corner_count := random.randi_range(PATCH_CORNERS.x, PATCH_CORNERS.y)
-	var points := PackedVector3Array()
+	var outline := PackedVector2Array()
 	for index in corner_count:
 		var angle := TAU * (index + random.randf_range(-0.25, 0.25)) / corner_count
-		var radius := spot.size.x / 2.0 * random.randf_range(PATCH_ROUGHNESS, 1.0)
-		var point := spot.get_center() + Vector2.from_angle(angle) * radius
+		outline.append(Vector2.from_angle(angle) * random.randf_range(PATCH_ROUGHNESS, 1.0))
+	var bounds := Rect2(outline[0], Vector2.ZERO)
+	for corner in outline:
+		bounds = bounds.expand(corner)
+	var stretch := spot.size / bounds.size
+	var points := PackedVector3Array()
+	for corner in outline:
+		var point := spot.position + (corner - bounds.position) * stretch
 		points.append(Vector3(point.x, point.y, -PATCH_FRONT))
 	# Triangles from the middle, because an uneven outline can bend inward.
-	var middle := Vector3(spot.get_center().x, spot.get_center().y, -PATCH_FRONT)
+	var centre := spot.position - bounds.position * stretch
+	var middle := Vector3(centre.x, centre.y, -PATCH_FRONT)
 	for index in corner_count:
 		var next := points[(index + 1) % corner_count]
 		builder.add_face([middle, points[index], next], Vector3.FORWARD, color)

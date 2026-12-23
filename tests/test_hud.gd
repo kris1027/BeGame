@@ -20,6 +20,7 @@ const LONG_LINE := (
 )
 
 
+## Thousands are grouped, with spaces that never break a line.
 func test_money_text() -> bool:
 	var cases: Dictionary[int, String] = {
 		0: "0_zł",
@@ -34,6 +35,7 @@ func test_money_text() -> bool:
 	return true
 
 
+## The HUD follows the latest progress it was given, and hides without one.
 func test_hud_follows_money() -> bool:
 	var hud := _add_hud(_tree().root)
 	var money := hud.get_node("%Money") as Label
@@ -54,6 +56,7 @@ func test_hud_follows_money() -> bool:
 	return true
 
 
+## Health is clamped, and mission and subtitle show and hide.
 func test_hud_values() -> bool:
 	var hud := _add_hud(_tree().root)
 	var health := hud.get_node("%Health") as ProgressBar
@@ -77,6 +80,7 @@ func test_hud_values() -> bool:
 	return true
 
 
+## The longest texts stay on screen and apart at every window shape.
 func test_layout_at_every_screen() -> bool:
 	for screen in SCREENS:
 		var viewport := SubViewport.new()
@@ -103,6 +107,9 @@ func test_too_long_text_is_cut() -> bool:
 		await _tree().process_frame
 	var subtitle := hud.get_node("%Subtitle") as Label
 	expect_eq(subtitle.get_visible_line_count(), 2, "two lines stay visible")
+	expect_eq(
+		subtitle.text_overrun_behavior, TextServer.OVERRUN_TRIM_ELLIPSIS, "the cut shows as …"
+	)
 	hud.free()
 	return true
 

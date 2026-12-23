@@ -74,7 +74,7 @@ func _build(path: String) -> void:
 ## Names built files whose settings file is gone. Deleting them is up to you.
 func _report_leftovers(ids: PackedStringArray) -> void:
 	for file in DirAccess.get_files_at(_out_folder):
-		var id := file.trim_suffix("_mesh.res").trim_suffix(".tscn")
+		var id := BuildingFiles.id_of(file)
 		if not ids.has(id):
 			_report("%s has no settings file, delete it" % _out_folder.path_join(file))
 

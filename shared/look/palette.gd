@@ -68,3 +68,5 @@ const MONEY := Color("f2c14e")
 const DANGER := Color("c8402f")
 ## The dark edge around all on screen text.
 const OUTLINE := Color("14120f", 0.9)
+## The empty part of the health bar.
+const HEALTH_BACK := Color("000000", 0.5)

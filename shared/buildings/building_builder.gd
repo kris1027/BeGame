@@ -23,6 +23,8 @@ const RAIL_THICKNESS := 0.06
 
 ## The building being built.
 var data: BuildingData
+## The kind of building it is.
+var shape: BuildingShape
 ## Width, height and depth of the walls.
 var walls: Vector3
 ## Every part on the front wall, as seen on that wall. Wear keeps clear of them.
@@ -46,12 +48,11 @@ static func build_mesh(building: BuildingData) -> ArrayMesh:
 		return null
 	var builder := BuildingBuilder.new()
 	builder.data = building
-	builder.walls = wall_size(building)
+	builder.shape = _shape_for(building.kind)
+	builder.walls = builder.shape.wall_size(building)
 	builder.add_box(_wall_box(building), Palette.WALLS[building.wall])
-	if building.kind == BuildingData.Kind.HOUSE:
-		HouseShape.add_to(builder)
-	else:
-		BlockShape.add_to(builder)
+	builder.shape.add_base(builder)
+	builder.shape.add_parts(builder)
 	BuildingWear.add_to(builder)
 	var mesh := ArrayMesh.new()
 	builder._matte.commit(mesh, WALL_MATERIAL)
@@ -74,27 +75,26 @@ static func build_scene(building: BuildingData, mesh: ArrayMesh) -> Node3D:
 	var body := StaticBody3D.new()
 	body.name = "Body"
 	root.add_child(body)
+	var wall_box := _wall_box(building)
 	var box := BoxShape3D.new()
-	box.size = wall_size(building)
-	var shape := CollisionShape3D.new()
-	shape.name = "Shape"
-	shape.shape = box
-	shape.position = _wall_box(building).get_center()
-	body.add_child(shape)
-	for node: Node in [drawn, body, shape]:
+	box.size = wall_box.size
+	var collision := CollisionShape3D.new()
+	collision.name = "Shape"
+	collision.shape = box
+	collision.position = wall_box.get_center()
+	body.add_child(collision)
+	for node: Node in [drawn, body, collision]:
 		node.owner = root
 	return root
 
 
-## Width, height and depth of the walls, without the roof.
-static func wall_size(building: BuildingData) -> Vector3:
-	if building.kind == BuildingData.Kind.HOUSE:
-		return HouseShape.wall_size(building)
-	return BlockShape.wall_size(building)
+## The only place that turns a kind into its shape.
+static func _shape_for(kind: BuildingData.Kind) -> BuildingShape:
+	return HouseShape.new() if kind == BuildingData.Kind.HOUSE else BlockShape.new()
 
 
 static func _wall_box(building: BuildingData) -> AABB:
-	var size := wall_size(building)
+	var size := _shape_for(building.kind).wall_size(building)
 	return AABB(Vector3(-size.x / 2.0, 0.0, 0.0), size)
 
 

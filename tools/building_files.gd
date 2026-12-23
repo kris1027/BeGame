@@ -19,6 +19,11 @@ static func mesh_path(folder: String, id: String) -> String:
 	return folder.path_join(id + "_mesh.res")
 
 
+## The id of the building that a built scene or mesh called `file` belongs to.
+static func id_of(file: String) -> String:
+	return file.trim_suffix("_mesh.res").trim_suffix(".tscn")
+
+
 ## Compares the files in `folder` with what `data` builds now. Returns the first
 ## difference as a plain message, or an empty string when nothing differs.
 static func find_difference(folder: String, data: BuildingData, expected: ArrayMesh) -> String:

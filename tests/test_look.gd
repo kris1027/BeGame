@@ -11,6 +11,7 @@ const COLORED_SCENES: Array[String] = [
 ]
 
 
+## The project settings point to the theme, and the theme to the font.
 func test_project_uses_the_theme() -> bool:
 	var settings: Dictionary[String, Variant] = {
 		"gui/theme/custom": THEME_PATH,
@@ -25,6 +26,7 @@ func test_project_uses_the_theme() -> bool:
 	return true
 
 
+## Polish text, money and cut lines never show an empty box.
 func test_font_has_every_polish_letter() -> bool:
 	var font := load(FONT_PATH) as FontFile
 	for letter in POLISH_LETTERS + MoneyText.NO_BREAK_SPACE + "…":
@@ -32,6 +34,7 @@ func test_font_has_every_polish_letter() -> bool:
 	return true
 
 
+## Sizes, colors and outlines are the ones in the spec.
 func test_text_styles_match_the_spec() -> bool:
 	var theme := load(THEME_PATH) as Theme
 	var styles: Dictionary[StringName, Array] = {
@@ -51,6 +54,8 @@ func test_text_styles_match_the_spec() -> bool:
 		expect_eq(theme.get_constant(&"outline_size", type), styles[type][2], "%s outline" % type)
 	var fill := theme.get_stylebox(&"fill", &"HudHealth") as StyleBoxFlat
 	_expect_color(fill.bg_color, Palette.TEXT, "health bar color")
+	var back := theme.get_stylebox(&"background", &"HudHealth") as StyleBoxFlat
+	_expect_color(back.bg_color, Palette.HEALTH_BACK, "health bar background")
 	return true
 
 
@@ -76,6 +81,15 @@ func test_scene_colors_match_the_palette() -> bool:
 	for name: String in ["GRASS", "ROAD", "PAVEMENT", "KERB", "METAL", "STREET_SIGN"]:
 		expect_true(checked.has(name), "%s was checked" % name)
 	expect_true(checked.has("HERO_HOODIE"), "HERO_HOODIE was checked")
+	return true
+
+
+## Text on a sign cannot use the theme, so its color is checked here.
+func test_sign_text_matches_the_palette() -> bool:
+	var root := (load(COLORED_SCENES[0]) as PackedScene).instantiate()
+	var text := root.get_node("Props/StreetSign/Text") as Label3D
+	_expect_color(text.modulate, Palette.STREET_SIGN_TEXT, "street sign text")
+	root.free()
 	return true
 
 

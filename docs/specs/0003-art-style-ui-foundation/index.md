@@ -60,6 +60,8 @@ shared/look/building_wall.tres, building_glass.tres
 shared/look/game_theme.tres        fonts, sizes, text colors
 shared/buildings/building_data.gd      class BuildingData
 shared/buildings/building_builder.gd   class BuildingBuilder: settings in, mesh out. Joins the boxes and picks the shape
+shared/buildings/building_shape.gd     class BuildingShape: what every kind of building must describe
+shared/buildings/building_surface.gd   class BuildingSurface: collects faces into one mesh surface
 shared/buildings/house_shape.gd, block_shape.gd, building_wear.gd    one job each, all under 200 lines
 shared/buildings/data/<id>.tres        one settings file per building
 shared/buildings/built/<id>.tscn, <id>_mesh.res    made by the tool, never edited by hand
@@ -68,7 +70,7 @@ features/sample_street/            sample_street.tscn, sample_street.gd, garden_
 features/hud/                      hud.tscn, hud.gd, money_text.gd
 main/frame_meter.gd                speed check, only with --measure
 debug/fly_camera.tscn, fly_camera.gd
-tools/make_buildings.sh, make_buildings.gd, flat_look_import.gd
+tools/make_buildings.sh, make_buildings.gd, building_files.gd, flat_look_import.gd
 ```
 
 ### Data model sketch
@@ -112,13 +114,13 @@ tools/make_buildings.sh, make_buildings.gd, flat_look_import.gd
 | `FENCES` | `green` 5D6B52 · `wood` 6B4A35 · `grey` 8A8F92. Posts B9A88F |
 | `LEAVES` | `summer` 5F7D3A · `light` 76893C · `dark` 4F6F3C |
 | Single colors | `TRIM` F1ECE0 · `GLASS` 34434F · `DOOR` 6B4430 · `BASE` 7D7770 · `CONCRETE` 8A857C · `CHIMNEY` 9D5B45 · `EXPOSED_BRICK` 9D5B45 · `BARE_PANEL` 9A968C · `BLIND` 8D8A80 · `GRASS` 7F9152 · `ROAD` 5A5652 · `PAVEMENT` A99D8B · `KERB` C9BDA8 · `METAL` 8D9296 · `STREET_SIGN` 1D4E89 with letters F7EFDC · `HERO_HOODIE` 2F4A7A |
-| Screen | `TEXT` FFF6E3 · `MONEY` F2C14E · `DANGER` C8402F · `OUTLINE` 14120F at 90% |
+| Screen | `TEXT` FFF6E3 · `MONEY` F2C14E · `DANGER` C8402F · `OUTLINE` 14120F at 90% · `HEALTH_BACK` 000000 at 50% |
 
 No image textures on world surfaces. Color is flat, and shape does the rest. Color never carries meaning alone.
 
 ### Building shapes (metres)
 
-Walls are flat boxes. Openings are not cut out, they are thin boxes laid on the wall. "Front" is how far a part's face stands out. The back has the same windows as the front, but no door, steps or balconies. The two side walls are plain.
+Walls are flat boxes. Openings are not cut out, they are thin boxes laid on the wall. "Front" is how far a part's face stands out. The back has the same windows as the front, but no door, steps or balconies. Blocks have the accent strip on the back too. Balcony rails have side pieces that reach the wall. The two side walls are plain.
 
 **Every window**: glass front 0.09, with a `TRIM` frame 0.12 wider on each side (front 0.07), one upright bar 0.07 wide (front 0.12), and a `TRIM` sill 0.3 wider than the glass and 0.08 high, 0.14 below it (front 0.19).
 
@@ -135,7 +137,7 @@ Walls are flat boxes. Openings are not cut out, they are thin boxes laid on the 
 | Door frame, door | 1.3 × 2.3, 1.05 × 2.1 | middle column, centres 1.7 and 1.62 up | 0.09, 0.13 | `TRIM`, `DOOR` |
 | Steps, porch roof | 2.0 × 0.5, 2.2 × 0.15 | centres 0.25 and 2.95 up | 1.3, 1.35 | `CONCRETE`, `roof` |
 | Balcony, two floor houses | window 1.5 × 1.9, slab 3.0 × 0.15, rail 3.0 × 0.9 | upper middle column. Slab 1.2 and rail 0.65 below the window centre | slab 1.2, rail 1.21 | `CONCRETE`, `DOOR` |
-| Chimney | 0.6 × 1.6 × 0.6 | centred at the ridge height, 22% of the width to the side, 1 behind the middle | | `CHIMNEY` |
+| Chimney | 0.6 × 0.6, top 0.8 above the ridge | reaches down into the roof (at least 1.6 high, up to 3.2 on the shipped houses) so it never floats, 22% of the width to the side, 1 behind the middle | | `CHIMNEY` |
 
 **Block**, 12 deep, flat roof, `floor(width_m / 10)` equal stair sections
 
@@ -149,7 +151,7 @@ Walls are flat boxes. Openings are not cut out, they are thin boxes laid on the 
 | Balcony, every floor but the ground | window 2.0 × 1.9, slab 3.0 × 0.14, rail 3.0 × 0.95 | middle of the section, window centre 0.1 lower than the others. Slab 1.25 and rail 0.72 below the normal window centre | slab 1.35, rail 1.36 | `TRIM`, wall 15% darker |
 | Entrance | 1.6 × 2.3 | ground floor, middle of each section, centre 1.25 up | 0.14 | `DOOR` |
 
-- **Wear**, from `wear` and `wear_seed`, front wall only: `round(wear × 12)` flat patches for a house, `round(wear × 30)` for a block, with 5 to 7 uneven corners, 0.4 to 1.4 across, 2 cm in front of the wall. `EXPOSED_BRICK` on houses, `BARE_PANEL` on blocks. They avoid every other part: try 20 spots, then skip that patch. Each window except the attic one has a `wear × 0.4` chance of a roller blind (`BLIND`) covering the top 30% to 100% of its glass, front 0.14.
+- **Wear**, from `wear` and `wear_seed`, front wall only: `round(wear × 12)` flat patches for a house, `round(wear × 30)` for a block, with 5 to 7 uneven corners, 0.4 to 1.4 across both ways, 2 cm in front of the wall. `EXPOSED_BRICK` on houses, `BARE_PANEL` on blocks. They avoid every other part: try 20 spots, then skip that patch. Each window except the attic one has a `wear × 0.4` chance of a roller blind (`BLIND`) covering the top 30% to 100% of its glass, front 0.14.
 - **Mesh**: surface 0 is everything matte, colored per vertex (corner point) with `building_wall.tres` (`vertex_color_use_as_albedo` and `vertex_color_is_srgb` on, roughness 1). Surface 1 is glass with `building_glass.tres` (the same, roughness 0.25). Leave out texture coordinates and tangents.
 - **Collision box**: the walls only, so porches and balconies do not catch cars.
 
@@ -161,7 +163,7 @@ Walls are flat boxes. Openings are not cut out, they are thin boxes laid on the 
 | `passer_by.tscn` | Animated Woman (`nIItLV9nxS`) | turned 180° |
 | `sedan.tscn` | Car (`Cz6yDaUcM9`) | turned 180°, scaled 1.15, gives 4.85 m |
 | `sports.tscn` | Sports Car (`OyqKvX9xNh`) | turned 180°, scaled 1.15, gives 4.56 m |
-| `street_lamp.tscn` | Street Light (`nFwrlcLvM5`) | none, 5.6 m tall. It gives no light in the afternoon |
+| `street_lamp.tscn` | Street Light (`nFwrlcLvM5`) | turned 180°, 5.6 m tall. It gives no light in the afternoon |
 | `tree.tscn` | Tree (`i4QMw4L64D`) | leaves recolored from `Palette.LEAVES` through an `@export` name, 5.6 m tall, scaled 0.8 to 1.3 where placed |
 
 - The files face +Z and the project faces -Z, so the root stays unturned and unscaled, and a child `Model` node carries the turn and scale. Do not edit the `.glb` files.
@@ -179,7 +181,7 @@ A squeezed version of the real place, laid out by hand. No map data goes into th
 - West side (-X), from +Z to -Z: `dom_parterowy`, `dom_kremowy`, `dom_piaskowy`, repeated for all eight plots.
 - East side (+X): `dom_kremowy`, `dom_piaskowy`, `dom_parterowy` on the first three plots, then `blok_niski` in place of the next three (front at x = 14, centre z = -46), then `dom_kremowy` and `dom_piaskowy`.
 - `wiezowiec` three times: (-45, 0, -78) turned 54° toward the street, (45, 0, -112) turned 36° the other way, and (-10, 0, -150) closing the view. All show their front to the street.
-- **Garden fence** (`garden_fence.tscn`) at x = ±5.4 on every house plot: six posts 0.35 × 1.35 every 2.83, starting 8.5 toward +Z from the plot centre, and panels 1.1 high between them. The third panel is left out for the drive, a strip 2.5 wide in `PAVEMENT` color from the pavement to the house. Panel colors take turns through `FENCES`. All posts are one `MultiMesh` (many copies drawn in one go) and all panels another. Each stretch has one collision box.
+- **Garden fence** (`garden_fence.tscn`) at x = ±5.4 on every house plot: six posts 0.35 × 1.35 every 2.83, starting 8.5 toward +Z from the plot centre (the last plot in a row adds a seventh to close it), and panels 1.1 high between them. The third panel is left out for the drive, a strip 2.5 wide in `PAVEMENT` color from the pavement to the house. Panel colors take turns through `FENCES`. All posts are one `MultiMesh` (many copies drawn in one go) and all panels another. Each stretch has one collision box.
 - One tree per house plot at x = ±7.8, 6 toward -Z from the plot centre. Five in front of the block at x = 8.2, from z = -29 every 8.5. Fourteen in a loose row at z = -134 to -140, from x = -32 every 5.
 - Road, ground, pavements and tree trunks have simple collision, so feature 5 can walk here at once.
 
@@ -193,7 +195,7 @@ A squeezed version of the real place, laid out by hand. No map data goes into th
 | Street sign `ul. Do Wilgi` | (4.8, 0, 4.5): post 2.8 high, plate 1.5 × 0.4 centred 2.55 up | +Z |
 | Fixed camera | (0.9, 2.7, 14), 62° field of view | looks at (-0.4, 3.0, 0) |
 
-The sign is `STREET_SIGN` with a `Label3D` 2 cm in front (`font_size` 96, `pixel_size` 0.0029, `outline_size` 0). Godot text faces +Z.
+Text on a sign is the one exception to "all text uses the theme", because the theme is for screen text. The sign is `STREET_SIGN` with a `Label3D` 2 cm in front (`font_size` 96, `pixel_size` 0.0029, `outline_size` 0). Godot text faces +Z.
 
 ### Light (`world_look.tscn`)
 
@@ -355,7 +357,7 @@ Skateboard order: a street you can see first, then the buildings that make it Do
 ## Follow-up
 
 - [x] (done with this spec) The scope intro says the real Kraków, starting at ulica Do Wilgi.
-- [ ] `AGENTS.md` says "CC0 assets only". Add "fonts may be OFL" and a pointer to `design.md`.
+- [x] `AGENTS.md` says "CC0 assets only". Add "fonts may be OFL" and a pointer to `design.md`.
 - [x] (done with this spec) Spec 0001 has the same CC0 only rule. Add a note there pointing here for fonts.
 - [ ] Feature 5 needs a jump animation and feature 8 a sitting one. The CC0 Universal Animation Library by the same maker is the first place to look. It uses another skeleton, so the moves must be transferred.
 - [ ] Feature 6 should add a piece of Zakopiańska with tram rails, wires and shops with Polish signs, and the path to the Wilga park.

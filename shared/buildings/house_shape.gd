@@ -1,12 +1,11 @@
 class_name HouseShape
-extends RefCounted
+extends BuildingShape
 ## The parts of a family house: pitched roof, three columns of windows, a door
 ## with steps, a balcony when there are two floors, and a chimney.
 ## Every size is from the family house table in spec 0003, in metres.
 
 const DEPTH := 10.0
 const BASE_HEIGHT := 0.6
-const BASE_FRONT := 0.03
 const FLOOR_HEIGHT := 2.9
 const COLUMNS := 3
 const WINDOW := Vector2(1.35, 1.35)
@@ -14,7 +13,24 @@ const WINDOW_ABOVE_FLOOR := 1.55
 const ATTIC_WINDOW := Vector2(1.1, 1.2)
 const ATTIC_WINDOW_ABOVE_WALL := 1.5
 const BALCONY_WINDOW := Vector2(1.5, 1.9)
-const BALCONY_WIDTH := 3.0
+const BALCONY_SLAB := Vector2(3.0, 0.15)
+const BALCONY_SLAB_DROP := 1.2
+const BALCONY_SLAB_FRONT := 1.2
+const RAIL := Vector2(3.0, 0.9)
+const RAIL_DROP := 0.65
+const RAIL_FRONT := 1.21
+const DOOR_FRAME := Vector2(1.3, 2.3)
+const DOOR_FRAME_HEIGHT := 1.7
+const DOOR_FRAME_FRONT := 0.09
+const DOOR := Vector2(1.05, 2.1)
+const DOOR_HEIGHT := 1.62
+const DOOR_FRONT := 0.13
+const STEPS := Vector2(2.0, 0.5)
+const STEPS_HEIGHT := 0.25
+const STEPS_FRONT := 1.3
+const PORCH := Vector2(2.2, 0.15)
+const PORCH_HEIGHT := 2.95
+const PORCH_FRONT := 1.35
 ## Height of the pointed end, as a share of its base.
 const GABLE_RISE := 0.42
 const ROOF_THICKNESS := 0.22
@@ -27,18 +43,21 @@ const CHIMNEY_BEHIND := 1.0
 const CHIMNEY_SINK := 0.1
 
 
+func _init() -> void:
+	base_height = BASE_HEIGHT
+	most_patches = 12.0
+	patch_color = Palette.EXPOSED_BRICK
+	# The roof slopes down in front of the wall top and would cut a patch there.
+	patch_top_gap = 0.175
+
+
 ## Width, height and depth of the walls, without the roof.
-static func wall_size(building: BuildingData) -> Vector3:
+func wall_size(building: BuildingData) -> Vector3:
 	return Vector3(building.width_m, BASE_HEIGHT + FLOOR_HEIGHT * building.floors, DEPTH)
 
 
-## Adds every part but the walls to `builder`.
-static func add_to(builder: BuildingBuilder) -> void:
-	var walls := builder.walls
-	var base := AABB(Vector3(-walls.x / 2.0, 0.0, 0.0), Vector3(walls.x, BASE_HEIGHT, walls.z))
-	base.position -= Vector3(BASE_FRONT, 0.0, BASE_FRONT)
-	base.size += Vector3(BASE_FRONT, 0.0, BASE_FRONT) * 2.0
-	builder.add_box(base, Palette.BASE)
+## Adds every part but the walls and the base to `builder`.
+func add_parts(builder: BuildingBuilder) -> void:
 	_add_windows(builder)
 	_add_entrance(builder)
 	if builder.data.floors > 1:
@@ -59,19 +78,18 @@ static func _add_windows(builder: BuildingBuilder) -> void:
 
 
 static func _add_entrance(builder: BuildingBuilder) -> void:
-	builder.add_panel(Vector2(0.0, 1.7), Vector2(1.3, 2.3), 0.09, Palette.TRIM)
-	builder.add_panel(Vector2(0.0, 1.62), Vector2(1.05, 2.1), 0.13, Palette.DOOR)
-	builder.add_panel(Vector2(0.0, 0.25), Vector2(2.0, 0.5), 1.3, Palette.CONCRETE)
-	builder.add_panel(Vector2(0.0, 2.95), Vector2(2.2, 0.15), 1.35, _roof_color(builder))
+	builder.add_panel(Vector2(0.0, DOOR_FRAME_HEIGHT), DOOR_FRAME, DOOR_FRAME_FRONT, Palette.TRIM)
+	builder.add_panel(Vector2(0.0, DOOR_HEIGHT), DOOR, DOOR_FRONT, Palette.DOOR)
+	builder.add_panel(Vector2(0.0, STEPS_HEIGHT), STEPS, STEPS_FRONT, Palette.CONCRETE)
+	builder.add_panel(Vector2(0.0, PORCH_HEIGHT), PORCH, PORCH_FRONT, _roof_color(builder))
 
 
 static func _add_balcony(builder: BuildingBuilder) -> void:
 	var centre := Vector2(0.0, _window_height(1))
 	builder.add_window(centre, BALCONY_WINDOW)
-	builder.add_panel(
-		centre - Vector2(0.0, 1.2), Vector2(BALCONY_WIDTH, 0.15), 1.2, Palette.CONCRETE
-	)
-	builder.add_rail(centre - Vector2(0.0, 0.65), Vector2(BALCONY_WIDTH, 0.9), 1.21, Palette.DOOR)
+	var slab_centre := centre - Vector2(0.0, BALCONY_SLAB_DROP)
+	builder.add_panel(slab_centre, BALCONY_SLAB, BALCONY_SLAB_FRONT, Palette.CONCRETE)
+	builder.add_rail(centre - Vector2(0.0, RAIL_DROP), RAIL, RAIL_FRONT, Palette.DOOR)
 
 
 ## The roof is worked out for a ridge along Z, then turned when the ridge runs

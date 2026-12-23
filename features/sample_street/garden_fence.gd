@@ -6,6 +6,9 @@ extends Node3D
 ## one `MultiMesh` and every panel another, so a fence costs two draw commands.
 ## The last panel reaches the first post of the next plot.
 
+## Which way the house stands from the fence: `WEST` is -X, `EAST` is +X.
+enum HouseSide { WEST = -1, EAST = 1 }
+
 const POST_COUNT := 6
 const POST_SPACING := 2.83
 const FIRST_POST_Z := 8.5
@@ -21,8 +24,8 @@ const DRIVE_TO_HOUSE := 5.6
 
 ## Which `Palette.FENCES` color the panels have.
 @export var panel_color: StringName = &"wood"
-## 1.0 when the house stands toward +X of the fence, -1.0 when toward -X.
-@export var house_side: float = 1.0
+## The side of the fence the house and the drive are on.
+@export var house_side: HouseSide = HouseSide.EAST
 ## Adds a closing post. Turn it on for the last plot in a row.
 @export var end_post: bool = false
 

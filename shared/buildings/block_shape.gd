@@ -1,12 +1,11 @@
 class_name BlockShape
-extends RefCounted
+extends BuildingShape
 ## The parts of a block of flats: equal stair sections with a painted strip,
 ## windows, balconies and an entrance each, under a flat roof.
 ## Every size is from the block table in spec 0003, in metres.
 
 const DEPTH := 12.0
 const BASE_HEIGHT := 1.1
-const BASE_FRONT := 0.03
 const GROUND_HEIGHT := 1.6
 const FLOOR_HEIGHT := 2.8
 const SECTION_MIN_WIDTH := 10.0
@@ -20,21 +19,33 @@ const FIRST_WINDOW_HEIGHT := 2.65
 const WINDOW_ASIDE := 0.36
 const BALCONY_WINDOW := Vector2(2.0, 1.9)
 const BALCONY_WINDOW_DROP := 0.1
+const BALCONY_SLAB := Vector2(3.0, 0.14)
+const BALCONY_SLAB_DROP := 1.25
+const BALCONY_SLAB_FRONT := 1.35
+const RAIL := Vector2(3.0, 0.95)
+const RAIL_DROP := 0.72
+const RAIL_FRONT := 1.36
 const RAIL_DARKER := 0.15
+const ENTRANCE := Vector2(1.6, 2.3)
+const ENTRANCE_HEIGHT := 1.25
+const ENTRANCE_FRONT := 0.14
+
+
+func _init() -> void:
+	base_height = BASE_HEIGHT
+	most_patches = 30.0
+	patch_color = Palette.BARE_PANEL
+	patch_top_gap = ROOF_EDGE_HEIGHT / 2.0
 
 
 ## Width, height and depth of the walls.
-static func wall_size(building: BuildingData) -> Vector3:
+func wall_size(building: BuildingData) -> Vector3:
 	return Vector3(building.width_m, GROUND_HEIGHT + FLOOR_HEIGHT * building.floors, DEPTH)
 
 
-## Adds every part but the walls to `builder`.
-static func add_to(builder: BuildingBuilder) -> void:
+## Adds every part but the walls and the base to `builder`.
+func add_parts(builder: BuildingBuilder) -> void:
 	var walls := builder.walls
-	var base := AABB(Vector3(-walls.x / 2.0, 0.0, 0.0), Vector3(walls.x, BASE_HEIGHT, walls.z))
-	base.position -= Vector3(BASE_FRONT, 0.0, BASE_FRONT)
-	base.size += Vector3(BASE_FRONT, 0.0, BASE_FRONT) * 2.0
-	builder.add_box(base, Palette.BASE)
 	var edge := Vector3(ROOF_EDGE_FRONT, 0.0, ROOF_EDGE_FRONT)
 	var roof_corner := Vector3(-walls.x / 2.0, walls.y - ROOF_EDGE_HEIGHT / 2.0, 0.0)
 	builder.add_box(
@@ -54,7 +65,7 @@ static func _add_section(builder: BuildingBuilder, middle: float, width: float) 
 		builder.add_panel(
 			strip_centre, strip, STRIP_FRONT, Palette.ACCENTS[builder.data.accent], on_back
 		)
-	builder.add_panel(Vector2(middle, 1.25), Vector2(1.6, 2.3), 0.14, Palette.DOOR)
+	builder.add_panel(Vector2(middle, ENTRANCE_HEIGHT), ENTRANCE, ENTRANCE_FRONT, Palette.DOOR)
 	for floor_index in builder.data.floors:
 		var y := FIRST_WINDOW_HEIGHT + FLOOR_HEIGHT * floor_index
 		for side: float in [-1.0, 1.0]:
@@ -65,6 +76,7 @@ static func _add_section(builder: BuildingBuilder, middle: float, width: float) 
 
 static func _add_balcony(builder: BuildingBuilder, centre: Vector2) -> void:
 	builder.add_window(centre - Vector2(0.0, BALCONY_WINDOW_DROP), BALCONY_WINDOW)
-	builder.add_panel(centre - Vector2(0.0, 1.25), Vector2(3.0, 0.14), 1.35, Palette.TRIM)
+	var slab_centre := centre - Vector2(0.0, BALCONY_SLAB_DROP)
+	builder.add_panel(slab_centre, BALCONY_SLAB, BALCONY_SLAB_FRONT, Palette.TRIM)
 	var rail_color := Palette.WALLS[builder.data.wall].darkened(RAIL_DARKER)
-	builder.add_rail(centre - Vector2(0.0, 0.72), Vector2(3.0, 0.95), 1.36, rail_color)
+	builder.add_rail(centre - Vector2(0.0, RAIL_DROP), RAIL, RAIL_FRONT, rail_color)

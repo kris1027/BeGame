@@ -6,6 +6,8 @@ const BuildingFiles := preload("res://tools/building_files.gd")
 const DATA_DIR := "res://shared/buildings/data"
 const BUILT_DIR := "res://shared/buildings/built"
 const FIXTURE_DIR := "res://tests/fixtures/buildings"
+## Smallest and biggest patch, with 1 mm to spare.
+const PATCH_LIMITS := Vector2(0.399, 1.401)
 ## Inside the project, because Godot sets file ids only there, and ignored by git.
 const OUT_DIR := "res://.godot/test_buildings"
 const SHIPPED: Array[String] = [
@@ -21,7 +23,7 @@ func test_shipped_files_are_complete() -> bool:
 	for id in SHIPPED:
 		expect_true(settings.has(id), "%s ships" % id)
 	for file in DirAccess.get_files_at(BUILT_DIR):
-		var id := file.trim_suffix("_mesh.res").trim_suffix(".tscn")
+		var id := BuildingFiles.id_of(file)
 		expect_true(settings.has(id), "%s has a settings file" % file)
 	return true
 
@@ -97,6 +99,20 @@ func test_size_limits_build() -> bool:
 	return true
 
 
+## Patches are 0.4 to 1.4 m across, on houses and on blocks.
+func test_patch_sizes() -> bool:
+	for data: BuildingData in [_house(), _block()]:
+		data.wear = 1.0
+		var sizes := _patch_sizes(BuildingBuilder.build_mesh(data))
+		expect_true(sizes.size() > 1, "%s has patches" % data.id)
+		for size in sizes:
+			var smallest := minf(size.x, size.y)
+			var biggest := maxf(size.x, size.y)
+			var is_right := smallest >= PATCH_LIMITS.x and biggest <= PATCH_LIMITS.y
+			expect_true(is_right, "%s patch of %s m" % [data.id, size])
+	return true
+
+
 ## Each broken setting gives one problem and no mesh.
 func test_broken_settings_are_refused() -> bool:
 	var house_cases: Dictionary[String, Variant] = {
@@ -153,6 +169,26 @@ func test_tool_skips_broken_files() -> bool:
 func _expect_one_problem(data: BuildingData, label: String) -> void:
 	expect_eq(data.validate().size(), 1, "%s gives one problem" % label)
 	expect_eq(BuildingBuilder.build_mesh(data), null, "%s gives no mesh" % label)
+
+
+## Width and height of every patch drawn on the front. Only patches lie 2 cm in
+## front of the wall. Each is a run of triangles that share corners.
+func _patch_sizes(mesh: ArrayMesh) -> Array[Vector2]:
+	var corners := PackedVector3Array()
+	for corner: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if is_equal_approx(corner.z, -BuildingWear.PATCH_FRONT):
+			corners.append(corner)
+	var boxes: Array[AABB] = []
+	for first in range(0, corners.size(), 3):
+		var is_next := first > 0 and Array(corners.slice(first - 3, first)).has(corners[first + 1])
+		if not is_next:
+			boxes.append(AABB(corners[first], Vector3.ZERO))
+		for corner in corners.slice(first, first + 3):
+			boxes[-1] = boxes[-1].expand(corner)
+	var sizes: Array[Vector2] = []
+	for box in boxes:
+		sizes.append(Vector2(box.size.x, box.size.y))
+	return sizes
 
 
 ## The exit code and everything the tool printed.

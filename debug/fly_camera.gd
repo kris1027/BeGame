@@ -6,14 +6,23 @@ extends Camera3D
 
 const TOGGLE_ACTION := &"debug_toggle_fly_camera"
 const FAST_ACTION := &"debug_fly_fast"
-## Every move action with its key and its direction seen from the camera.
-const MOVES: Dictionary[StringName, Array] = {
-	&"debug_fly_forward": [KEY_W, Vector3.FORWARD],
-	&"debug_fly_back": [KEY_S, Vector3.BACK],
-	&"debug_fly_left": [KEY_A, Vector3.LEFT],
-	&"debug_fly_right": [KEY_D, Vector3.RIGHT],
-	&"debug_fly_down": [KEY_Q, Vector3.DOWN],
-	&"debug_fly_up": [KEY_E, Vector3.UP],
+## The key of every move action.
+const MOVE_KEYS: Dictionary[StringName, Key] = {
+	&"debug_fly_forward": KEY_W,
+	&"debug_fly_back": KEY_S,
+	&"debug_fly_left": KEY_A,
+	&"debug_fly_right": KEY_D,
+	&"debug_fly_down": KEY_Q,
+	&"debug_fly_up": KEY_E,
+}
+## Where every move action goes, seen from the camera.
+const MOVE_DIRECTIONS: Dictionary[StringName, Vector3] = {
+	&"debug_fly_forward": Vector3.FORWARD,
+	&"debug_fly_back": Vector3.BACK,
+	&"debug_fly_left": Vector3.LEFT,
+	&"debug_fly_right": Vector3.RIGHT,
+	&"debug_fly_down": Vector3.DOWN,
+	&"debug_fly_up": Vector3.UP,
 }
 const SPEED := 8.0
 const FAST_MULTIPLIER := 4.0
@@ -27,8 +36,8 @@ func _ready() -> void:
 	# The actions live here, not in project.godot, so debug keys never ship.
 	_add_key(TOGGLE_ACTION, KEY_F4)
 	_add_key(FAST_ACTION, KEY_SHIFT)
-	for action in MOVES:
-		_add_key(action, MOVES[action][0])
+	for action in MOVE_KEYS:
+		_add_key(action, MOVE_KEYS[action])
 	set_process(false)
 
 
@@ -46,9 +55,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	var direction := Vector3.ZERO
-	for action in MOVES:
+	for action in MOVE_DIRECTIONS:
 		if Input.is_action_pressed(action):
-			direction += MOVES[action][1]
+			direction += MOVE_DIRECTIONS[action]
 	var speed := SPEED * (FAST_MULTIPLIER if Input.is_action_pressed(FAST_ACTION) else 1.0)
 	global_position += global_basis * direction.normalized() * speed * delta
 
