@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/quaternius/hoodie_character.glb" id="1_model"]
+
+[sub_resource type="StandardMaterial3D" id="Hoodie"]
+resource_name = "HERO_HOODIE"
+albedo_color = Color(0.184314, 0.290196, 0.478431, 1)
+roughness = 1.0
+
+[node name="Hero" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Casual_Body" parent="Model/RootNode/CharacterArmature/Skeleton3D" index="20"]
+surface_material_override/0 = SubResource("Hoodie")
+
+[node name="AnimationPlayer" parent="Model" index="1"]
+autoplay = &"CharacterArmature|Idle_Neutral"
+
+[editable path="Model"]
