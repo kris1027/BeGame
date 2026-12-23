@@ -15,6 +15,13 @@ gdlint . || fail "gdlint found problems (see above)."
 
 step "2/5 Godot version and import"
 require_godot_48
+# In a fresh clone Godot loads the project theme before it has imported the theme's
+# font. So the first import may complain about those two files, and only those. The
+# second has no excuse: a font or theme that is really broken fails there.
+"$GODOT" --headless --path . --import >"$LOG_DIR/import_first.log" 2>&1 \
+  || fail "First import exited with an error. Log: $LOG_DIR/import_first.log"
+grep -vE '\.ttf|game_theme\.tres' "$LOG_DIR/import_first.log" >"$LOG_DIR/import_first_rest.log" || true
+scan_log "$LOG_DIR/import_first_rest.log" "First import"
 "$GODOT" --headless --path . --import >"$LOG_DIR/import.log" 2>&1 \
   || fail "Import exited with an error. Log: $LOG_DIR/import.log"
 scan_log "$LOG_DIR/import.log" "Import"
