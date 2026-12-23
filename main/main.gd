@@ -1,7 +1,7 @@
 extends Node3D
 ## The first scene the game opens. It creates the game's data (the `GameData`
 ## catalog and the player's `PlayerProgress`), starts a new game, and holds the
-## test world.
+## sample street.
 ##
 ## Features that need the data get `game_data` and `progress` from here through
 ## their own `setup()` call. No autoload holds them.
@@ -10,7 +10,10 @@ extends Node3D
 ## loaded with load() (not preload()) and only in debug builds, so release
 ## builds never depend on the debug folder.
 
-const FPS_OVERLAY_PATH := "res://debug/fps_overlay.tscn"
+const DEBUG_SCENES: Array[String] = [
+	"res://debug/fps_overlay.tscn",
+	"res://debug/fly_camera.tscn",
+]
 ## Every car definition file lives directly in this folder.
 const VEHICLES_DIR := "res://shared/data/vehicles/"
 ## Every weapon definition file lives directly in this folder.
@@ -23,9 +26,16 @@ var game_data: GameData
 ## The player's money, weapons, missions and stats. Handed to features through `setup()`.
 var progress: PlayerProgress
 
+@onready var _hud: Hud = $Hud
+@onready var _sample_street: SampleStreet = $SampleStreet
+
 
 func _ready() -> void:
 	_create_game_data()
+	_hud.setup(progress)
+	_sample_street.fill_hud(_hud)
+	if FrameMeter.ARGUMENT in OS.get_cmdline_user_args():
+		add_child(FrameMeter.new())
 	if OS.is_debug_build():
 		_add_debug_helpers()
 
@@ -52,9 +62,9 @@ func _create_game_data() -> void:
 
 
 func _add_debug_helpers() -> void:
-	# Builds leave debug/ out, so a debug run of exported data has no overlay.
-	if not ResourceLoader.exists(FPS_OVERLAY_PATH):
-		print("Debug overlay not in this build, skipping it")
-		return
-	var overlay_scene := load(FPS_OVERLAY_PATH) as PackedScene
-	add_child(overlay_scene.instantiate())
+	for path in DEBUG_SCENES:
+		# Builds leave debug/ out, so a debug run of exported data has no helpers.
+		if not ResourceLoader.exists(path):
+			print("%s is not in this build, skipping it" % path)
+			continue
+		add_child((load(path) as PackedScene).instantiate())

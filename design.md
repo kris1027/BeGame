@@ -1,0 +1,127 @@
+# Design: BeGame
+
+How the game looks and reads. Every feature follows this file. The values live in code and are the truth: colors in [`shared/look/palette.gd`](shared/look/palette.gd), light in [`shared/look/world_look.tscn`](shared/look/world_look.tscn), text in [`shared/look/game_theme.tres`](shared/look/game_theme.tres). The decision behind it is [spec 0003](docs/specs/0003-art-style-ui-foundation/index.md).
+
+![The approved look](docs/specs/0003-art-style-ui-foundation/approved-look.jpg)
+
+## Character
+
+A golden late afternoon on an ordinary Kraków estate: ulica Do Wilgi in Łagiewniki. Family houses with gardens, blocks of flats, painted towers, trees everywhere. Warm, a little worn, lived in. Real everyday Kraków, not the tourist one, and not a generic city.
+
+## Build mandate
+
+- Flat colors and simple shapes. No image textures on world surfaces.
+- Every outdoor scene uses `world_look.tscn`. No scene sets its own sun, sky or tonemap.
+- Every color comes from `Palette`. Add a name there before you use a new one. A material stored in a scene is named after its `Palette` constant.
+- Every text uses the project theme. No font, size or color overrides in a scene.
+- Color never carries meaning alone.
+- The screen stays quiet: only what you need while playing, and no boxes behind text.
+
+## World colors
+
+| Group | Names and values |
+|---|---|
+| Walls | `cream` E6D2A8 · `apricot` D9B48A · `light_grey` DFE0D6 · `sandstone` C9B9A0 · `straw` D7C36C · `sage` B9C4A5 · `panel_cream` E8DCC0 · `panel_white` DFE3DA |
+| Roofs | `tile` 8A4634 · `old_tile` 7D3F31 · `slate` 5B5F62 · `brown` 5F4A3C |
+| Accents on blocks | `orange` C98F5A · `green` 6F9E6A · `blue` 6B93B5 |
+| Fences | `green` 5D6B52 · `wood` 6B4A35 · `grey` 8A8F92, posts B9A88F |
+| Leaves | `summer` 5F7D3A · `light` 76893C · `dark` 4F6F3C |
+| Building parts | trim F1ECE0 · glass 34434F · door 6B4430 · base 7D7770 · concrete 8A857C · chimney 9D5B45 · blind 8D8A80 |
+| Wear | exposed brick 9D5B45 · bare panel 9A968C |
+| Ground | grass 7F9152 · road 5A5652 · pavement A99D8B · kerb C9BDA8 |
+| Other | metal 8D9296 · street sign 1D4E89 with letters F7EFDC · hero hoodie 2F4A7A |
+
+Balcony rails on blocks are the wall color, 15% darker.
+
+## Model scale
+
+1 unit is 1 metre. A model stands on the ground at y = 0 and faces -Z. Its root is never turned or scaled: a child called `Model` carries that. Never edit a `.glb`.
+
+| Thing | Size |
+|---|---|
+| Hero | 1.8 to 1.95 m tall |
+| Sedan, sports car | 4.7 to 5.0 m, 4.4 to 4.7 m long |
+| Street lamp, tree | 5.6 m tall, trees scaled 0.8 to 1.3 where placed |
+| House | 8 to 14 m wide, 10 deep, 1 to 2 floors of 2.9 m |
+| Block | 20 to 60 m wide, 12 deep, 3 to 12 floors of 2.8 m |
+
+`tools/flat_look_import.gd` runs on every imported model. It makes materials matte (roughness 1, metallic 0), car windows a bit shiny (0.25), and loops walking, running and idle moves. Set it as the import script of each new `.glb`.
+
+## Street sizes
+
+| Part | Size |
+|---|---|
+| Road | 6 m wide |
+| Pavement | 2 m each side, 0.11 m high, with a 0.2 m kerb stripe |
+| Garden fence | 5.4 m from the road's middle. Posts 1.35 m high, panels 1.1 m |
+| House front | 11 m from the road's middle, a block 14 m |
+| Garden plot | 17 m long, with a 2.5 m drive |
+
+These are true to the real street. Do not widen them to make driving easier: wider roads like Zakopiańska do that job.
+
+## Buildings
+
+A building is one settings file in `shared/buildings/data/`. Run `tools/make_buildings.sh` to turn it into a scene in `shared/buildings/built/`, and never edit the built files by hand. A building has at most two surfaces (matte and glass) and one collision box around its walls.
+
+## Lighting
+
+One fixed time of day: late afternoon.
+
+| Part | Value |
+|---|---|
+| Sun | FFCF94, energy 1.9, rotation (-32°, -38°, 0°), shadows to 120 m |
+| Ambient | 9FB0CC, energy 0.7. No second sun |
+| Sky | top 3F86C4, horizon F3D3A4, ground horizon E0C29A, ground bottom 8A7A6A |
+| Picture | AgX tonemap, exposure 1.55, saturation 1.3, contact shadows (SSAO) on |
+| Haze | density 0.0015, EDCFA6, sky affect 0.2 |
+| Edges | MSAA 4x |
+
+Judge a color in the game, not on its hex value: the light warms it and brightens it.
+
+## Wear
+
+Buildings are a little worn, never ruined. `wear` runs from 0 to 1, and shipped buildings use 0.25 to 0.35. It adds flat patches (brick on houses, bare panel on blocks) and a few half closed roller blinds, on the front only. Patches never touch a window, door or balcony.
+
+## Screen text
+
+Roboto Condensed in its default weight, cream with a dark outline. Base size 1920 × 1080, scaled with the window.
+
+| Theme type | Size | Color | Outline | Use |
+|---|---|---|---|---|
+| `Label` | 28 | FFF6E3 | 8 | anything else |
+| `HudMoney` | 56 | F2C14E | 12 | money |
+| `HudMission` | 44 | FFF6E3 | 12 | mission goal |
+| `HudPlace` | 28 | FFF6E3 | 10 | district and street |
+| `HudSubtitle` | 40 | FFF6E3 | 12 | spoken lines |
+| `HudHealth` | 276 × 14 | FFF6E3 on black at 50% | | health bar |
+
+- The outline is 14120F at 90%. It is what keeps text readable over a bright wall, so do not thin it.
+- Danger is C8402F, always together with a word, a shape or a movement.
+- No game text under 24. Every letter of `ąćęłńóśźż` must be there.
+
+## HUD layout
+
+48 from every edge, 8 between rows.
+
+| Place | Contents, top to bottom |
+|---|---|
+| Top right, right aligned | money, health bar, then room for the wanted level and ammo |
+| Top left | mission goal, then place name. Each wraps at 900 wide, up to 2 lines |
+| Bottom left | 300 × 300 kept free for the minimap |
+| Bottom middle | subtitle, at most 1100 wide and 2 lines, centred |
+
+The HUD never catches the mouse. The debug frame rate sits bottom right.
+
+## Language
+
+- Signs in the world are Polish with full diacritics: `ul. Do Wilgi`.
+- Missions, subtitles, menus and the HUD are English. Place names stay Polish: `Łagiewniki, ul. Do Wilgi`.
+- Money is złoty with grouped thousands and no grosze: `1 250 zł`.
+- Use real streets and landmarks. Never use real businesses, brands, logos, official crests, private house numbers or real living people.
+
+## Asset rules
+
+- Models are CC0 only. Fonts may also use the Open Font License.
+- Check the licence of each file, not the maker. Some Quaternius models on Poly Pizza are CC BY and must not be used.
+- Prefer Quaternius for people, cars, trees and props, so new models match the ones here.
+- Each file gets a row in [`ASSETS.md`](ASSETS.md) in the same commit, and its folder keeps the licence text.
