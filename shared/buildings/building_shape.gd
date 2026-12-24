@@ -22,6 +22,10 @@ var patch_top_gap: float
 ## Adds every part but the walls and the base to `builder`.
 @abstract func add_parts(builder: BuildingBuilder) -> void
 
+## The parts outside the walls that only the camera must not enter. One list of
+## corners per closed shape without dents, in the building's own space.
+@abstract func camera_shapes(building: BuildingData) -> Array[PackedVector3Array]
+
 
 ## Adds the base, all around the walls.
 func add_base(builder: BuildingBuilder) -> void:
@@ -30,3 +34,16 @@ func add_base(builder: BuildingBuilder) -> void:
 	base.position -= Vector3(BASE_FRONT, 0.0, BASE_FRONT)
 	base.size += Vector3(BASE_FRONT, 0.0, BASE_FRONT) * 2.0
 	builder.add_box(base, Palette.BASE)
+
+
+## The corners of a box on the front wall from `bottom` to `top`, `width` wide
+## around `middle`, that stands `front` out.
+static func _front_corners(
+	middle: float, width: float, bottom: float, top: float, front: float
+) -> PackedVector3Array:
+	var corners := PackedVector3Array()
+	for x: float in [middle - width / 2.0, middle + width / 2.0]:
+		for y: float in [bottom, top]:
+			for z: float in [-front, 0.0]:
+				corners.append(Vector3(x, y, z))
+	return corners

@@ -20,6 +20,8 @@ const SILL_HEIGHT := 0.08
 const SILL_DROP := 0.14
 const SILL_FRONT := 0.19
 const RAIL_THICKNESS := 0.06
+## The physics layer `camera_only`: cars and people pass, the camera does not.
+const CAMERA_ONLY_LAYER := 1 << 4
 
 ## The building being built.
 var data: BuildingData
@@ -60,8 +62,9 @@ static func build_mesh(building: BuildingData) -> ArrayMesh:
 	return mesh
 
 
-## The finished scene around `mesh`: the drawn walls and one collision box. The
-## caller owns it. Logs with `push_error` and returns `null` when either is missing.
+## The finished scene around `mesh`: the drawn walls, one collision box and the
+## shapes only the camera notices. The caller owns it. Logs with `push_error` and
+## returns `null` when either is missing.
 static func build_scene(building: BuildingData, mesh: ArrayMesh) -> Node3D:
 	if building == null or mesh == null:
 		push_error("BuildingBuilder.build_scene: data or mesh is missing")
@@ -83,9 +86,26 @@ static func build_scene(building: BuildingData, mesh: ArrayMesh) -> Node3D:
 	collision.shape = box
 	collision.position = wall_box.get_center()
 	body.add_child(collision)
-	for node: Node in [drawn, body, collision]:
+	var camera_body := _camera_body(building)
+	root.add_child(camera_body)
+	for node: Node in [drawn, body, collision, camera_body] + camera_body.get_children():
 		node.owner = root
 	return root
+
+
+static func _camera_body(building: BuildingData) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "CameraBody"
+	body.collision_layer = CAMERA_ONLY_LAYER
+	body.collision_mask = 0
+	for corners in _shape_for(building.kind).camera_shapes(building):
+		var hull := ConvexPolygonShape3D.new()
+		hull.points = corners
+		var collision := CollisionShape3D.new()
+		collision.name = "Shape%d" % (body.get_child_count() + 1)
+		collision.shape = hull
+		body.add_child(collision)
+	return body
 
 
 ## The only place that turns a kind into its shape.

@@ -33,6 +33,7 @@ const PORCH_HEIGHT := 2.95
 const PORCH_FRONT := 1.35
 ## Height of the pointed end, as a share of its base.
 const GABLE_RISE := 0.42
+const ROOF_SLOPE := 2.0 * GABLE_RISE
 const ROOF_THICKNESS := 0.22
 const EAVES := 0.7
 const GABLE_OVERHANG := 0.5
@@ -53,7 +54,7 @@ func _init() -> void:
 
 ## Width, height and depth of the walls, without the roof.
 func wall_size(building: BuildingData) -> Vector3:
-	return Vector3(building.width_m, BASE_HEIGHT + FLOOR_HEIGHT * building.floors, DEPTH)
+	return Vector3(building.width_m, _wall_height(building), DEPTH)
 
 
 ## Adds every part but the walls and the base to `builder`.
@@ -64,6 +65,29 @@ func add_parts(builder: BuildingBuilder) -> void:
 		_add_balcony(builder)
 	_add_roof(builder)
 	_add_chimney(builder)
+
+
+## The filled roof, the porch and the balcony.
+func camera_shapes(building: BuildingData) -> Array[PackedVector3Array]:
+	var place := _roof_place(building)
+	var roof := PackedVector3Array()
+	for side: float in [-1.0, 1.0]:
+		var near := _roof_slab(building, side)
+		# Leaves out the ridge's lower edge, which lies inside the filled roof.
+		roof.append_array(place * near.slice(0, 3))
+		roof.append_array(place * _far_end(near).slice(0, 3))
+	var shapes: Array[PackedVector3Array] = [
+		roof,
+		_front_corners(
+			0.0, PORCH.x, PORCH_HEIGHT - PORCH.y / 2.0, PORCH_HEIGHT + PORCH.y / 2.0, PORCH_FRONT
+		),
+	]
+	if building.floors > 1:
+		var y := _window_height(1)
+		var bottom := y - BALCONY_SLAB_DROP - BALCONY_SLAB.y / 2.0
+		var top := y - RAIL_DROP + RAIL.y / 2.0
+		shapes.append(_front_corners(0.0, RAIL.x, bottom, top, RAIL_FRONT))
+	return shapes
 
 
 static func _add_windows(builder: BuildingBuilder) -> void:
@@ -92,62 +116,79 @@ static func _add_balcony(builder: BuildingBuilder) -> void:
 	builder.add_rail(centre - Vector2(0.0, RAIL_DROP), RAIL, RAIL_FRONT, Palette.DOOR)
 
 
-## The roof is worked out for a ridge along Z, then turned when the ridge runs
-## along the street.
 static func _add_roof(builder: BuildingBuilder) -> void:
-	var walls := builder.walls
-	var to_street := builder.data.gable_to_street
-	var half_base := (walls.x if to_street else walls.z) / 2.0
-	var half_length := (walls.z if to_street else walls.x) / 2.0
-	var place := Transform3D(
-		Basis.IDENTITY if to_street else Basis(Vector3.UP, PI / 2.0),
-		Vector3(0.0, walls.y, walls.z / 2.0)
-	)
-	var slope := 2.0 * GABLE_RISE
-	var ridge := half_base * slope
-	var top := ROOF_THICKNESS * sqrt(1.0 + slope * slope)
-	var out := ROOF_THICKNESS / sqrt(1.0 + slope * slope)
+	var building := builder.data
+	var place := _roof_place(building)
+	var half := _roof_half_size(building)
+	var ridge := half.x * ROOF_SLOPE
 	for end: float in [-1.0, 1.0]:
 		var gable := PackedVector3Array(
 			[
-				Vector3(-half_base, 0.0, end * half_length),
-				Vector3(half_base, 0.0, end * half_length),
-				Vector3(0.0, ridge, end * half_length),
+				Vector3(-half.x, 0.0, end * half.y),
+				Vector3(half.x, 0.0, end * half.y),
+				Vector3(0.0, ridge, end * half.y),
 			]
 		)
-		var wall_color := Palette.WALLS[builder.data.wall]
+		var wall_color := Palette.WALLS[building.wall]
 		builder.add_face(place * gable, place.basis * Vector3(0.0, 0.0, end), wall_color)
 	for side: float in [-1.0, 1.0]:
-		var eave := Vector3(side * (half_base + EAVES), -EAVES * slope, -half_length)
-		eave.z -= GABLE_OVERHANG
-		var near := PackedVector3Array(
-			[
-				eave,
-				eave + Vector3(side * slope * out, out, 0.0),
-				Vector3(0.0, ridge + top, eave.z),
-				Vector3(0.0, ridge, eave.z),
-			]
-		)
-		var far := near.duplicate()
-		for index in far.size():
-			far[index].z = -far[index].z
-		builder.add_solid(place * near, place * far, _roof_color(builder))
+		var near := _roof_slab(building, side)
+		builder.add_solid(place * near, place * _far_end(near), _roof_color(builder))
+
+
+## The roof is worked out for a ridge along Z. This turns it when the ridge runs
+## along the street, and puts it on the walls.
+static func _roof_place(building: BuildingData) -> Transform3D:
+	return Transform3D(
+		Basis.IDENTITY if building.gable_to_street else Basis(Vector3.UP, PI / 2.0),
+		Vector3(0.0, _wall_height(building), DEPTH / 2.0)
+	)
+
+
+## Half the base of the pointed end, and half the length of the ridge.
+static func _roof_half_size(building: BuildingData) -> Vector2:
+	var half := Vector2(building.width_m, DEPTH) / 2.0
+	return half if building.gable_to_street else Vector2(half.y, half.x)
+
+
+## The corners of one roof slab at its near end: eave, eave top, ridge top, ridge.
+static func _roof_slab(building: BuildingData, side: float) -> PackedVector3Array:
+	var half := _roof_half_size(building)
+	var stretch := sqrt(1.0 + ROOF_SLOPE * ROOF_SLOPE)
+	var out := ROOF_THICKNESS / stretch
+	var eave := Vector3(side * (half.x + EAVES), -EAVES * ROOF_SLOPE, -half.y - GABLE_OVERHANG)
+	return PackedVector3Array(
+		[
+			eave,
+			eave + Vector3(side * ROOF_SLOPE * out, out, 0.0),
+			Vector3(0.0, half.x * ROOF_SLOPE + ROOF_THICKNESS * stretch, eave.z),
+			Vector3(0.0, half.x * ROOF_SLOPE, eave.z),
+		]
+	)
+
+
+## The same corners at the other end of the roof.
+static func _far_end(near: PackedVector3Array) -> PackedVector3Array:
+	return Transform3D.FLIP_Z * near
 
 
 ## The chimney reaches down into the roof, so it never floats above a slope.
 static func _add_chimney(builder: BuildingBuilder) -> void:
 	var walls := builder.walls
-	var slope := 2.0 * GABLE_RISE
 	var to_street := builder.data.gable_to_street
 	var ridge := walls.y + GABLE_RISE * (walls.x if to_street else walls.z)
 	var x := CHIMNEY_ASIDE * walls.x
 	var from_ridge := (x if to_street else CHIMNEY_BEHIND) + CHIMNEY.x / 2.0
 	var top := ridge + CHIMNEY.y / 2.0
-	var bottom := minf(ridge - CHIMNEY.y / 2.0, ridge - from_ridge * slope - CHIMNEY_SINK)
+	var bottom := minf(ridge - CHIMNEY.y / 2.0, ridge - from_ridge * ROOF_SLOPE - CHIMNEY_SINK)
 	var corner := Vector3(
 		x - CHIMNEY.x / 2.0, bottom, walls.z / 2.0 + CHIMNEY_BEHIND - CHIMNEY.z / 2.0
 	)
 	builder.add_box(AABB(corner, Vector3(CHIMNEY.x, top - bottom, CHIMNEY.z)), Palette.CHIMNEY)
+
+
+static func _wall_height(building: BuildingData) -> float:
+	return BASE_HEIGHT + FLOOR_HEIGHT * building.floors
 
 
 static func _window_height(floor_index: int) -> float:
