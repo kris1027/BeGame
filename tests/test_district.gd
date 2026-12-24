@@ -9,14 +9,14 @@ const MAX_SLOPE := 0.07
 var _ground: GroundBody
 
 
-## 49 buildings of 11 kinds, 30 of them with a fence.
+## 61 buildings of 11 kinds, 30 of them with a fence.
 func test_counts() -> bool:
 	var blocks := DistrictStage.blocks()
 	var kinds: Dictionary[String, bool] = {}
 	var buildings := blocks.get_node("District/Buildings").get_children()
 	for building in buildings:
 		kinds[building.scene_file_path] = true
-	expect_eq(buildings.size(), 49, "buildings")
+	expect_eq(buildings.size(), 61, "buildings")
 	expect_eq(kinds.size(), 11, "kinds of building")
 	expect_eq(blocks.get_node("District/Fences").get_child_count(), 30, "fences")
 	blocks.free()

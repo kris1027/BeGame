@@ -29,7 +29,7 @@ _A rough version made with the method and most of the numbers below. Garages, ro
 - **AC-7**: The meadow has two dirt mounds the hero can run over. The parking lot can be reached from Hoffmanowej without crossing a kerb. The park has trees and room to run.
 - **AC-8**: The hero can wade across the bed of the Wilga and climb back out on the near bank.
 - **AC-9**: Nobody can leave the district on foot, by jumping, or from the roof of a parked car. The edges look like the river, the noise wall, the garages and roadworks barriers, with city behind them.
-- **AC-10**: 11 buildings ship (the 5 we have and 6 new ones), and 49 stand in the district. No two neighbours in a row of houses are the same.
+- **AC-10**: 11 buildings ship (the 5 we have and 6 new ones), and 61 stand in the district. No two neighbours in a row of houses are the same.
 - **AC-11**: 12 parked cars stand off the road and are solid.
 - **AC-12**: The HUD shows money and the name of the street you are on, and the name changes as you walk. Health, mission goal and subtitle stay hidden.
 - **AC-13**: The tool refuses a broken plan. It names each problem, writes nothing and exits non zero. This covers bad values, and a building, fence or car that stands on a street or too close to something else.
@@ -163,7 +163,7 @@ One plan has many of each. Building ids must exist in `shared/buildings/data/`. 
 
 House names are short for `dom_<name>`. Places in a row count from 0.
 
-**Free standing buildings** as x, z, yaw: `blok_niski` (80, -90, 90), (130, -92, 90), (-112, -26, -90) · `blok_zielony` (108, -100, 90), (-18, -20, -90) · `blok_dlugi` (-75, -42, 180), (70, 88, 90) · `wiezowiec` (45, -275, 180), (-60, -258, 180), (-110, -290, 180), (300, -60, 90), (-230, -60, -90) · `wiezowiec_niebieski` (105, -268, 180), (-105, -200, 180), (310, 40, 90), (320, -220, 90), (-220, 60, -90).
+**Free standing buildings** as x, z, yaw: `blok_niski` (80, -90, 90), (130, -92, 90), (-112, -26, -90), (42, 208, -90) · `blok_zielony` (108, -100, 90), (-18, -20, -90), (203, -286, -90) · `blok_dlugi` (-75, -42, 180), (70, 88, 90), (277, -300, 90), (116, 192, 90) · `wiezowiec` (45, -275, 180), (-60, -258, 180), (-110, -290, 180), (300, -60, 90), (-230, -60, -90), (262, -356, 180), (312, -378, 180), (5, 288, 0), (108, 290, 0), (-200, -330, 180) · `wiezowiec_niebieski` (105, -268, 180), (-105, -200, 180), (310, 40, 90), (320, -220, 90), (-220, 60, -90), (56, 268, 0), (212, -374, 180), (-140, -352, 180). The ten with z over 180, or with x over 200 and z under -280, stand behind the Zakopiańska roadworks. The two at (-200, -330) and (-140, -352) close the view along the river.
 
 **New buildings** (`BuildingData`)
 

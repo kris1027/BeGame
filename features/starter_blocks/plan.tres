@@ -335,6 +335,78 @@ building = &"wiezowiec_niebieski"
 position = Vector2(-220, 60)
 yaw = -90.0
 
+[sub_resource type="Resource" id="wiezowiec_6"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(262, -356)
+yaw = 180.0
+
+[sub_resource type="Resource" id="blok_zielony_3"]
+script = ExtResource("building")
+building = &"blok_zielony"
+position = Vector2(203, -286)
+yaw = -90.0
+
+[sub_resource type="Resource" id="blok_dlugi_3"]
+script = ExtResource("building")
+building = &"blok_dlugi"
+position = Vector2(277, -300)
+yaw = 90.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_6"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(56, 268)
+yaw = 0.0
+
+[sub_resource type="Resource" id="blok_dlugi_4"]
+script = ExtResource("building")
+building = &"blok_dlugi"
+position = Vector2(116, 192)
+yaw = 90.0
+
+[sub_resource type="Resource" id="blok_niski_4"]
+script = ExtResource("building")
+building = &"blok_niski"
+position = Vector2(42, 208)
+yaw = -90.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_7"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(212, -374)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_7"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(312, -378)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_8"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(5, 288)
+yaw = 0.0
+
+[sub_resource type="Resource" id="wiezowiec_9"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(108, 290)
+yaw = 0.0
+
+[sub_resource type="Resource" id="wiezowiec_10"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(-200, -330)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_8"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(-140, -352)
+yaw = 180.0
+
 [sub_resource type="Resource" id="lot_car_1"]
 script = ExtResource("car")
 car = &"sports"
@@ -457,7 +529,7 @@ corner_radius_m = 5.0
 ground = SubResource("ground")
 areas = Array[ExtResource("area")]([SubResource("parking_lot"), SubResource("tram_bed"), SubResource("grass_strip"), SubResource("east_pavement")])
 house_rows = Array[ExtResource("row")]([SubResource("do_wilgi_east"), SubResource("hoffmanowej_north"), SubResource("hoffmanowej_south"), SubResource("cegielniana_east"), SubResource("ciesielska_north"), SubResource("ciesielska_blocks")])
-buildings = Array[ExtResource("building")]([SubResource("blok_niski_1"), SubResource("blok_niski_2"), SubResource("blok_niski_3"), SubResource("blok_zielony_1"), SubResource("blok_zielony_2"), SubResource("blok_dlugi_1"), SubResource("blok_dlugi_2"), SubResource("wiezowiec_1"), SubResource("wiezowiec_2"), SubResource("wiezowiec_3"), SubResource("wiezowiec_4"), SubResource("wiezowiec_5"), SubResource("wiezowiec_niebieski_1"), SubResource("wiezowiec_niebieski_2"), SubResource("wiezowiec_niebieski_3"), SubResource("wiezowiec_niebieski_4"), SubResource("wiezowiec_niebieski_5")])
+buildings = Array[ExtResource("building")]([SubResource("blok_niski_1"), SubResource("blok_niski_2"), SubResource("blok_niski_3"), SubResource("blok_zielony_1"), SubResource("blok_zielony_2"), SubResource("blok_dlugi_1"), SubResource("blok_dlugi_2"), SubResource("wiezowiec_1"), SubResource("wiezowiec_2"), SubResource("wiezowiec_3"), SubResource("wiezowiec_4"), SubResource("wiezowiec_5"), SubResource("wiezowiec_niebieski_1"), SubResource("wiezowiec_niebieski_2"), SubResource("wiezowiec_niebieski_3"), SubResource("wiezowiec_niebieski_4"), SubResource("wiezowiec_niebieski_5"), SubResource("wiezowiec_6"), SubResource("blok_zielony_3"), SubResource("blok_dlugi_3"), SubResource("wiezowiec_niebieski_6"), SubResource("blok_dlugi_4"), SubResource("blok_niski_4"), SubResource("wiezowiec_niebieski_7"), SubResource("wiezowiec_7"), SubResource("wiezowiec_8"), SubResource("wiezowiec_9"), SubResource("wiezowiec_10"), SubResource("wiezowiec_niebieski_8")])
 cars = Array[ExtResource("car")]([SubResource("lot_car_1"), SubResource("lot_car_2"), SubResource("lot_car_3"), SubResource("lot_car_4"), SubResource("lot_car_5")])
 signs = Array[ExtResource("sign")]([SubResource("sign_1"), SubResource("sign_2"), SubResource("sign_3"), SubResource("sign_4"), SubResource("sign_5"), SubResource("sign_6"), SubResource("sign_7"), SubResource("sign_8")])
 trees = Array[ExtResource("trees")]([SubResource("park"), SubResource("south_gardens"), SubResource("north_gardens"), SubResource("north_west"), SubResource("river_side"), SubResource("far_bank")])
