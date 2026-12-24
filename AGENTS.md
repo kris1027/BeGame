@@ -21,7 +21,7 @@ godot --path .        # play the game (godot -e --path . opens the editor)
 tools/check.sh        # import, compile every script, file links and sizes, 300 frame headless run
 tools/build.sh        # check, then export macOS and Windows into build/
 tools/make_buildings.sh  # rebuild shared/buildings/built/ from the settings files
-tools/make_district.sh   # rebuild features/starter_blocks/built/ from plan.tres, after any change to it, a building or shared/streets/
+tools/make_district.sh   # rebuild features/starter_blocks/built/ from plan.tres, after any change to it, a building, shared/streets/ or shared/props/
 # Added by /develop tooling:
 gdformat --check . && gdlint .                                      # format and lint (gdtoolkit)
 godot --headless --path . --fixed-fps 120 --script res://tests/test_runner.gd  # unit tests
@@ -76,5 +76,6 @@ MCP servers: godot (`@coding-solo/godot-mcp`, configured; predates 4.8, so `tool
 <!-- Nested AGENTS.md files are listed here as they are created -->
 - [shared/data/AGENTS.md](shared/data/AGENTS.md): car and weapon definitions, the `GameData` catalog and `PlayerProgress`
 - [shared/buildings/AGENTS.md](shared/buildings/AGENTS.md): settings files turned into finished houses and blocks by a tool
+- [shared/streets/AGENTS.md](shared/streets/AGENTS.md): the plan file turned into a finished district by a tool
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

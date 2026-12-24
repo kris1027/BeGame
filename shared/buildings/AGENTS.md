@@ -6,6 +6,7 @@ Houses and blocks of flats, made by a tool from small settings files. Shapes, si
 
 - One `.tres` file (`BuildingData`) in `data/` per building, with `id` equal to the file name. Then run `tools/make_buildings.sh` and commit `data/` and `built/` together.
 - Never edit `built/` by hand. After a change to the shape code or `Palette`, run the tool again, or the unit tests fail.
+- After any change here, run `tools/make_district.sh` too: the district is built from these files, and its test fails when it is older.
 - To remove a building, delete its settings file and both built files. The tool names leftovers but never deletes them.
 - A rebuilt `.tscn` can show up in git with only new random ids, for example after you undo a change. File ids stay the same, so scenes that use it keep working.
 

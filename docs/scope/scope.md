@@ -27,7 +27,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Game data model | Foundation | done |
 | 4 | Art style & UI foundation | Foundation | done |
 | 5 | Walking & camera | Release 1 | done |
-| 6 | Starter city blocks | Release 1 | in-progress |
+| 6 | Starter city blocks | Release 1 | done |
 | 7 | Arcade driving | Release 1 | planned |
 | 8 | Getting in and out of cars | Release 1 | planned |
 | 9 | Street network & traffic | Release 2 | planned |
@@ -106,7 +106,7 @@ The hero walks, runs and jumps, with a camera that follows behind and can be tur
 
 Spec [0004](../specs/0004-walking-camera/index.md) · code in `features/player/`, `features/follow_camera/`, `main/mouse_capture.gd`
 
-### 6. Starter city blocks · in-progress
+### 6. Starter city blocks · done
 A few streets with buildings, pavements, ramps and open space to play in. It is a test ground for driving, not the final map.
 **Done when:** you can walk and drive a full loop without falling through or getting stuck, and it holds 60 frames per second.
 - [x] Design it (spec): `/architect starter city blocks`
@@ -116,7 +116,7 @@ A few streets with buildings, pavements, ramps and open space to play in. It is 
   - [x] Houses, fences, drives and the plan checks (AC-6, AC-10, AC-13)
   - [x] River, mounds, trees, cars, tram line and the edge of the map (AC-5, AC-7 to AC-9, AC-11)
   - [x] Street names on the HUD, docs and the speed check in the exported build (AC-12, AC-15)
-- [ ] Verify it: `/check verify starter city blocks`
+- [x] Verify it: `/check verify starter city blocks`
 
 Spec [0005](../specs/0005-starter-city-blocks/index.md) · code in `features/starter_blocks/`, `shared/streets/`, `shared/props/`, `tools/make_district.sh`
 

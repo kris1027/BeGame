@@ -1,7 +1,7 @@
 # 0005. Starter city blocks: the real loop around Do Wilgi, built from one plan file
 
 **Date**: 2026-12-24
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
