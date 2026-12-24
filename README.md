@@ -39,7 +39,9 @@ All commands run from the repository root.
 | `godot --path .` | Play the game |
 | `godot -e --path .` | Open the project in the Godot editor |
 | `tools/check.sh` | Run every check without a window (format, lint, compile, links, 300 frame run) |
-| `godot --headless --path . --script res://tests/test_runner.gd` | Run the unit tests in `tests/`. Add `-- test_hud.gd` to run only that file |
+| `godot --headless --path . --fixed-fps 120 --script res://tests/test_runner.gd` | Run the unit tests in `tests/`. The `--fixed-fps 120` part only makes them faster. Add `-- test_hud.gd` to run only that file |
+| `tools/make_buildings.sh` | Rebuild the houses and blocks after a change in `shared/buildings/data/` |
+| `tools/make_district.sh` | Rebuild the district after a change in `features/starter_blocks/plan.tres` or in a building |
 | `gdformat .` | Format every script in place |
 | `tools/build.sh` | Run the checks, then build macOS and Windows into `build/` |
 
@@ -52,6 +54,17 @@ push and pull request (`.github/workflows/ci.yml`).
 The Mac app is signed ad hoc, so the first time a friend opens it they need to right click
 it and choose *Open* (or allow it in *System Settings > Privacy & Security*).
 Windows may warn about an unknown publisher; choose *More info > Run anyway*.
+
+## Measure the speed
+
+Start an exported build like this. It prints the time per frame and quits:
+
+```bash
+BeGame.app/Contents/MacOS/BeGame --disable-vsync --resolution 1920x1080 -- --measure
+```
+
+Add `--measure-at=x,z,yaw` at the end to measure somewhere else, for example
+`--measure-at=141.4,0,162` in the middle of Zakopiańska.
 
 ## Licence
 

@@ -13,14 +13,15 @@ var _progress: PlayerProgress
 
 @onready var _money: Label = %Money
 @onready var _health: ProgressBar = %Health
-@onready var _mission: Control = %Mission
 @onready var _goal: Label = %Goal
 @onready var _place: Label = %Place
 @onready var _subtitle: Label = %Subtitle
 
 
 func _ready() -> void:
+	_health.hide()
 	hide_mission()
+	hide_place()
 	hide_subtitle()
 
 
@@ -38,24 +39,36 @@ func setup(progress: PlayerProgress) -> void:
 	_show_money(progress.get_money())
 
 
-## Fills the health bar, from 0.0 (empty) to 1.0. Logs and clamps anything else.
+## Shows the health bar, filled from 0.0 (empty) to 1.0. Logs and clamps anything
+## else.
 func set_health(ratio: float) -> void:
 	if not (ratio >= 0.0 and ratio <= 1.0):
 		push_error("Hud.set_health: ratio must be from 0 to 1, got %s" % ratio)
 		ratio = clampf(ratio, 0.0, 1.0) if is_finite(ratio) else 0.0
 	_health.value = ratio
+	_health.show()
 
 
-## Shows what to do and where. Each may take up to two lines.
-func show_mission(goal: String, place: String) -> void:
+## Shows what to do, in up to two lines.
+func show_mission(goal: String) -> void:
 	_show_text(_goal, goal, "show_mission")
-	_show_text(_place, place, "show_mission")
-	_mission.show()
+	_goal.show()
 
 
-## Hides the mission goal and the place name.
+## Hides the mission goal. The place stays.
 func hide_mission() -> void:
-	_mission.hide()
+	_goal.hide()
+
+
+## Shows where the player is, in up to two lines.
+func show_place(place: String) -> void:
+	_show_text(_place, place, "show_place")
+	_place.show()
+
+
+## Hides the place name.
+func hide_place() -> void:
+	_place.hide()
 
 
 ## Shows a spoken line, up to two lines long. `speaker` may be empty.

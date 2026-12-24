@@ -56,26 +56,34 @@ func test_hud_follows_money() -> bool:
 	return true
 
 
-## Health is clamped, and mission and subtitle show and hide.
+## Health is clamped, and everything but money starts hidden, then shows and hides
+## on its own.
 func test_hud_values() -> bool:
 	var hud := _add_hud(_tree().root)
 	var health := hud.get_node("%Health") as ProgressBar
 	var subtitle := hud.get_node("%Subtitle") as Label
-	var mission := hud.get_node("%Mission") as Control
-	expect_true(not subtitle.visible and not mission.visible, "mission and subtitle start hidden")
+	var goal := hud.get_node("%Goal") as Label
+	var place := hud.get_node("%Place") as Label
+	for part: Control in [health, goal, place, subtitle]:
+		expect_true(not part.visible, "%s starts hidden" % part.name)
 	for pair: Array in [[0.72, 0.72], [0.0, 0.0], [1.5, 1.0], [-1.0, 0.0], [NAN, 0.0]]:
 		hud.set_health(pair[0])
 		expect_near(health.value, pair[1], 0.001, "health %s" % pair[0])
+	expect_true(health.visible, "the first health shows the bar")
 	hud.show_subtitle("Marek", "Go.")
 	expect_eq(subtitle.text, "Marek: Go.", "speaker and line")
 	hud.show_subtitle("", "Go.")
 	expect_eq(subtitle.text, "Go.", "no speaker")
 	hud.hide_subtitle()
 	expect_true(not subtitle.visible, "subtitle hides")
-	hud.show_mission("Goal", "Place")
-	expect_true(mission.visible, "mission shows")
+	hud.show_place("Place")
+	expect_true(place.visible and not goal.visible, "a place shows without a goal")
+	hud.show_mission("Goal")
+	expect_true(goal.visible, "the goal shows")
 	hud.hide_mission()
-	expect_true(not mission.visible, "mission hides")
+	expect_true(place.visible and not goal.visible, "only the goal hides")
+	hud.hide_place()
+	expect_true(not place.visible, "the place hides")
 	hud.free()
 	return true
 
@@ -90,7 +98,9 @@ func test_layout_at_every_screen() -> bool:
 		var progress := Shipped.started_progress()
 		progress.add_money(PlayerProgress.MONEY_CAP)
 		hud.setup(progress)
-		hud.show_mission(LONG_GOAL, LONG_PLACE)
+		hud.set_health(1.0)
+		hud.show_mission(LONG_GOAL)
+		hud.show_place(LONG_PLACE)
 		hud.show_subtitle("Marek", LONG_LINE)
 		for frame in 3:
 			await _tree().process_frame

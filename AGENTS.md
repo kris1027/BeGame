@@ -21,9 +21,10 @@ godot --path .        # play the game (godot -e --path . opens the editor)
 tools/check.sh        # import, compile every script, file links and sizes, 300 frame headless run
 tools/build.sh        # check, then export macOS and Windows into build/
 tools/make_buildings.sh  # rebuild shared/buildings/built/ from the settings files
+tools/make_district.sh   # rebuild features/starter_blocks/built/ from plan.tres, after any change to it, a building or shared/streets/
 # Added by /develop tooling:
 gdformat --check . && gdlint .                                      # format and lint (gdtoolkit)
-godot --headless --path . --script res://tests/test_runner.gd       # unit tests
+godot --headless --path . --fixed-fps 120 --script res://tests/test_runner.gd  # unit tests
 ```
 
 ## Specs

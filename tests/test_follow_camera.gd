@@ -2,28 +2,33 @@ extends "res://tests/test_case.gd"
 ## The follow camera on the real street: walls, drift, mouse and view angle (spec
 ## 0004 AC-3, AC-8, AC-9, AC-10, AC-12, AC-14).
 
-const STREET := preload("res://features/sample_street/sample_street.tscn")
+const DistrictStage := preload("res://tests/support/district_stage.gd")
 const PLAYER := preload("res://features/player/player.tscn")
 const CAMERA := preload("res://features/follow_camera/follow_camera.tscn")
 const FRAME := 1.0 / 60.0
-## Feet of the hero, each close to something solid.
+## Places for the hero, each close to something solid, as x, metres above the
+## ground, and z.
 const SPOTS: Dictionary[String, Vector3] = {
 	"on the road": Vector3(0.0, 0.0, 8.0),
-	"against a one floor house": Vector3(-10.6, 0.0, 18.5),
-	"in front of its door": Vector3(-10.0, 0.0, 22.0),
-	"jumping under its porch": Vector3(-10.4, 1.0, 22.0),
-	"behind it": Vector3(-21.4, 0.0, 22.0),
-	"under a balcony": Vector3(10.3, 0.0, 22.0),
-	"jumping under a balcony": Vector3(10.3, 1.0, 22.0),
-	"between two houses": Vector3(-15.0, 0.0, 13.5),
-	"at the block": Vector3(13.6, 0.0, -41.0),
-	"at a fence": Vector3(-6.0, 0.0, 6.0),
-	"beside the sedan": Vector3(0.5, 0.0, -5.0),
-	"behind the sedan": Vector3(1.9, 0.0, -2.2),
-	"on the sedan": Vector3(1.9, 1.36, -4.6),
-	"beside the sports car": Vector3(-3.3, 0.11, -17.0),
-	"at a tree": Vector3(-7.2, 0.0, 16.0),
+	"against a one floor house": Vector3(10.6, 0.0, -36.2),
+	"in front of its door": Vector3(10.0, 0.0, -32.7),
+	"jumping under its porch": Vector3(10.4, 1.0, -32.7),
+	"behind it": Vector3(21.4, 0.0, -32.7),
+	"under a balcony": Vector3(10.3, 0.0, -67.2),
+	"jumping under a balcony": Vector3(10.3, 1.0, -67.2),
+	"between two houses": Vector3(15.0, 0.0, -75.2),
+	"at the block": Vector3(-17.6, 0.0, -25.0),
+	"at a fence": Vector3(6.0, 0.0, -52.0),
+	"beside the sedan": Vector3(7.3, 0.0, -66.8),
+	"behind the sedan": Vector3(4.4, 0.0, -65.3),
+	"on the sedan": Vector3(7.3, 1.4, -65.3),
+	"beside the sports car": Vector3(7.3, 0.0, -15.8),
+	"beside a lamp": Vector3(4.35, 0.0, -14.5),
+	"at a garage": Vector3(50.0, 0.0, -245.4),
+	"at the noise wall": Vector3(160.1, 0.0, 0.0),
+	"at the concrete fence": Vector3(57.9, 0.0, 160.4),
 }
+const LAMP := Vector2(4.7, -12.5)
 
 var _stage: Node3D
 var _hero: Player
@@ -40,10 +45,15 @@ func test_never_inside_anything() -> bool:
 	query.shape = ball
 	query.collision_mask = CameraBlocker.MASK
 	var closest := INF
+	var spots: Dictionary[String, Vector3] = {}
 	for spot in SPOTS:
+		spots[spot] = _feet(spot)
+	var tree := _stage.get_node("StarterBlocks/District/Trees").get_child(0) as Node3D
+	spots["at a tree"] = tree.position + Vector3(0.6, 0.0, 0.0)
+	for spot in spots:
 		for direction in 12:
 			for pitch: float in [-60.0, -10.0, 30.0]:
-				_place(SPOTS[spot], deg_to_rad(direction * 30.0), pitch)
+				_place(spots[spot], deg_to_rad(direction * 30.0), pitch)
 				query.transform = Transform3D(Basis.IDENTITY, _camera.position)
 				var hits := _camera.get_world_3d().direct_space_state.intersect_shape(query, 1)
 				var label := "%s, direction %d, pitch %d" % [spot, direction * 30, pitch]
@@ -57,19 +67,21 @@ func test_never_inside_anything() -> bool:
 ## A roof stops the camera, a lamp does not.
 func test_roofs_block_and_lamps_do_not() -> bool:
 	await _open(true)
-	_place(SPOTS["on the road"], 0.0, -10.0)
+	_place(_feet("on the road"), 0.0, -10.0)
 	var full := _distance()
 	expect_near(full, Vector2(3.6, 0.35).length(), 0.01, "full distance in the open")
-	# Lamp1 stands at (4.7, 0).
-	_place(Vector3(4.35, 0.11, -2.0), 0.0, -10.0)
+	_place(_feet("beside a lamp"), 0.0, -10.0)
 	expect_near(_distance(), full, 0.01, "a lamp changes nothing")
+	var height := _hero.position.y + 1.0
 	var hits := _hero.get_world_3d().direct_space_state.intersect_ray(
 		PhysicsRayQueryParameters3D.create(
-			Vector3(4.7, 1.0, -2.0), Vector3(4.7, 1.0, 2.0), _hero.collision_mask
+			Vector3(LAMP.x, height, LAMP.y - 2.0),
+			Vector3(LAMP.x, height, LAMP.y + 2.0),
+			_hero.collision_mask
 		)
 	)
 	expect_true(not hits.is_empty(), "but the lamp is solid for the hero")
-	_place(SPOTS["against a one floor house"], -PI / 2.0, -60.0)
+	_place(_feet("against a one floor house"), PI / 2.0, -60.0)
 	expect_true(_distance() < full - 0.5, "the roof stops a steep look down")
 	_close()
 	return true
@@ -80,11 +92,11 @@ func test_easing_and_hiding() -> bool:
 	await _open(true)
 	var states: Array[bool] = []
 	_camera.too_close_changed.connect(func(too_close: bool) -> void: states.append(too_close))
-	_place(SPOTS["on the road"], 0.0, -10.0)
+	_place(_feet("on the road"), 0.0, -10.0)
 	# With their back to a house.
-	_hero.position = Vector3(-10.6, 0.0, 18.5)
+	_hero.position = _feet("against a one floor house")
 	_hero.reset_physics_interpolation()
-	_look(Vector2(900.0, 0.0))
+	_look(Vector2(-900.0, 0.0))
 	_camera._process(FRAME)
 	expect_eq(states, [true] as Array[bool], "too close is told once")
 	_look(Vector2(1800.0, 0.0))
@@ -207,7 +219,7 @@ func _open(with_street: bool) -> void:
 	_stage = Node3D.new()
 	tree.root.add_child(_stage)
 	if with_street:
-		_stage.add_child(STREET.instantiate())
+		_stage.add_child(DistrictStage.blocks())
 	_hero = PLAYER.instantiate() as Player
 	_stage.add_child(_hero)
 	_camera = CAMERA.instantiate() as FollowCamera
@@ -222,6 +234,12 @@ func _open(with_street: bool) -> void:
 
 func _close() -> void:
 	_stage.free()
+
+
+## Where the hero's feet are at one of `SPOTS`.
+func _feet(spot: String) -> Vector3:
+	var place := SPOTS[spot]
+	return DistrictStage.on_ground(_stage, Vector2(place.x, place.z)) + Vector3.UP * place.y
 
 
 func _place(feet: Vector3, yaw: float, pitch: float) -> void:

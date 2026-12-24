@@ -353,9 +353,9 @@ Skateboard order: after step 4 you can walk the new streets, and each later step
 6. [x] Make the 6 new buildings. Add `PlanLayout`, house rows, pads, fences that follow the slope, drives and `PlanChecks`, satisfies **AC-6**, **AC-10**, **AC-13**
 7. [x] Add the river water, mounds, trees, lamps, signs and parked cars, satisfies **AC-7**, **AC-8**, **AC-11**
 8. [x] Add the tram line, noise wall, garages, roadworks, culvert and the hidden wall, satisfies **AC-5**, **AC-9**
-9. [ ] Add `StreetFinder`, `follow()` and the HUD changes, satisfies **AC-12**
-10. [ ] Move the old tests, delete `features/sample_street/`, and run the car and kerb tests again on the full district, satisfies **AC-1**, **AC-3**, **AC-4**
-11. [ ] Update `design.md` (Zakopiańska sizes, slopes, edges, new colors), `README.md` and `AGENTS.md` commands. Measure the exported build at both places, satisfies **AC-15**
+9. [x] Add `StreetFinder`, `follow()` and the HUD changes, satisfies **AC-12**
+10. [x] Move the old tests, delete `features/sample_street/`, and run the car and kerb tests again on the full district, satisfies **AC-1**, **AC-3**, **AC-4**
+11. [x] Update `design.md` (Zakopiańska sizes, slopes, edges, new colors), `README.md` and `AGENTS.md` commands. Measure the exported build at both places, satisfies **AC-15**
 
 ## Consequences
 

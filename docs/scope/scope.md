@@ -110,15 +110,15 @@ Spec [0004](../specs/0004-walking-camera/index.md) · code in `features/player/`
 A few streets with buildings, pavements, ramps and open space to play in. It is a test ground for driving, not the final map.
 **Done when:** you can walk and drive a full loop without falling through or getting stuck, and it holds 60 frames per second.
 - [x] Design it (spec): `/architect starter city blocks`
-- [ ] Build it: `/develop starter city blocks`
+- [x] Build it: `/develop starter city blocks`
   - [x] Street tool, ground and the streets you can walk, in place of the sample street (AC-1 to AC-3, AC-14)
   - [x] Test car that laps the loop both ways (AC-4)
   - [x] Houses, fences, drives and the plan checks (AC-6, AC-10, AC-13)
   - [x] River, mounds, trees, cars, tram line and the edge of the map (AC-5, AC-7 to AC-9, AC-11)
-  - [ ] Street names on the HUD, docs and the speed check in the exported build (AC-12, AC-15)
+  - [x] Street names on the HUD, docs and the speed check in the exported build (AC-12, AC-15)
 - [ ] Verify it: `/check verify starter city blocks`
 
-Spec [0005](../specs/0005-starter-city-blocks/index.md)
+Spec [0005](../specs/0005-starter-city-blocks/index.md) · code in `features/starter_blocks/`, `shared/streets/`, `shared/props/`, `tools/make_district.sh`
 
 ### 7. Arcade driving · needs a decision
 Fast, slidey and forgiving car handling with a handbrake, crashes and engine sound. This is what players will do the most.
