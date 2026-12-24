@@ -30,9 +30,11 @@ static func cut(
 	pad_region.outers = pads
 	shapes.append(pad_region)
 	cutter._split(Rect2i(Vector2i.ZERO, cutter._squares), shapes)
+	var whole: Array[GroundPiece] = []
 	for piece in cutter._pieces:
-		cutter._corners.complete(piece)
-	return cutter._pieces
+		for outline in cutter._corners.complete(piece):
+			whole.append(GroundPiece.new(piece.layer, outline))
+	return whole
 
 
 ## Halves `squares` until nothing is left to cut in it, or it is one square.
@@ -141,7 +143,7 @@ func _clipped(
 
 
 func _add_piece(polygon: PackedVector2Array, layer: PlanRegions.Layer, is_cut: bool) -> void:
-	var piece := GroundPiece.new(layer, polygon)
+	var piece := GroundPiece.from_metres(layer, polygon)
 	if is_cut:
 		_corners.register(piece)
 	if piece.corners.size() >= 3:

@@ -22,6 +22,13 @@ static func from_line(points: PackedVector2Array, width: float) -> FlatRegion:
 	return region
 
 
+## A region that is just one closed shape.
+static func from_shape(shape: PackedVector2Array) -> FlatRegion:
+	var region := FlatRegion.new()
+	region.add(shape)
+	return region
+
+
 ## Joins `polygon` to the region. Parts it connects become one.
 func add(polygon: PackedVector2Array) -> void:
 	var joined := _same_way_round(polygon)

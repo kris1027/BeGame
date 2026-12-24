@@ -6,7 +6,12 @@ extends RefCounted
 const DRIVE_WIDTH := 2.5
 ## The middle of the drive, as x in the building's own space. It lines up with the
 ## gap in a `GardenFence` turned to face the street.
-const DRIVE_ASIDE := -1.425
+const DRIVE_ASIDE := (
+	(GardenFence.DRIVE_PANEL + 0.5) * GardenFence.POST_SPACING - GardenFence.FIRST_POST_Z
+)
+## From the middle of the street to the fence, and to the middle of a parked car.
+const FENCE_FROM_STREET := 5.4
+const CAR_FROM_STREET := 7.3
 
 ## The id of the building.
 var building: StringName
@@ -44,6 +49,16 @@ func drive() -> PackedVector2Array:
 	var far := to_plan(Vector2(DRIVE_ASIDE + DRIVE_WIDTH / 2.0, 0.0))
 	var width := Vector2(DRIVE_WIDTH, 0.0).rotated(-deg_to_rad(yaw))
 	return PackedVector2Array([near, near + width, far, far - width])
+
+
+## A place on the fence, `z` metres along it as in `GardenFence`.
+func on_fence(z: float) -> Vector2:
+	return to_plan(Vector2(-z, FENCE_FROM_STREET - setback()))
+
+
+## The middle of a car on the drive.
+func car_place() -> Vector2:
+	return to_plan(Vector2(DRIVE_ASIDE, CAR_FROM_STREET - setback()))
 
 
 ## From the middle of the street to the front.

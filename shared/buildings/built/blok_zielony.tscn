@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://cmcf3x4"]
+
+[ext_resource type="ArrayMesh" path="res://shared/buildings/built/blok_zielony_mesh.res" id="1_8r2qp"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1qt1e"]
+size = Vector3(42, 15.6, 12)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_aytx5"]
+points = PackedVector3Array(-17.25, 4.13, -1.36, -17.25, 4.13, 0, -17.25, 13.605, -1.36, -17.25, 13.605, 0, -14.25, 4.13, -1.36, -14.25, 4.13, 0, -14.25, 13.605, -1.36, -14.25, 13.605, 0)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_h7v0d"]
+points = PackedVector3Array(-6.75, 4.13, -1.36, -6.75, 4.13, 0, -6.75, 13.605, -1.36, -6.75, 13.605, 0, -3.75, 4.13, -1.36, -3.75, 4.13, 0, -3.75, 13.605, -1.36, -3.75, 13.605, 0)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ymbpx"]
+points = PackedVector3Array(3.75, 4.13, -1.36, 3.75, 4.13, 0, 3.75, 13.605, -1.36, 3.75, 13.605, 0, 6.75, 4.13, -1.36, 6.75, 4.13, 0, 6.75, 13.605, -1.36, 6.75, 13.605, 0)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_tq824"]
+points = PackedVector3Array(14.25, 4.13, -1.36, 14.25, 4.13, 0, 14.25, 13.605, -1.36, 14.25, 13.605, 0, 17.25, 4.13, -1.36, 17.25, 4.13, 0, 17.25, 13.605, -1.36, 17.25, 13.605, 0)
+
+[node name="BlokZielony" type="Node3D" unique_id=1763895094]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=1557362448]
+mesh = ExtResource("1_8r2qp")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=911470504]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=285452288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 6)
+shape = SubResource("BoxShape3D_1qt1e")
+
+[node name="CameraBody" type="StaticBody3D" parent="." unique_id=1012356340]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape1" type="CollisionShape3D" parent="CameraBody" unique_id=2128173590]
+shape = SubResource("ConvexPolygonShape3D_aytx5")
+
+[node name="Shape2" type="CollisionShape3D" parent="CameraBody" unique_id=661505173]
+shape = SubResource("ConvexPolygonShape3D_h7v0d")
+
+[node name="Shape3" type="CollisionShape3D" parent="CameraBody" unique_id=1645414737]
+shape = SubResource("ConvexPolygonShape3D_ymbpx")
+
+[node name="Shape4" type="CollisionShape3D" parent="CameraBody" unique_id=1257555336]
+shape = SubResource("ConvexPolygonShape3D_tq824")

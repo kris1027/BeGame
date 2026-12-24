@@ -8,6 +8,7 @@ extends SceneTree
 
 const DistrictBuilder := preload("res://tools/district_builder.gd")
 const DistrictFiles := preload("res://tools/district_files.gd")
+const BUILDINGS_FOLDER := "res://shared/buildings/data"
 const PLAN_ARGUMENT := "--plan="
 const OUT_ARGUMENT := "--out="
 const FORCE_ARGUMENT := "--force"
@@ -48,10 +49,11 @@ func _build() -> PackedStringArray:
 	var plan := load(_plan_path) as StreetPlan
 	if plan == null:
 		return ["%s: does not load as StreetPlan" % _plan_path]
-	var problems := plan.validate()
+	var buildings := _load_buildings()
+	var problems := PlanChecks.find_problems(plan, buildings)
 	if not problems.is_empty():
 		return problems
-	var builder := DistrictBuilder.new(plan)
+	var builder := DistrictBuilder.new(plan, buildings)
 	var root := builder.build()
 	var problem := DistrictFiles.save(
 		_out_folder, root, builder.ground_mesh, builder.wires_mesh, source_hash
@@ -61,3 +63,13 @@ func _build() -> PackedStringArray:
 		return [problem]
 	print("%s: built" % _out_folder)
 	return []
+
+
+## The settings of every building there is, by id.
+func _load_buildings() -> Dictionary[StringName, BuildingData]:
+	var buildings: Dictionary[StringName, BuildingData] = {}
+	for file in DirAccess.get_files_at(BUILDINGS_FOLDER):
+		var data := load(BUILDINGS_FOLDER.path_join(file)) as BuildingData
+		if data != null:
+			buildings[data.id] = data
+	return buildings

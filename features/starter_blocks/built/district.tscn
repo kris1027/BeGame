@@ -2,16 +2,348 @@
 
 [ext_resource type="Script" path="res://shared/streets/ground_body.gd" id="1_4gpgb"]
 [ext_resource type="ArrayMesh" path="res://features/starter_blocks/built/ground_mesh.res" id="2_hvi87"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/dom_kremowy.tscn" id="3_2m4ry"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/dom_piaskowy.tscn" id="4_mfjk8"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/dom_szalwiowy.tscn" id="5_3rj7a"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/dom_parterowy.tscn" id="6_yw4hq"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/dom_bezowy.tscn" id="7_om2sh"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/dom_slomkowy.tscn" id="8_u7ljy"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/blok_zielony.tscn" id="9_h44cm"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/blok_niski.tscn" id="10_wjh4f"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/blok_dlugi.tscn" id="11_30wl3"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/wiezowiec.tscn" id="12_ih01b"]
+[ext_resource type="PackedScene" path="res://shared/buildings/built/wiezowiec_niebieski.tscn" id="13_tpwpm"]
+[ext_resource type="PackedScene" path="res://shared/props/garden_fence.tscn" id="14_a3jyi"]
+[ext_resource type="PackedScene" path="res://shared/props/parked_sedan.tscn" id="15_w17ji"]
+[ext_resource type="PackedScene" path="res://shared/props/parked_sports.tscn" id="16_03enk"]
 
-[node name="District" type="Node3D" unique_id=225145739]
-metadata/source_hash = "5d736bb2376af3bfea9435bfa258732a450eab6ce1f2735f247afdec196cb2cf"
+[node name="District" type="Node3D" unique_id=606174051]
+metadata/source_hash = "059fe751e7c831127dcf7ee3667d55a0520a0cd3f48e3dd7eca9fa78be490dd2"
 
-[node name="Ground" type="StaticBody3D" parent="." unique_id=517457607]
+[node name="Ground" type="StaticBody3D" parent="." unique_id=489936830]
 script = ExtResource("1_4gpgb")
 mesh = ExtResource("2_hvi87")
 
-[node name="Drawn" type="MeshInstance3D" parent="Ground" unique_id=1995547232]
+[node name="Drawn" type="MeshInstance3D" parent="Ground" unique_id=534632032]
 mesh = ExtResource("2_hvi87")
 
-[node name="Start" type="Marker3D" parent="." unique_id=692599595]
+[node name="Buildings" type="Node3D" parent="." unique_id=383889592]
+
+[node name="DomKremowy1" parent="Buildings" unique_id=1741740007 instance=ExtResource("3_2m4ry")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 0.39399135, -83.7)
+
+[node name="DomPiaskowy2" parent="Buildings" unique_id=1747917669 instance=ExtResource("4_mfjk8")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 0.41102222, -66.7)
+
+[node name="DomSzalwiowy3" parent="Buildings" unique_id=1682935915 instance=ExtResource("5_3rj7a")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 0.42950854, -49.699997)
+
+[node name="DomParterowy4" parent="Buildings" unique_id=1639632 instance=ExtResource("6_yw4hq")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 0.4496375, -32.699997)
+
+[node name="DomBezowy5" parent="Buildings" unique_id=702084122 instance=ExtResource("7_om2sh")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 0.4716288, -15.700005)
+
+[node name="DomSlomkowy6" parent="Buildings" unique_id=276942357 instance=ExtResource("8_u7ljy")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11, 0.495742, 1.300003)
+
+[node name="DomSlomkowy7" parent="Buildings" unique_id=1892769600 instance=ExtResource("8_u7ljy")]
+transform = Transform3D(-0.06982973, 0, -0.99755895, 0, 1, 0, 0.99755895, 0, -0.06982973, 58.867687, 1.553976, -188.20865)
+
+[node name="DomBezowy8" parent="Buildings" unique_id=2028736035 instance=ExtResource("7_om2sh")]
+transform = Transform3D(-0.06982973, 0, -0.99755895, 0, 1, 0, 0.99755895, 0, -0.06982973, 57.68059, 1.5754142, -171.25015)
+
+[node name="DomKremowy9" parent="Buildings" unique_id=1472270382 instance=ExtResource("3_2m4ry")]
+transform = Transform3D(-0.06982973, 0, -0.99755895, 0, 1, 0, 0.99755895, 0, -0.06982973, 56.493496, 1.5981877, -154.29164)
+
+[node name="DomParterowy10" parent="Buildings" unique_id=1519640417 instance=ExtResource("6_yw4hq")]
+transform = Transform3D(-0.06982973, 0, -0.99755895, 0, 1, 0, 0.99755895, 0, -0.06982973, 55.3064, 1.6224227, -137.33315)
+
+[node name="DomPiaskowy11" parent="Buildings" unique_id=1395245497 instance=ExtResource("4_mfjk8")]
+transform = Transform3D(-0.06982902, 0, -0.99755895, 0, 1, 0, 0.99755895, 0, -0.06982902, 54.119305, 1.6482626, -120.37463)
+
+[node name="DomSzalwiowy12" parent="Buildings" unique_id=163397851 instance=ExtResource("5_3rj7a")]
+transform = Transform3D(0.054712456, 0, -0.99850214, 0, 1, 0, 0.99850214, 0, 0.054712456, 54.153187, 1.8133906, -82.65312)
+
+[node name="DomParterowy13" parent="Buildings" unique_id=230917571 instance=ExtResource("6_yw4hq")]
+transform = Transform3D(0.054712456, 0, -0.99850214, 0, 1, 0, 0.99850214, 0, 0.054712456, 55.0833, 1.9333369, -65.67859)
+
+[node name="DomKremowy14" parent="Buildings" unique_id=70394135 instance=ExtResource("3_2m4ry")]
+transform = Transform3D(0.054712456, 0, -0.99850214, 0, 1, 0, 0.99850214, 0, 0.054712456, 56.01341, 2.063177, -48.704056)
+
+[node name="DomBezowy15" parent="Buildings" unique_id=1339332435 instance=ExtResource("7_om2sh")]
+transform = Transform3D(0.054712456, 0, -0.99850214, 0, 1, 0, 0.99850214, 0, 0.054712456, 56.943523, 2.2038548, -31.729519)
+
+[node name="DomSlomkowy16" parent="Buildings" unique_id=1914157558 instance=ExtResource("8_u7ljy")]
+transform = Transform3D(0.054712456, 0, -0.99850214, 0, 1, 0, 0.99850214, 0, 0.054712456, 57.87364, 2.3563764, -14.754982)
+
+[node name="DomPiaskowy17" parent="Buildings" unique_id=664979467 instance=ExtResource("4_mfjk8")]
+transform = Transform3D(0.054712456, 0, -0.99850214, 0, 1, 0, 0.99850214, 0, 0.054712456, 58.803745, 2.5217988, 2.2195585)
+
+[node name="DomKremowy18" parent="Buildings" unique_id=178767904 instance=ExtResource("3_2m4ry")]
+transform = Transform3D(0.054712456, 0, -0.99850214, 0, 1, 0, 0.99850214, 0, 0.054712456, 59.73386, 2.701197, 19.194092)
+
+[node name="DomParterowy19" parent="Buildings" unique_id=1689814269 instance=ExtResource("6_yw4hq")]
+transform = Transform3D(-0.11330069, 0, 0.99356073, 0, 1, 0, -0.99356073, 0, -0.11330069, 8.889753, 0.31440806, -119.1304)
+
+[node name="DomSzalwiowy20" parent="Buildings" unique_id=1128424559 instance=ExtResource("5_3rj7a")]
+transform = Transform3D(-0.11330069, 0, 0.99356073, 0, 1, 0, -0.99356073, 0, -0.11330069, 6.96364, 0.26231685, -136.02094)
+
+[node name="DomPiaskowy21" parent="Buildings" unique_id=897369102 instance=ExtResource("4_mfjk8")]
+transform = Transform3D(-0.11330069, 0, 0.99356073, 0, 1, 0, -0.99356073, 0, -0.11330069, 5.037527, 0.2155034, -152.91147)
+
+[node name="DomSlomkowy22" parent="Buildings" unique_id=477963621 instance=ExtResource("8_u7ljy")]
+transform = Transform3D(-0.11330069, 0, 0.99356073, 0, 1, 0, -0.99356073, 0, -0.11330069, 3.1114135, 0.17339058, -169.802)
+
+[node name="DomKremowy23" parent="Buildings" unique_id=1623617622 instance=ExtResource("3_2m4ry")]
+transform = Transform3D(-0.11330069, 0, 0.99356073, 0, 1, 0, -0.99356073, 0, -0.11330069, 1.1852999, 0.13547245, -186.69254)
+
+[node name="DomPiaskowy24" parent="Buildings" unique_id=695566467 instance=ExtResource("4_mfjk8")]
+transform = Transform3D(-0.9931506, 0, 0.11684147, 0, 1, 0, -0.11684147, 0, -0.9931506, 71.70991, 1.8470062, -215.10999)
+
+[node name="DomKremowy25" parent="Buildings" unique_id=2047119741 instance=ExtResource("3_2m4ry")]
+transform = Transform3D(-0.9931506, 0, 0.11684147, 0, 1, 0, -0.11684147, 0, -0.9931506, 88.59347, 2.3729556, -213.12369)
+
+[node name="DomBezowy26" parent="Buildings" unique_id=1061027613 instance=ExtResource("7_om2sh")]
+transform = Transform3D(-0.9931506, 0, 0.11684147, 0, 1, 0, -0.11684147, 0, -0.9931506, 105.477036, 2.906644, -211.13737)
+
+[node name="DomSzalwiowy27" parent="Buildings" unique_id=1621138301 instance=ExtResource("5_3rj7a")]
+transform = Transform3D(-0.9931506, 0, 0.11684147, 0, 1, 0, -0.11684147, 0, -0.9931506, 122.3606, 3.4291778, -209.15108)
+
+[node name="DomParterowy28" parent="Buildings" unique_id=1392409990 instance=ExtResource("6_yw4hq")]
+transform = Transform3D(-0.99315065, 0, 0.116840765, 0, 1, 0, -0.116840765, 0, -0.99315065, 139.24414, 3.9209378, -207.16478)
+
+[node name="DomSlomkowy29" parent="Buildings" unique_id=914460276 instance=ExtResource("8_u7ljy")]
+transform = Transform3D(-0.99315065, 0, 0.116840765, 0, 1, 0, -0.116840765, 0, -0.99315065, 156.1277, 4.361559, -205.17847)
+
+[node name="DomPiaskowy30" parent="Buildings" unique_id=2127945912 instance=ExtResource("4_mfjk8")]
+transform = Transform3D(-0.99315065, 0, 0.116840765, 0, 1, 0, -0.116840765, 0, -0.99315065, 173.01126, 4.729902, -203.19217)
+
+[node name="BlokZielony31" parent="Buildings" unique_id=1763895094 instance=ExtResource("9_h44cm")]
+transform = Transform3D(0.9931506, 0, -0.116841406, 0, 1, 0, 0.116841406, 0, 0.9931506, 107.52175, 3.1181033, -185.72441)
+
+[node name="BlokNiski32" parent="Buildings" unique_id=786546856 instance=ExtResource("10_wjh4f")]
+transform = Transform3D(0.99315065, 0, -0.11684087, 0, 1, 0, 0.11684087, 0, 0.99315065, 153.20668, 4.4480762, -180.3497)
+
+[node name="BlokNiski33" parent="Buildings" unique_id=434551314 instance=ExtResource("10_wjh4f")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 80, 2.767573, -90)
+
+[node name="BlokNiski34" parent="Buildings" unique_id=1159174432 instance=ExtResource("10_wjh4f")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 130, 4.4642296, -92)
+
+[node name="BlokNiski35" parent="Buildings" unique_id=1462336831 instance=ExtResource("10_wjh4f")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -112, -2.1168497, -26)
+
+[node name="BlokZielony36" parent="Buildings" unique_id=1221478750 instance=ExtResource("9_h44cm")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 108, 3.7201426, -100)
+
+[node name="BlokZielony37" parent="Buildings" unique_id=1193005082 instance=ExtResource("9_h44cm")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -18, -0.115132034, -20)
+
+[node name="BlokDlugi38" parent="Buildings" unique_id=2018068028 instance=ExtResource("11_30wl3")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -75, -1.2736732, -42)
+
+[node name="BlokDlugi39" parent="Buildings" unique_id=1617484714 instance=ExtResource("11_30wl3")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 70, 3.9341867, 88)
+
+[node name="Wiezowiec40" parent="Buildings" unique_id=366795815 instance=ExtResource("12_ih01b")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 45, 0.96127963, -275)
+
+[node name="Wiezowiec41" parent="Buildings" unique_id=1614705941 instance=ExtResource("12_ih01b")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -60, -0.92154324, -258)
+
+[node name="Wiezowiec42" parent="Buildings" unique_id=265688493 instance=ExtResource("12_ih01b")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -110, -2.051559, -290)
+
+[node name="Wiezowiec43" parent="Buildings" unique_id=1242345757 instance=ExtResource("12_ih01b")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 300, 5, -60)
+
+[node name="Wiezowiec44" parent="Buildings" unique_id=1202202191 instance=ExtResource("12_ih01b")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -230, -2.5, -60)
+
+[node name="WiezowiecNiebieski45" parent="Buildings" unique_id=1946929672 instance=ExtResource("13_tpwpm")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 105, 2.601603, -268)
+
+[node name="WiezowiecNiebieski46" parent="Buildings" unique_id=607813430 instance=ExtResource("13_tpwpm")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -105, -1.9515195, -200)
+
+[node name="WiezowiecNiebieski47" parent="Buildings" unique_id=192037613 instance=ExtResource("13_tpwpm")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 310, 5, 40)
+
+[node name="WiezowiecNiebieski48" parent="Buildings" unique_id=1738693773 instance=ExtResource("13_tpwpm")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 320, 5, -220)
+
+[node name="WiezowiecNiebieski49" parent="Buildings" unique_id=1909987838 instance=ExtResource("13_tpwpm")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -220, -2.5, 60)
+
+[node name="Fences" type="Node3D" parent="." unique_id=236665322]
+
+[node name="GardenFence1" parent="Fences" unique_id=1780113027 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.25887087, -83.7)
+end_post = true
+post_heights = PackedFloat32Array(0.005, 0.003, 0.002, 0, -0.002, -0.003, -0.005)
+
+[node name="GardenFence2" parent="Fences" unique_id=981541536 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.26963794, -66.7)
+post_heights = PackedFloat32Array(0.006, 0.004, 0.002, 0, -0.002, -0.004, -0.005)
+
+[node name="GardenFence3" parent="Fences" unique_id=1603087018 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.28130618, -49.699997)
+post_heights = PackedFloat32Array(0.006, 0.004, 0.002, 0, -0.002, -0.004, -0.006)
+
+[node name="GardenFence4" parent="Fences" unique_id=2018593217 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.29399046, -32.699997)
+post_heights = PackedFloat32Array(0.007, 0.004, 0.002, 0, -0.002, -0.004, -0.006)
+
+[node name="GardenFence5" parent="Fences" unique_id=2086033816 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.30782545, -15.700005)
+post_heights = PackedFloat32Array(0.007, 0.005, 0.002, 0, -0.002, -0.005, -0.007)
+
+[node name="GardenFence6" parent="Fences" unique_id=1220787605 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.32297042, 1.3000033)
+post_heights = PackedFloat32Array(0.008, 0.005, 0.003, 0, -0.003, -0.005, -0.008)
+
+[node name="GardenFence7" parent="Fences" unique_id=464068394 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99755895, 0, 0.06982966, 0, 1, 0, -0.06982966, 0, -0.99755895, 64.45402, 1.7274294, -187.8176)
+panel_color = &"green"
+post_heights = PackedFloat32Array(-0.013, -0.009, -0.004, 0, 0.004, 0.009, 0.013)
+
+[node name="GardenFence8" parent="Fences" unique_id=193812577 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99755895, 0, 0.06982966, 0, 1, 0, -0.06982966, 0, -0.99755895, 63.266922, 1.7543757, -170.8591)
+panel_color = &"green"
+post_heights = PackedFloat32Array(-0.014, -0.009, -0.005, 0, 0.005, 0.009, 0.014)
+
+[node name="GardenFence9" parent="Fences" unique_id=2125024262 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99755895, 0, 0.06982966, 0, 1, 0, -0.06982966, 0, -0.99755895, 62.079826, 1.7829988, -153.90059)
+panel_color = &"green"
+post_heights = PackedFloat32Array(-0.015, -0.01, -0.005, 0, 0.005, 0.01, 0.015)
+
+[node name="GardenFence10" parent="Fences" unique_id=1024507668 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99755895, 0, 0.06982966, 0, 1, 0, -0.06982966, 0, -0.99755895, 60.89273, 1.813456, -136.9421)
+panel_color = &"green"
+post_heights = PackedFloat32Array(-0.015, -0.01, -0.005, 0, 0.005, 0.011, 0.016)
+
+[node name="GardenFence11" parent="Fences" unique_id=195838 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99755895, 0, 0.06982918, 0, 1, 0, -0.06982918, 0, -0.99755895, 59.705635, 1.8459252, -119.98359)
+panel_color = &"green"
+end_post = true
+post_heights = PackedFloat32Array(-0.016, -0.011, -0.006, 0, 0.006, 0.011, 0.017)
+
+[node name="GardenFence12" parent="Fences" unique_id=1765764208 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99850214, 0, -0.05471253, 0, 1, 0, 0.05471253, 0, -0.99850214, 59.7448, 2.02591, -82.95951)
+panel_color = &"grey"
+post_heights = PackedFloat32Array(-0.061, -0.041, -0.021, 0, 0.021, 0.042, 0.063)
+
+[node name="GardenFence13" parent="Fences" unique_id=2001657406 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99850214, 0, -0.05471253, 0, 1, 0, 0.05471253, 0, -0.99850214, 60.674915, 2.1550517, -65.98498)
+panel_color = &"grey"
+post_heights = PackedFloat32Array(-0.066, -0.044, -0.022, 0, 0.022, 0.045, 0.068)
+
+[node name="GardenFence14" parent="Fences" unique_id=1015819689 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99850214, 0, -0.05471253, 0, 1, 0, 0.05471253, 0, -0.99850214, 61.605022, 2.2943757, -49.010445)
+panel_color = &"grey"
+post_heights = PackedFloat32Array(-0.071, -0.048, -0.024, 0, 0.024, 0.049, 0.074)
+
+[node name="GardenFence15" parent="Fences" unique_id=1270762988 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99850214, 0, -0.05471253, 0, 1, 0, 0.05471253, 0, -0.99850214, 62.535137, 2.4447503, -32.035908)
+panel_color = &"grey"
+post_heights = PackedFloat32Array(-0.077, -0.051, -0.026, 0, 0.026, 0.053, 0.079)
+
+[node name="GardenFence16" parent="Fences" unique_id=1720817180 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99850214, 0, -0.05471253, 0, 1, 0, 0.05471253, 0, -0.99850214, 63.465252, 2.6070688, -15.061372)
+panel_color = &"grey"
+post_heights = PackedFloat32Array(-0.083, -0.056, -0.028, 0, 0.028, 0.057, 0.086)
+
+[node name="GardenFence17" parent="Fences" unique_id=620109808 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99850214, 0, -0.05471253, 0, 1, 0, 0.05471253, 0, -0.99850214, 64.395355, 2.7822194, 1.9131687)
+panel_color = &"grey"
+post_heights = PackedFloat32Array(-0.089, -0.06, -0.03, 0, 0.03, 0.061, 0.092)
+
+[node name="GardenFence18" parent="Fences" unique_id=1883840101 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(-0.99850214, 0, -0.05471253, 0, 1, 0, 0.05471253, 0, -0.99850214, 65.32547, 2.971031, 18.887703)
+panel_color = &"grey"
+end_post = true
+post_heights = PackedFloat32Array(-0.096, -0.065, -0.033, 0, 0.033, 0.066, 0.1)
+
+[node name="GardenFence19" parent="Fences" unique_id=1074121230 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.99356073, 0, 0.11330067, 0, 1, 0, -0.11330067, 0, 0.99356073, 3.3258133, 0.19677804, -118.49592)
+post_heights = PackedFloat32Array(0.024, 0.016, 0.008, 0, -0.008, -0.015, -0.022)
+
+[node name="GardenFence20" parent="Fences" unique_id=964461327 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.99356073, 0, 0.11330067, 0, 1, 0, -0.11330067, 0, 0.99356073, 1.3997002, 0.15357971, -135.38644)
+post_heights = PackedFloat32Array(0.021, 0.014, 0.007, 0, -0.007, -0.013, -0.02)
+
+[node name="GardenFence21" parent="Fences" unique_id=965007158 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.99356073, 0, 0.11330067, 0, 1, 0, -0.11330067, 0, 0.99356073, -0.52641296, 0.114983104, -152.27698)
+post_heights = PackedFloat32Array(0.019, 0.012, 0.006, 0, -0.006, -0.012, -0.018)
+
+[node name="GardenFence22" parent="Fences" unique_id=1930986123 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.99356073, 0, 0.11330067, 0, 1, 0, -0.11330067, 0, 0.99356073, -2.4525266, 0.08046941, -169.16751)
+post_heights = PackedFloat32Array(0.017, 0.011, 0.006, 0, -0.005, -0.011, -0.016)
+
+[node name="GardenFence23" parent="Fences" unique_id=105465577 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.99356073, 0, 0.11330067, 0, 1, 0, -0.11330067, 0, 0.99356073, -4.37864, 0.049585894, -186.05804)
+end_post = true
+post_heights = PackedFloat32Array(0.015, 0.01, 0.005, 0, -0.005, -0.01, -0.014)
+
+[node name="GardenFence24" parent="Fences" unique_id=1008275703 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.1168414, 0, 0.9931506, 0, 1, 0, -0.9931506, 0, 0.1168414, 71.055595, 1.8483958, -209.54834)
+panel_color = &"green"
+end_post = true
+post_heights = PackedFloat32Array(0.263, 0.175, 0.087, 0, -0.086, -0.171, -0.256)
+
+[node name="GardenFence25" parent="Fences" unique_id=1256459667 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.1168414, 0, 0.9931506, 0, 1, 0, -0.9931506, 0, 0.1168414, 87.939156, 2.3791084, -207.56204)
+panel_color = &"green"
+post_heights = PackedFloat32Array(0.269, 0.18, 0.09, 0, -0.089, -0.178, -0.267)
+
+[node name="GardenFence26" parent="Fences" unique_id=937890970 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.1168414, 0, 0.9931506, 0, 1, 0, -0.9931506, 0, 0.1168414, 104.82272, 2.917479, -205.57573)
+panel_color = &"green"
+post_heights = PackedFloat32Array(0.266, 0.178, 0.089, 0, -0.089, -0.179, -0.268)
+
+[node name="GardenFence27" parent="Fences" unique_id=1212908788 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.1168414, 0, 0.9931506, 0, 1, 0, -0.9931506, 0, 0.1168414, 121.70629, 3.4440956, -203.58943)
+panel_color = &"green"
+post_heights = PackedFloat32Array(0.253, 0.17, 0.085, 0, -0.086, -0.172, -0.26)
+
+[node name="GardenFence28" parent="Fences" unique_id=1176041869 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.11684081, 0, 0.99315065, 0, 1, 0, -0.99315065, 0, 0.11684081, 138.58983, 3.9387944, -201.60313)
+panel_color = &"green"
+post_heights = PackedFloat32Array(0.229, 0.154, 0.078, 0, -0.079, -0.16, -0.241)
+
+[node name="GardenFence29" parent="Fences" unique_id=1970798110 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.11684081, 0, 0.99315065, 0, 1, 0, -0.99315065, 0, 0.11684081, 155.47339, 4.380639, -199.61682)
+panel_color = &"green"
+post_heights = PackedFloat32Array(0.194, 0.132, 0.067, 0, -0.069, -0.14, -0.212)
+
+[node name="GardenFence30" parent="Fences" unique_id=284289196 instance=ExtResource("14_a3jyi")]
+transform = Transform3D(0.11684081, 0, 0.99315065, 0, 1, 0, -0.99315065, 0, 0.11684081, 172.35695, 4.7478886, -197.63052)
+panel_color = &"green"
+post_heights = PackedFloat32Array(0.149, 0.102, 0.053, 0, -0.055, -0.112, -0.172)
+
+[node name="Cars" type="Node3D" parent="." unique_id=1357007864]
+
+[node name="ParkedSedan1" parent="Cars" unique_id=317364929 instance=ExtResource("15_w17ji")]
+transform = Transform3D(1.1924878e-08, -0.038805433, -0.9992468, 0.000555304, 0.99924666, -0.038805425, 0.9999998, -0.0005548853, 2.1560729e-05, 7.3, 0.3647656, -65.274994)
+
+[node name="ParkedSports2" parent="Cars" unique_id=1390506547 instance=ExtResource("16_03enk")]
+transform = Transform3D(1.1924878e-08, -0.044921033, -0.9989906, 0.000719067, 0.9989903, -0.044921022, 0.99999976, -0.0007183406, 3.2313146e-05, 7.3, 0.41490853, -14.275004)
+
+[node name="ParkedSedan3" parent="Cars" unique_id=1919891924 instance=ExtResource("15_w17ji")]
+transform = Transform3D(0.06982967, -0.050151628, 0.9962975, -0.0015374997, 0.9987289, 0.05038178, -0.99755776, -0.0050499504, 0.0696638, 60.28397, 1.7022841, -155.45479)
+
+[node name="ParkedSedan4" parent="Cars" unique_id=945810354 instance=ExtResource("15_w17ji")]
+transform = Transform3D(-0.054711476, -0.06337989, 0.99648863, -0.00589286, 0.99798656, 0.06315162, -0.9984848, -0.00241705, -0.05497481, 60.560017, 2.326915, -33.35482)
+
+[node name="ParkedSports5" parent="Cars" unique_id=1907219551 instance=ExtResource("16_03enk")]
+transform = Transform3D(0.11330052, -0.031602535, -0.993058, 0.0016160212, 0.99949855, -0.03162312, 0.9935595, 0.001978113, 0.11329477, 5.3750324, 0.2815279, -117.295364)
+
+[node name="ParkedSports6" parent="Cars" unique_id=1201925964 instance=ExtResource("16_03enk")]
+transform = Transform3D(0.9929103, -0.020374548, -0.11710704, 0.021995947, 0.999679, 0.0125696445, 0.116813354, -0.015056409, 0.9930398, 89.57639, 2.4274867, -209.28253)
+
+[node name="ParkedSedan7" parent="Cars" unique_id=563048689 instance=ExtResource("15_w17ji")]
+transform = Transform3D(0.9930166, -0.014743937, -0.117049634, 0.016429929, 0.9997745, 0.013452235, 0.11682491, -0.01528141, 0.9930349, 157.11063, 4.4143476, -201.33731)
+
+[node name="Start" type="Marker3D" parent="." unique_id=523082923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19975752, 8)

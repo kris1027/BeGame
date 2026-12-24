@@ -11,10 +11,17 @@ var layer: PlanRegions.Layer
 var corners: Array[Vector2i] = []
 
 
-func _init(piece_layer: PlanRegions.Layer, outline: PackedVector2Array) -> void:
+func _init(piece_layer: PlanRegions.Layer, outline: Array[Vector2i]) -> void:
 	layer = piece_layer
+	corners = outline
+
+
+## A piece with an outline in metres.
+static func from_metres(piece_layer: PlanRegions.Layer, outline: PackedVector2Array) -> GroundPiece:
+	var rounded: Array[Vector2i] = []
 	for point in outline:
-		corners.append(Vector2i((point * MM).round()))
+		rounded.append(Vector2i((point * MM).round()))
+	return GroundPiece.new(piece_layer, rounded)
 
 
 ## A corner in metres.

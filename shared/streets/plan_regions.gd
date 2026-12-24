@@ -24,12 +24,12 @@ const COLORS: Array[Color] = [
 ## One region for every layer but the grass, which is all that is left. They
 ## overlap: what lies on top counts.
 var layers: Array[FlatRegion] = []
-## The parking lots, which are also part of the road layer.
-var lots := FlatRegion.new()
+## All streets without the parking lots, which are part of the road layer too.
+var streets: FlatRegion
 
 
 func _init(plan: StreetPlan) -> void:
-	var streets := _join_streets(plan)
+	streets = _join_streets(plan)
 	for index in Layer.GRASS:
 		layers.append(FlatRegion.new())
 	layers[Layer.ROAD] = streets.copy()
@@ -39,7 +39,6 @@ func _init(plan: StreetPlan) -> void:
 		match area.kind:
 			GroundArea.Kind.PARKING:
 				layers[Layer.ROAD].add(area.points)
-				lots.add(area.points)
 			GroundArea.Kind.TRAM_BED:
 				layers[Layer.TRAM_BED].add(area.points)
 			GroundArea.Kind.GRASS_STRIP:
@@ -77,11 +76,14 @@ func _join_streets(plan: StreetPlan) -> FlatRegion:
 	return region
 
 
-## Rounded like the streets, so a pavement keeps its width around a corner.
+## Its corners share their middle with those of the kerb, so a pavement keeps its
+## width around them. That makes their radius smaller by that width.
 func _join_pavements(plan: StreetPlan) -> FlatRegion:
 	var region := FlatRegion.new()
+	var widest := 0.0
 	for street in plan.streets:
 		if street.pavement_m > 0.0:
 			var width := street.width_m + 2.0 * street.pavement_m
 			region.add_region(FlatRegion.from_line(street.line().points, width))
-	return region.rounded(plan.corner_radius_m)
+			widest = maxf(widest, street.pavement_m)
+	return region.rounded(plan.corner_radius_m - widest)

@@ -12,6 +12,15 @@ static func plan() -> StreetPlan:
 	return load(PLAN_PATH) as StreetPlan
 
 
+## The settings of every building there is, by id.
+static func buildings() -> Dictionary[StringName, BuildingData]:
+	var found: Dictionary[StringName, BuildingData] = {}
+	for file in DirAccess.get_files_at("res://shared/buildings/data"):
+		var data := load("res://shared/buildings/data".path_join(file)) as BuildingData
+		found[data.id] = data
+	return found
+
+
 ## The whole district, as the game shows it.
 static func blocks() -> StarterBlocks:
 	return (load(BLOCKS_PATH) as PackedScene).instantiate() as StarterBlocks

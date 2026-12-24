@@ -72,7 +72,7 @@ func test_layers() -> bool:
 		Vector2(75, -43): PlanRegions.Layer.ROAD,
 		Vector2(100, -43): PlanRegions.Layer.ROAD,
 		# Between two streets that meet at a right angle.
-		Vector2(63.0, 37.5): PlanRegions.Layer.PAVEMENT,
+		Vector2(65.2, 37.6): PlanRegions.Layer.PAVEMENT,
 		Vector2(66.9, 38.5): PlanRegions.Layer.ROAD,
 		FAST_ROAD_AT_JOIN: PlanRegions.Layer.ROAD,
 		Vector2(207, -190): PlanRegions.Layer.ROAD,

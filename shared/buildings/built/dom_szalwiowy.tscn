@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://cwqa5he"]
+
+[ext_resource type="ArrayMesh" path="res://shared/buildings/built/dom_szalwiowy_mesh.res" id="1_e7tgk"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chqcd"]
+size = Vector3(10, 6.4, 10)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_i6ju0"]
+points = PackedVector3Array(-5.4999995, 5.8120003, 10.700001, -5.4999995, 5.9804554, 10.841503, -5.5, 10.887318, 5.0000005, 5.5000005, 5.8120003, 10.699999, 5.5000005, 5.9804554, 10.841501, 5.5, 10.887318, 4.9999995, -5.5000005, 5.8120003, -0.69999933, -5.5000005, 5.9804554, -0.8415017, -5.5, 10.887318, 5.0000005, 5.4999995, 5.8120003, -0.7000003, 5.4999995, 5.9804554, -0.84150267, 5.5, 10.887318, 4.9999995)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_332q3"]
+points = PackedVector3Array(-1.1, 2.875, -1.35, -1.1, 2.875, 0, -1.1, 3.025, -1.35, -1.1, 3.025, 0, 1.1, 2.875, -1.35, 1.1, 2.875, 0, 1.1, 3.025, -1.35, 1.1, 3.025, 0)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_pqiy7"]
+points = PackedVector3Array(-1.5, 3.775, -1.21, -1.5, 3.775, 0, -1.5, 4.85, -1.21, -1.5, 4.85, 0, 1.5, 3.775, -1.21, 1.5, 3.775, 0, 1.5, 4.85, -1.21, 1.5, 4.85, 0)
+
+[node name="DomSzalwiowy" type="Node3D" unique_id=1682935915]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=1586865593]
+mesh = ExtResource("1_e7tgk")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=373081229]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1001309610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 5)
+shape = SubResource("BoxShape3D_chqcd")
+
+[node name="CameraBody" type="StaticBody3D" parent="." unique_id=2107386905]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape1" type="CollisionShape3D" parent="CameraBody" unique_id=849151558]
+shape = SubResource("ConvexPolygonShape3D_i6ju0")
+
+[node name="Shape2" type="CollisionShape3D" parent="CameraBody" unique_id=1016999011]
+shape = SubResource("ConvexPolygonShape3D_332q3")
+
+[node name="Shape3" type="CollisionShape3D" parent="CameraBody" unique_id=1357000678]
+shape = SubResource("ConvexPolygonShape3D_pqiy7")

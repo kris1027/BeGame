@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://shared/streets/ground_profile.gd" id="profile"]
 [ext_resource type="Script" path="res://shared/streets/ground_mound.gd" id="mound"]
 [ext_resource type="Script" path="res://shared/streets/ground_area.gd" id="area"]
+[ext_resource type="Script" path="res://shared/streets/house_row.gd" id="row"]
+[ext_resource type="Script" path="res://shared/streets/placed_building.gd" id="building"]
 
 [sub_resource type="Resource" id="do_wilgi"]
 script = ExtResource("street")
@@ -164,6 +166,172 @@ river = PackedVector2Array(-170, -420, -170, -250, -160, -100, -150, -10, -110, 
 mounds = Array[ExtResource("mound")]([SubResource("low_mound"), SubResource("high_mound")])
 size = Rect2(-280, -420, 680, 750)
 
+[sub_resource type="Resource" id="do_wilgi_east"]
+script = ExtResource("row")
+street = &"do_wilgi"
+side = 0
+first_m = 16.3
+spacing_m = 17.0
+setback_m = 11.0
+buildings = Array[StringName]([&"dom_kremowy", &"dom_piaskowy", &"dom_szalwiowy", &"dom_parterowy", &"dom_bezowy", &"dom_slomkowy"])
+fence = &"wood"
+cars = Dictionary[int, StringName]({1: &"sedan", 4: &"sports"})
+
+[sub_resource type="Resource" id="hoffmanowej_north"]
+script = ExtResource("row")
+street = &"hoffmanowej"
+side = 1
+first_m = 16.6
+spacing_m = 17.0
+setback_m = 11.0
+buildings = Array[StringName]([&"dom_slomkowy", &"dom_bezowy", &"dom_kremowy", &"dom_parterowy", &"dom_piaskowy"])
+fence = &"green"
+cars = Dictionary[int, StringName]({2: &"sedan"})
+
+[sub_resource type="Resource" id="hoffmanowej_south"]
+script = ExtResource("row")
+street = &"hoffmanowej"
+side = 1
+first_m = 121.0
+spacing_m = 17.0
+setback_m = 11.0
+buildings = Array[StringName]([&"dom_szalwiowy", &"dom_parterowy", &"dom_kremowy", &"dom_bezowy", &"dom_slomkowy", &"dom_piaskowy", &"dom_kremowy"])
+fence = &"grey"
+cars = Dictionary[int, StringName]({3: &"sedan"})
+
+[sub_resource type="Resource" id="cegielniana_east"]
+script = ExtResource("row")
+street = &"cegielniana"
+side = 1
+first_m = 18.0
+spacing_m = 17.0
+setback_m = 11.0
+buildings = Array[StringName]([&"dom_parterowy", &"dom_szalwiowy", &"dom_piaskowy", &"dom_slomkowy", &"dom_kremowy"])
+fence = &"wood"
+cars = Dictionary[int, StringName]({0: &"sports"})
+
+[sub_resource type="Resource" id="ciesielska_north"]
+script = ExtResource("row")
+street = &"ciesielska"
+side = 0
+first_m = 84.0
+spacing_m = 17.0
+setback_m = 11.0
+buildings = Array[StringName]([&"dom_piaskowy", &"dom_kremowy", &"dom_bezowy", &"dom_szalwiowy", &"dom_parterowy", &"dom_slomkowy", &"dom_piaskowy"])
+fence = &"green"
+cars = Dictionary[int, StringName]({1: &"sports", 5: &"sedan"})
+
+[sub_resource type="Resource" id="ciesielska_blocks"]
+script = ExtResource("row")
+street = &"ciesielska"
+side = 1
+first_m = 123.0
+spacing_m = 46.0
+setback_m = 14.0
+buildings = Array[StringName]([&"blok_zielony", &"blok_niski"])
+
+[sub_resource type="Resource" id="blok_niski_1"]
+script = ExtResource("building")
+building = &"blok_niski"
+position = Vector2(80, -90)
+yaw = 90.0
+
+[sub_resource type="Resource" id="blok_niski_2"]
+script = ExtResource("building")
+building = &"blok_niski"
+position = Vector2(130, -92)
+yaw = 90.0
+
+[sub_resource type="Resource" id="blok_niski_3"]
+script = ExtResource("building")
+building = &"blok_niski"
+position = Vector2(-112, -26)
+yaw = -90.0
+
+[sub_resource type="Resource" id="blok_zielony_1"]
+script = ExtResource("building")
+building = &"blok_zielony"
+position = Vector2(108, -100)
+yaw = 90.0
+
+[sub_resource type="Resource" id="blok_zielony_2"]
+script = ExtResource("building")
+building = &"blok_zielony"
+position = Vector2(-18, -20)
+yaw = -90.0
+
+[sub_resource type="Resource" id="blok_dlugi_1"]
+script = ExtResource("building")
+building = &"blok_dlugi"
+position = Vector2(-75, -42)
+yaw = 180.0
+
+[sub_resource type="Resource" id="blok_dlugi_2"]
+script = ExtResource("building")
+building = &"blok_dlugi"
+position = Vector2(70, 88)
+yaw = 90.0
+
+[sub_resource type="Resource" id="wiezowiec_1"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(45, -275)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_2"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(-60, -258)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_3"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(-110, -290)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_4"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(300, -60)
+yaw = 90.0
+
+[sub_resource type="Resource" id="wiezowiec_5"]
+script = ExtResource("building")
+building = &"wiezowiec"
+position = Vector2(-230, -60)
+yaw = -90.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_1"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(105, -268)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_2"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(-105, -200)
+yaw = 180.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_3"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(310, 40)
+yaw = 90.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_4"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(320, -220)
+yaw = 90.0
+
+[sub_resource type="Resource" id="wiezowiec_niebieski_5"]
+script = ExtResource("building")
+building = &"wiezowiec_niebieski"
+position = Vector2(-220, 60)
+yaw = -90.0
+
 [resource]
 script = ExtResource("plan")
 district_name = "Łagiewniki"
@@ -171,6 +339,8 @@ streets = Array[ExtResource("street")]([SubResource("do_wilgi"), SubResource("ce
 corner_radius_m = 5.0
 ground = SubResource("ground")
 areas = Array[ExtResource("area")]([SubResource("parking_lot"), SubResource("tram_bed"), SubResource("grass_strip"), SubResource("east_pavement")])
+house_rows = Array[ExtResource("row")]([SubResource("do_wilgi_east"), SubResource("hoffmanowej_north"), SubResource("hoffmanowej_south"), SubResource("cegielniana_east"), SubResource("ciesielska_north"), SubResource("ciesielska_blocks")])
+buildings = Array[ExtResource("building")]([SubResource("blok_niski_1"), SubResource("blok_niski_2"), SubResource("blok_niski_3"), SubResource("blok_zielony_1"), SubResource("blok_zielony_2"), SubResource("blok_dlugi_1"), SubResource("blok_dlugi_2"), SubResource("wiezowiec_1"), SubResource("wiezowiec_2"), SubResource("wiezowiec_3"), SubResource("wiezowiec_4"), SubResource("wiezowiec_5"), SubResource("wiezowiec_niebieski_1"), SubResource("wiezowiec_niebieski_2"), SubResource("wiezowiec_niebieski_3"), SubResource("wiezowiec_niebieski_4"), SubResource("wiezowiec_niebieski_5")])
 start = Vector2(0, 8)
 start_yaw = 0.0
 edge = PackedVector2Array(-175, -246, -165, -99.6, -154.7, -8.3, -113.3, 43.7, -63.4, 73.6, -50.3, 102.5, -23.4, 143.7, 18, 164.6, 38.3, 171.7, 78, 150, 112.8, 150, 239.2, -246)

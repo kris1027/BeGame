@@ -2,8 +2,31 @@ extends "res://tests/test_case.gd"
 ## The tool that makes the district: up to date files, no needless writing and
 ## refused plans (spec 0005 AC-13, AC-14).
 
+const BuildingFiles := preload("res://tools/building_files.gd")
 const DistrictFiles := preload("res://tools/district_files.gd")
 const DistrictStage := preload("res://tests/support/district_stage.gd")
+const PLANS_FOLDER := "res://tests/fixtures/streets"
+const OUT_FOLDER := "res://.godot/test_district"
+## The one problem each broken plan has.
+const BROKEN_PLANS: Dictionary[String, String] = {
+	"b_bad_value": "width_m must be",
+	"c_same_neighbours": "dom_kremowy stands twice",
+	"d_unknown_street": 'no street "other_street"',
+	"e_row_too_long": "runs past the end",
+	"f_unknown_building": 'no building "dom_nowy"',
+	"g_unknown_car": 'no car "tank"',
+	"h_unknown_sign_street": 'no street with a name "other_street"',
+	"i_building_on_street": "from pavement, needs 5.5",
+	"j_buildings_too_close": "from dom_piaskowy at (37.0, -11.0), needs 3.5",
+	"k_building_at_river": "from the river, needs 12",
+	"l_fence_on_street": "the fence of dom_kremowy",
+	"m_car_on_road": "stands on a road",
+	"n_cars_touch": "touches another car",
+	"o_sign_on_road": "stands on a road",
+	"p_start_in_building": "is inside dom_bezowy",
+	"q_steep_street": "% steep",
+	"r_car_in_building": "touches a building",
+}
 const FILES: Array[String] = ["district.tscn", "ground_mesh.res", "wires_mesh.res"]
 
 
@@ -30,6 +53,55 @@ func test_second_run_changes_nothing() -> bool:
 	expect_true("unchanged" in result[1], "says so: %s" % result[1])
 	expect_eq(_checksums(), before, "no file changed")
 	return true
+
+
+## Every rule names its one problem in a plan that breaks only that rule.
+func test_broken_plans() -> bool:
+	var buildings := DistrictStage.buildings()
+	var good := load(PLANS_FOLDER.path_join("a_good.tres")) as StreetPlan
+	expect_eq(PlanChecks.find_problems(good, buildings), PackedStringArray(), "the good plan")
+	expect_eq(
+		DirAccess.get_files_at(PLANS_FOLDER).size(), BROKEN_PLANS.size() + 1, "all plans are used"
+	)
+	for name in BROKEN_PLANS:
+		var plan := load(PLANS_FOLDER.path_join(name + ".tres")) as StreetPlan
+		var problems := PlanChecks.find_problems(plan, buildings)
+		expect_eq(problems.size(), 1, "%s gives %s" % [name, problems])
+		expect_true(BROKEN_PLANS[name] in "".join(problems), "%s says why: %s" % [name, problems])
+	return true
+
+
+## The real tool refuses a broken plan and builds a good one, with file ids that
+## stay the same.
+func test_tool_on_other_plans() -> bool:
+	_clear_out_folder()
+	var out := "--out=" + OUT_FOLDER
+	var plan := "--plan=" + PLANS_FOLDER
+	var refused := _run_tool([plan.path_join("m_car_on_road.tres"), out])
+	expect_eq(refused[0], 1, "exit code for a broken plan")
+	expect_true("PROBLEM sports at (90.0, 0.0) stands on a road" in refused[1], refused[1])
+	expect_true(not DirAccess.dir_exists_absolute(OUT_FOLDER), "nothing is written")
+	var built := _run_tool([plan.path_join("a_good.tres"), out])
+	expect_eq(built[0], 0, "exit code for a good plan: %s" % built[1])
+	for file in FILES:
+		var path := OUT_FOLDER.path_join(file)
+		expect_eq(BuildingFiles.read_file_id(path), path.hash(), "%s file id" % file)
+	var ground := FileAccess.get_md5(OUT_FOLDER.path_join("ground_mesh.res"))
+	_run_tool([plan.path_join("a_good.tres"), out, "--force"])
+	expect_eq(
+		FileAccess.get_md5(OUT_FOLDER.path_join("ground_mesh.res")), ground, "the same ground again"
+	)
+	expect_eq(_run_tool(["--what"])[0], 1, "exit code for an unknown argument")
+	_clear_out_folder()
+	return true
+
+
+func _clear_out_folder() -> void:
+	for file in FILES:
+		if FileAccess.file_exists(OUT_FOLDER.path_join(file)):
+			DirAccess.remove_absolute(OUT_FOLDER.path_join(file))
+	if DirAccess.dir_exists_absolute(OUT_FOLDER):
+		DirAccess.remove_absolute(OUT_FOLDER)
 
 
 func _checksums() -> PackedStringArray:

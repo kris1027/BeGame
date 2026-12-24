@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://shared/buildings/built/dom_piaskowy.tscn" id="5_dom_piaskowy"]
 [ext_resource type="PackedScene" path="res://shared/buildings/built/blok_niski.tscn" id="6_blok_niski"]
 [ext_resource type="PackedScene" path="res://shared/buildings/built/wiezowiec.tscn" id="7_wiezowiec"]
-[ext_resource type="PackedScene" path="res://features/sample_street/garden_fence.tscn" id="8_garden_fence"]
+[ext_resource type="PackedScene" path="res://shared/props/garden_fence.tscn" id="8_garden_fence"]
 [ext_resource type="PackedScene" path="res://shared/models/tree.tscn" id="9_tree"]
 [ext_resource type="PackedScene" path="res://shared/models/street_lamp.tscn" id="10_street_lamp"]
 [ext_resource type="FontFile" path="res://assets/fonts/roboto_condensed/RobotoCondensed.ttf" id="11_RobotoCondensed"]
@@ -220,42 +220,34 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, -150)
 [node name="West1" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, 22)
 panel_color = &"green"
-house_side = -1
 
 [node name="West2" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, 5)
 panel_color = &"wood"
-house_side = -1
 
 [node name="West3" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -12)
 panel_color = &"grey"
-house_side = -1
 
 [node name="West4" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -29)
 panel_color = &"green"
-house_side = -1
 
 [node name="West5" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -46)
 panel_color = &"wood"
-house_side = -1
 
 [node name="West6" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -63)
 panel_color = &"grey"
-house_side = -1
 
 [node name="West7" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -80)
 panel_color = &"green"
-house_side = -1
 
 [node name="West8" parent="Fences" instance=ExtResource("8_garden_fence")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -97)
 panel_color = &"wood"
-house_side = -1
 end_post = true
 
 [node name="East1" parent="Fences" instance=ExtResource("8_garden_fence")]

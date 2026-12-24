@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingData" format=3]
+
+[ext_resource type="Script" path="res://shared/buildings/building_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dom_bezowy"
+kind = 0
+width_m = 9.0
+floors = 2
+wall = &"sandstone"
+roof = &"old_tile"
+gable_to_street = true
+wear = 0.3
+wear_seed = 8

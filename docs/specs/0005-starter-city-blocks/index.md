@@ -350,7 +350,7 @@ Skateboard order: after step 4 you can walk the new streets, and each later step
 3. [x] Add `tools/make_district.sh` with the fingerprint, and `plan.tres` with streets, areas and ground, satisfies **AC-13**, **AC-14**
 4. [x] Add `StarterBlocks`, show it from `main` in place of the sample street, and test kerbs and both walking loops, satisfies **AC-1**, **AC-2**, **AC-3**
 5. [x] Add the test car and drive the loop both ways, satisfies **AC-4**
-6. [ ] Make the 6 new buildings. Add `PlanLayout`, house rows, pads, fences that follow the slope, drives and `PlanChecks`, satisfies **AC-6**, **AC-10**, **AC-13**
+6. [x] Make the 6 new buildings. Add `PlanLayout`, house rows, pads, fences that follow the slope, drives and `PlanChecks`, satisfies **AC-6**, **AC-10**, **AC-13**
 7. [ ] Add the river water, mounds, trees, lamps, signs and parked cars, satisfies **AC-7**, **AC-8**, **AC-11**
 8. [ ] Add the tram line, noise wall, garages, roadworks, culvert and the hidden wall, satisfies **AC-5**, **AC-9**
 9. [ ] Add `StreetFinder`, `follow()` and the HUD changes, satisfies **AC-12**
