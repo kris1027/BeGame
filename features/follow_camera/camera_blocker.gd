@@ -5,8 +5,8 @@ extends RefCounted
 
 ## Bigger than the camera's near plane, so a corner never pokes through a wall.
 const BALL_RADIUS := 0.2
-## The layers `world`, `vehicles` and `camera_only`.
-const MASK := 0b10101
+## What stops the camera. Lamps and people do not.
+const MASK := PhysicsLayers.WORLD | PhysicsLayers.VEHICLES | PhysicsLayers.CAMERA_ONLY
 
 var _query := PhysicsShapeQueryParameters3D.new()
 

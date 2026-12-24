@@ -246,6 +246,7 @@ func _walk(velocity: Vector3, seconds: float) -> void:
 		_camera._process(FRAME)
 
 
-## From the camera to the middle of the hero's shoulders, where it turns around.
+## From the camera to the point above the hero that it turns around. Under a low
+## porch the camera lowers that point, and this is a little off.
 func _distance() -> float:
-	return _camera._length
+	return _camera.position.distance_to(_hero.position + Vector3.UP * _camera.data.pivot_height)

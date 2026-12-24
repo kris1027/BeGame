@@ -84,9 +84,10 @@ func camera_shapes(building: BuildingData) -> Array[PackedVector3Array]:
 	]
 	if building.floors > 1:
 		var y := _window_height(1)
-		var bottom := y - BALCONY_SLAB_DROP - BALCONY_SLAB.y / 2.0
-		var top := y - RAIL_DROP + RAIL.y / 2.0
-		shapes.append(_front_corners(0.0, RAIL.x, bottom, top, RAIL_FRONT))
+		var slab_height := y - BALCONY_SLAB_DROP
+		shapes.append(
+			_balcony_corners(0.0, slab_height, BALCONY_SLAB, y - RAIL_DROP, RAIL, RAIL_FRONT)
+		)
 	return shapes
 
 

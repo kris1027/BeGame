@@ -36,6 +36,21 @@ func add_base(builder: BuildingBuilder) -> void:
 	builder.add_box(base, Palette.BASE)
 
 
+## The corners of one closed shape around a balcony, or around several above each
+## other: from under the slab at height `slab_height` to the top of the rail at
+## height `rail_height`. Both heights are the middle of the part.
+static func _balcony_corners(
+	middle: float,
+	slab_height: float,
+	slab: Vector2,
+	rail_height: float,
+	rail: Vector2,
+	front: float
+) -> PackedVector3Array:
+	var bottom := slab_height - slab.y / 2.0
+	return _front_corners(middle, rail.x, bottom, rail_height + rail.y / 2.0, front)
+
+
 ## The corners of a box on the front wall from `bottom` to `top`, `width` wide
 ## around `middle`, that stands `front` out.
 static func _front_corners(

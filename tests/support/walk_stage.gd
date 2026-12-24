@@ -5,10 +5,19 @@ extends Node3D
 ##
 ## Counts physics steps instead of seconds, so a slow machine changes nothing.
 
+const WalkStage := preload("res://tests/support/walk_stage.gd")
 const PLAYER_SCENE := preload("res://features/player/player.tscn")
 const ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"sprint", &"walk"
 ]
+
+
+## Puts a new stage with flat ground in the tree. End with `close()`.
+static func open() -> WalkStage:
+	var stage := WalkStage.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(stage)
+	stage.add_box(Vector3.ZERO, Vector3(200.0, 1.0, 200.0))
+	return stage
 
 
 ## Adds a solid box and returns its body. `top` is the middle of its upper side.

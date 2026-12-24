@@ -20,8 +20,6 @@ const SILL_HEIGHT := 0.08
 const SILL_DROP := 0.14
 const SILL_FRONT := 0.19
 const RAIL_THICKNESS := 0.06
-## The physics layer `camera_only`: cars and people pass, the camera does not.
-const CAMERA_ONLY_LAYER := 1 << 4
 
 ## The building being built.
 var data: BuildingData
@@ -96,7 +94,7 @@ static func build_scene(building: BuildingData, mesh: ArrayMesh) -> Node3D:
 static func _camera_body(building: BuildingData) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "CameraBody"
-	body.collision_layer = CAMERA_ONLY_LAYER
+	body.collision_layer = PhysicsLayers.CAMERA_ONLY
 	body.collision_mask = 0
 	for corners in _shape_for(building.kind).camera_shapes(building):
 		var hull := ConvexPolygonShape3D.new()

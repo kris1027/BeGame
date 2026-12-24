@@ -141,7 +141,7 @@ static func _compare_scene(
 	elif not actual_shape.position.is_equal_approx(expected_shape.position):
 		difference = "the collision box moved"
 	else:
-		difference = _compare_camera_bodies(
+		difference = compare_camera_bodies(
 			actual.get_node_or_null("CameraBody") as StaticBody3D,
 			expected.get_node("CameraBody") as StaticBody3D
 		)
@@ -150,7 +150,9 @@ static func _compare_scene(
 	return difference
 
 
-static func _compare_camera_bodies(actual: StaticBody3D, expected: StaticBody3D) -> String:
+## Compares the camera only shapes of two buildings. Returns the first
+## difference, or an empty string.
+static func compare_camera_bodies(actual: StaticBody3D, expected: StaticBody3D) -> String:
 	if actual == null:
 		return "the CameraBody is missing"
 	if (

@@ -58,11 +58,13 @@ func add_parts(builder: BuildingBuilder) -> void:
 
 ## One tall shape around the balconies of each stair section.
 func camera_shapes(building: BuildingData) -> Array[PackedVector3Array]:
-	var bottom := _window_height(1) - BALCONY_SLAB_DROP - BALCONY_SLAB.y / 2.0
-	var top := _window_height(building.floors - 1) - RAIL_DROP + RAIL.y / 2.0
+	var lowest_slab := _window_height(1) - BALCONY_SLAB_DROP
+	var highest_rail := _window_height(building.floors - 1) - RAIL_DROP
 	var shapes: Array[PackedVector3Array] = []
 	for middle in _section_middles(building):
-		shapes.append(_front_corners(middle, RAIL.x, bottom, top, RAIL_FRONT))
+		shapes.append(
+			_balcony_corners(middle, lowest_slab, BALCONY_SLAB, highest_rail, RAIL, RAIL_FRONT)
+		)
 	return shapes
 
 

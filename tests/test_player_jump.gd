@@ -9,7 +9,7 @@ const EDGE_HEIGHT := 3.0
 
 ## One press gives one jump of the right height, and landing tells the speed.
 func test_jump_height() -> bool:
-	var stage := _stage()
+	var stage := WalkStage.open()
 	var hero := stage.add_hero(Vector3.ZERO)
 	var landings: Array[float] = []
 	await stage.steps(3)
@@ -25,7 +25,7 @@ func test_jump_height() -> bool:
 
 ## Over a real garden fence: from a run, and standing right against it.
 func test_jump_over_a_fence() -> bool:
-	var stage := _stage()
+	var stage := WalkStage.open()
 	stage.add_child(FENCE.instantiate())
 	var running := stage.add_hero(Vector3(-4.7, 0.0, 6.0), -PI / 2.0)
 	var standing := stage.add_hero(Vector3(-0.6, 0.0, 6.0), -PI / 2.0)
@@ -45,7 +45,7 @@ func test_jump_over_a_fence() -> bool:
 
 ## In the air speed stays, and the keys bend the jump only a little.
 func test_air_control() -> bool:
-	var stage := _stage()
+	var stage := WalkStage.open()
 	var hero := stage.add_hero(Vector3.ZERO)
 	await stage.steps(3)
 	stage.hold([&"move_forward", &"sprint"])
@@ -67,7 +67,7 @@ func test_air_control() -> bool:
 ## A press works 0.08 s after the edge, and not 0.15 s after it.
 func test_late_jump() -> bool:
 	for pair: Array in [[10, true], [18, false]]:
-		var stage := _stage()
+		var stage := WalkStage.open()
 		stage.add_box(Vector3(0.0, EDGE_HEIGHT, 5.0), Vector3(10.0, 0.5, 10.0))
 		var hero := stage.add_hero(Vector3(0.0, EDGE_HEIGHT, 1.0))
 		await stage.steps(3)
@@ -99,7 +99,7 @@ func test_early_jump() -> bool:
 
 ## Falling out of the world puts the hero back, standing still.
 func test_return_to_start() -> bool:
-	var stage := _stage()
+	var stage := WalkStage.open()
 	var hero := stage.add_hero(Vector3(3.0, 0.0, 4.0), PI / 3.0)
 	await stage.steps(3)
 	var yaws: Array[float] = []
@@ -124,7 +124,7 @@ func test_return_to_start() -> bool:
 
 ## Broken data or no camera: placed at the start, and nothing moves.
 func test_broken_setup() -> bool:
-	var stage := _stage()
+	var stage := WalkStage.open()
 	var start := Transform3D(Basis(Vector3.UP, 1.0), Vector3(2.0, 0.0, 2.0))
 	var broken := HeroMoveData.new()
 	for pair: Array in [
@@ -146,7 +146,7 @@ func test_broken_setup() -> bool:
 ## Drops a hero from 1.5 m and presses jump after `press_after` steps. Returns the
 ## steps until landing without a press, else the number of jumps.
 func _drop(press_after: int) -> int:
-	var stage := _stage()
+	var stage := WalkStage.open()
 	var hero := stage.add_hero(Vector3(0.0, 1.5, 0.0))
 	var landings: Array[float] = []
 	hero.landed.connect(func(speed: float) -> void: landings.append(speed))
@@ -168,10 +168,3 @@ func _highest(stage: WalkStage, hero: Player, steps: int) -> float:
 		await stage.steps(1)
 		highest = maxf(highest, hero.position.y)
 	return highest
-
-
-func _stage() -> WalkStage:
-	var stage := WalkStage.new()
-	(Engine.get_main_loop() as SceneTree).root.add_child(stage)
-	stage.add_box(Vector3.ZERO, Vector3(200.0, 1.0, 200.0))
-	return stage

@@ -99,16 +99,16 @@ func test_changed_camera_shapes_are_noticed() -> bool:
 	var b := BuildingBuilder.build_scene(data, mesh)
 	var body := a.get_node("CameraBody") as StaticBody3D
 	var expected := b.get_node("CameraBody") as StaticBody3D
-	expect_eq(BuildingFiles._compare_camera_bodies(body, expected), "", "the same bodies")
+	expect_eq(BuildingFiles.compare_camera_bodies(body, expected), "", "the same bodies")
 	expect_true(
-		not BuildingFiles._compare_camera_bodies(null, expected).is_empty(), "a missing body"
+		not BuildingFiles.compare_camera_bodies(null, expected).is_empty(), "a missing body"
 	)
 	var hull := (body.get_child(0) as CollisionShape3D).shape as ConvexPolygonShape3D
 	var points := hull.points
 	points[0].x += 0.01
 	hull.points = points
 	expect_true(
-		not BuildingFiles._compare_camera_bodies(body, expected).is_empty(), "a moved corner"
+		not BuildingFiles.compare_camera_bodies(body, expected).is_empty(), "a moved corner"
 	)
 	a.free()
 	b.free()
