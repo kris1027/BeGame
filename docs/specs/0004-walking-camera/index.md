@@ -1,7 +1,7 @@
 # 0004. Walking and camera: a quick hero with a free turning follow camera
 
 **Date**: 2026-12-23
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

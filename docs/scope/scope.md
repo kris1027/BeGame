@@ -26,7 +26,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2 | Coding standards & tooling | Foundation | done |
 | 3 | Game data model | Foundation | done |
 | 4 | Art style & UI foundation | Foundation | done |
-| 5 | Walking & camera | Release 1 | in-progress |
+| 5 | Walking & camera | Release 1 | done |
 | 6 | Starter city blocks | Release 1 | planned |
 | 7 | Arcade driving | Release 1 | planned |
 | 8 | Getting in and out of cars | Release 1 | planned |
@@ -92,7 +92,7 @@ Spec [0003](../specs/0003-art-style-ui-foundation/index.md) · code in `design.m
 ## Release 1: Joyride
 The smallest thing that is fun: run around a few blocks, jump in a car and drive like a maniac. Play it a lot before moving on. If driving is not fun here, more content will not fix it.
 
-### 5. Walking & camera · in-progress
+### 5. Walking & camera · done
 The hero walks, runs and jumps, with a camera that follows behind and can be turned with the mouse. Combat and driving both lean on this.
 **Done when:** movement feels quick to respond, animations match the speed, and the camera does not go through walls.
 - [x] Design it (spec): `/architect walking & camera`
@@ -102,7 +102,7 @@ The hero walks, runs and jumps, with a camera that follows behind and can be tur
   - [x] Jumping, the return to the start and the animations (AC-4, AC-5, AC-7, AC-13)
   - [x] Camera that stays out of walls and roofs, drifts and widens (AC-8 to AC-10)
   - [x] Docs and the speed check in the exported build (AC-15)
-- [ ] Verify it: `/check verify walking & camera`
+- [x] Verify it: `/check verify walking & camera`
 
 Spec [0004](../specs/0004-walking-camera/index.md) · code in `features/player/`, `features/follow_camera/`, `main/mouse_capture.gd`
 
