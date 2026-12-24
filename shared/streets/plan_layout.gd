@@ -1,8 +1,12 @@
 class_name PlanLayout
 extends RefCounted
 ## Works out where everything on the ground of a `StreetPlan` stands: buildings,
-## fences and cars, each at the right height and turned the right way.
+## fences, cars, lamps, signs and trees, each at the right height and turned the
+## right way.
 ## The plan and the ids in it must be valid, see `PlanChecks`.
+
+## A lamp keeps at least this much room to any road.
+const LAMP_TO_ROAD := 1.0
 
 ## The houses along the streets.
 var plots: Array[HousePlot]
@@ -83,6 +87,48 @@ func cars() -> Array[Placement]:
 	return found
 
 
+## The lamps along every street that has some, turned to it. There is none on a
+## road or a drive.
+func lamps() -> Array[Placement]:
+	var found: Array[Placement] = []
+	for street in _plan.streets:
+		if street.lamp_spacing_m <= 0.0:
+			continue
+		var line := street.line()
+		var distance := street.lamp_spacing_m / 2.0
+		while distance < line.length:
+			var point := line.beside(distance, street.lamp_offset_m)
+			var facing := point.direction_to(line.point_at(distance))
+			distance += street.lamp_spacing_m
+			if regions.layers[PlanRegions.Layer.ROAD].distance_to(point) < LAMP_TO_ROAD:
+				continue
+			if not regions.layers[PlanRegions.Layer.DRIVE].has_point(point):
+				var yaw := rad_to_deg(atan2(-facing.x, -facing.y))
+				found.append(Placement.new(&"", _on_surface(point, yaw)))
+	return found
+
+
+## Every street sign, with the name of its street.
+func signs() -> Array[Placement]:
+	var found: Array[Placement] = []
+	for placed in _plan.signs:
+		var text := _plan.find_street(placed.street).display_name
+		var place := _on_surface(placed.position, placed.yaw)
+		found.append(Placement.new(&"", place, {&"street_name": text}))
+	return found
+
+
+## Every tree of every group.
+func trees() -> Array[Placement]:
+	return TreePlanter.new(_plan, self).plant()
+
+
+## The place of something upright on the finished surface, so on a pavement it
+## stands on top of it.
+func _on_surface(point: Vector2, yaw: float) -> Transform3D:
+	return _upright(point, yaw).translated(Vector3.UP * regions.rise_at(point))
+
+
 ## The place of something upright on the ground.
 func _upright(point: Vector2, yaw: float) -> Transform3D:
 	var origin := Vector3(point.x, height.height_at(point.x, point.y), point.y)
@@ -91,8 +137,7 @@ func _upright(point: Vector2, yaw: float) -> Transform3D:
 
 ## The place of a car, tilted like the ground under it.
 func _on_wheels(point: Vector2, yaw: float) -> Transform3D:
-	var place := _upright(point, yaw)
-	place.origin.y += regions.rise_at(point)
+	var place := _on_surface(point, yaw)
 	var up := height.up_at(point, ParkedCar.WHEEL_REACH)
 	var side := up.cross(place.basis.z).normalized()
 	place.basis = Basis(side, up, side.cross(up))

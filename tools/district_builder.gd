@@ -4,11 +4,17 @@ extends RefCounted
 
 const BUILDING_PATH := "res://shared/buildings/built/%s.tscn"
 const FENCE_PATH := "res://shared/props/garden_fence.tscn"
+const LAMP_PATH := "res://shared/models/street_lamp.tscn"
+const SIGN_PATH := "res://shared/props/street_sign.tscn"
+const TREE_PATH := "res://shared/models/tree.tscn"
+const DistrictTram := preload("res://tools/district_tram.gd")
+const DistrictEdge := preload("res://tools/district_edge.gd")
+const DistrictRiver := preload("res://tools/district_river.gd")
 
 ## The ground, made by `build()`.
 var ground_mesh: ArrayMesh
 ## The tram wires, made by `build()`.
-var wires_mesh := ArrayMesh.new()
+var wires_mesh: ArrayMesh
 
 var _plan: StreetPlan
 var _layout: PlanLayout
@@ -29,6 +35,14 @@ func build() -> Node3D:
 	_add_all(root, "Buildings", _layout.buildings(), BUILDING_PATH)
 	_add_all(root, "Fences", _layout.fences(), FENCE_PATH)
 	_add_all(root, "Cars", _layout.cars(), ParkedCar.SCENE_PATH)
+	_add_all(root, "Lamps", _layout.lamps(), LAMP_PATH)
+	_add_all(root, "Signs", _layout.signs(), SIGN_PATH)
+	_add_all(root, "Trees", _layout.trees(), TREE_PATH)
+	root.add_child(DistrictRiver.build(_plan))
+	var tram := DistrictTram.new(_plan, _layout)
+	wires_mesh = tram.wires_mesh
+	root.add_child(tram.build())
+	root.add_child(DistrictEdge.new(_plan, _layout.height).build())
 	_add_start(root)
 	_own(root, root)
 	return root
