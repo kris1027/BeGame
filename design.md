@@ -59,9 +59,32 @@ Balcony rails on blocks are the wall color, 15% darker.
 
 These are true to the real street. Do not widen them to make driving easier: wider roads like Zakopiańska do that job.
 
+## Moving around
+
+What the hero can do sets the size of what you build. The values live in [`hero_move.tres`](features/player/hero_move.tres) and [`follow_camera.tres`](features/follow_camera/follow_camera.tres), the reasons in [spec 0004](docs/specs/0004-walking-camera/index.md).
+
+| Thing | Number | What it means for a level |
+|---|---|---|
+| Hero's body | capsule, radius 0.35, 1.8 m tall | Leave gaps of at least 0.8 m and a height of 2 m |
+| Speeds | walk 1.6, run 5.0, sprint 7.5 m/s | |
+| Jump | 1.4 to 1.55 m high | A garden fence can be jumped, so it is no border |
+| Kerb | 0.11 m | A higher step stops the hero. Use a ramp |
+| Slope | up to 50° | Steeper is a wall |
+| Camera | 3.6 m behind, 1.7 m above the feet | It comes closer in tight places |
+
+Physics layers, named in `project.godot`:
+
+| Layer | Name | Who |
+|---|---|---|
+| 1 | `world` | ground, buildings, fences, tree trunks |
+| 2 | `people` | the hero, later everyone on foot |
+| 3 | `vehicles` | cars |
+| 4 | `thin_props` | lamps: solid, but the camera ignores them |
+| 5 | `camera_only` | roofs, porches and balconies: only the camera notices them |
+
 ## Buildings
 
-A building is one settings file in `shared/buildings/data/`. Run `tools/make_buildings.sh` to turn it into a scene in `shared/buildings/built/`, and never edit the built files by hand. A building has at most two surfaces (matte and glass) and one collision box around its walls.
+A building is one settings file in `shared/buildings/data/`. Run `tools/make_buildings.sh` to turn it into a scene in `shared/buildings/built/`, and never edit the built files by hand. A building has at most two surfaces (matte and glass) and one collision box around its walls. Roofs, porches and balconies get extra shapes that only the camera notices.
 
 ## Lighting
 

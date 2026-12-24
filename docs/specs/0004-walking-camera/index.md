@@ -298,14 +298,14 @@ Unit tests run without a window. They press actions with `Input.action_press()` 
 
 Skateboard order: something you can steer after step 3, then each step makes it better.
 
-1. [ ] Name the collision layers, add the input actions, give cars and lamps solid shapes, satisfies **AC-12**
-2. [ ] Add `HeroMoveData`, `FollowCameraData`, both `.tres` files and their tests, satisfies **AC-14**
-3. [ ] Build `Player` (move, turn, kerbs) and a plain `FollowCamera` (mouse look, follow, snap). Add `PlayerStart`, wire them in `main` with `MouseCapture`, and fix the flying camera, satisfies **AC-1**, **AC-2**, **AC-3**, **AC-6**, **AC-11**, **AC-16**
-4. [ ] Add the jump with `JumpTimer`, the `landed` signal and the return to the start point, satisfies **AC-4**, **AC-5**, **AC-13**
-5. [ ] Add `HeroAnimation` with the leap clip, satisfies **AC-7**
-6. [ ] Add the camera only shapes to the building tool and rebuild the five buildings. Add `CameraBlocker` and hiding the hero up close, satisfies **AC-8**
-7. [ ] Add drift and the wider sprint view, satisfies **AC-9**, **AC-10**
-8. [ ] Update `design.md` and `README.md`, run the speed check in the exported build, satisfies **AC-15**
+1. [x] Name the collision layers, add the input actions, give cars and lamps solid shapes, satisfies **AC-12**
+2. [x] Add `HeroMoveData`, `FollowCameraData`, both `.tres` files and their tests, satisfies **AC-14**
+3. [x] Build `Player` (move, turn, kerbs) and a plain `FollowCamera` (mouse look, follow, snap). Add `PlayerStart`, wire them in `main` with `MouseCapture`, and fix the flying camera, satisfies **AC-1**, **AC-2**, **AC-3**, **AC-6**, **AC-11**, **AC-16**
+4. [x] Add the jump with `JumpTimer`, the `landed` signal and the return to the start point, satisfies **AC-4**, **AC-5**, **AC-13**
+5. [x] Add `HeroAnimation` with the leap clip, satisfies **AC-7**
+6. [x] Add the camera only shapes to the building tool and rebuild the five buildings. Add `CameraBlocker` and hiding the hero up close, satisfies **AC-8**
+7. [x] Add drift and the wider sprint view, satisfies **AC-9**, **AC-10**
+8. [x] Update `design.md` and `README.md`, run the speed check in the exported build, satisfies **AC-15**
 
 ## Consequences
 

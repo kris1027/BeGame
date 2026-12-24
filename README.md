@@ -14,6 +14,22 @@ BeGame is a working title. Plans live in `docs/scope/`, decisions in `docs/specs
 4. Turn on the pre-commit hook (format check and lint on staged `.gd` files):
    `tools/install_hooks.sh`.
 
+## Controls
+
+| Key | What it does |
+|---|---|
+| W, A, S, D | Run, in the direction the camera looks |
+| Mouse | Look around |
+| Shift, Alt | Sprint, walk |
+| Space | Jump |
+| Esc | Free the mouse. Click the window to play on |
+
+Keys go by their place on the keyboard, so other layouts work too. In debug runs, **F3**
+shows or hides the frame rate and **F4** flies a free camera, F4 again goes back.
+
+To tune how it feels, change the numbers in `features/player/hero_move.tres` and
+`features/follow_camera/follow_camera.tres`, then play again.
+
 ## Commands
 
 All commands run from the repository root.
@@ -23,14 +39,12 @@ All commands run from the repository root.
 | `godot --path .` | Play the game |
 | `godot -e --path .` | Open the project in the Godot editor |
 | `tools/check.sh` | Run every check without a window (format, lint, compile, links, 300 frame run) |
-| `godot --headless --path . --script res://tests/test_runner.gd` | Run the unit tests in `tests/` |
+| `godot --headless --path . --script res://tests/test_runner.gd` | Run the unit tests in `tests/`. Add `-- test_hud.gd` to run only that file |
 | `gdformat .` | Format every script in place |
 | `tools/build.sh` | Run the checks, then build macOS and Windows into `build/` |
 
 GitHub Actions runs the format check, lint, `tools/check.sh` and the unit tests on every
 push and pull request (`.github/workflows/ci.yml`).
-
-In debug runs, **F3** shows or hides the frame rate display.
 
 ## Builds
 

@@ -96,15 +96,15 @@ The smallest thing that is fun: run around a few blocks, jump in a car and drive
 The hero walks, runs and jumps, with a camera that follows behind and can be turned with the mouse. Combat and driving both lean on this.
 **Done when:** movement feels quick to respond, animations match the speed, and the camera does not go through walls.
 - [x] Design it (spec): `/architect walking & camera`
-- [ ] Build it: `/develop walking & camera`
-  - [ ] Solid cars and lamps, input keys and the two feel files (AC-12, AC-14)
-  - [ ] A hero you can steer with a follow camera and mouse capture (AC-1 to AC-3, AC-6, AC-11, AC-16)
-  - [ ] Jumping, the return to the start and the animations (AC-4, AC-5, AC-7, AC-13)
-  - [ ] Camera that stays out of walls and roofs, drifts and widens (AC-8 to AC-10)
-  - [ ] Docs and the speed check in the exported build (AC-15)
+- [x] Build it: `/develop walking & camera`
+  - [x] Solid cars and lamps, input keys and the two feel files (AC-12, AC-14)
+  - [x] A hero you can steer with a follow camera and mouse capture (AC-1 to AC-3, AC-6, AC-11, AC-16)
+  - [x] Jumping, the return to the start and the animations (AC-4, AC-5, AC-7, AC-13)
+  - [x] Camera that stays out of walls and roofs, drifts and widens (AC-8 to AC-10)
+  - [x] Docs and the speed check in the exported build (AC-15)
 - [ ] Verify it: `/check verify walking & camera`
 
-Spec [0004](../specs/0004-walking-camera/index.md)
+Spec [0004](../specs/0004-walking-camera/index.md) · code in `features/player/`, `features/follow_camera/`, `main/mouse_capture.gd`
 
 ### 6. Starter city blocks
 A few streets with buildings, pavements, ramps and open space to play in. It is a test ground for driving, not the final map.
