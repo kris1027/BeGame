@@ -8,6 +8,7 @@ const BLOCKS_PATH := "res://features/starter_blocks/starter_blocks.tscn"
 const GROUND_PATH := BUILT_FOLDER + "/ground_mesh.res"
 
 
+## The plan of the shipped district.
 static func plan() -> StreetPlan:
 	return load(PLAN_PATH) as StreetPlan
 

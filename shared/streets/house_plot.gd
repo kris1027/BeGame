@@ -56,6 +56,22 @@ func on_fence(z: float) -> Vector2:
 	return to_plan(Vector2(-z, FENCE_FROM_STREET - setback()))
 
 
+## From `point` to the middle line of the fence.
+func distance_to_fence(point: Vector2) -> float:
+	var first := on_fence(GardenFence.post_z(0))
+	var last := on_fence(GardenFence.post_z(GardenFence.POST_COUNT))
+	return Geometry2D.get_closest_point_to_segment(point, first, last).distance_to(point)
+
+
+## The corners of the fence on the ground, as thick as its posts.
+func fence_outline() -> PackedVector2Array:
+	var half := GardenFence.POST_SIZE.x / 2.0
+	var first := on_fence(GardenFence.post_z(0) + half)
+	var last := on_fence(GardenFence.post_z(GardenFence.POST_COUNT) - half)
+	var aside := first.direction_to(last).orthogonal() * half
+	return PackedVector2Array([first - aside, last - aside, last + aside, first + aside])
+
+
 ## The middle of a car on the drive.
 func car_place() -> Vector2:
 	return to_plan(Vector2(DRIVE_ASIDE, CAR_FROM_STREET - setback()))

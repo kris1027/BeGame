@@ -13,6 +13,11 @@ extends Resource
 @export var size: Rect2
 
 
+## The middle of the river as a line, or `null` without a river.
+func river_line() -> StreetLine:
+	return null if river.is_empty() else StreetLine.new(river)
+
+
 ## Returns one plain message per broken rule, or an empty array when all is well.
 ## Has no side effects.
 func validate() -> PackedStringArray:

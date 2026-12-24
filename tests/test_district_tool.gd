@@ -26,6 +26,8 @@ const BROKEN_PLANS: Dictionary[String, String] = {
 	"p_start_in_building": "is inside dom_bezowy",
 	"q_steep_street": "% steep",
 	"r_car_in_building": "touches a building",
+	"s_row_off_edge": "must lie along one side of edge",
+	"t_row_backwards": "has the map on its left",
 }
 const FILES: Array[String] = ["district.tscn", "ground_mesh.res", "wires_mesh.res"]
 
@@ -71,16 +73,53 @@ func test_broken_plans() -> bool:
 	return true
 
 
-## The real tool refuses a broken plan and builds a good one, with file ids that
-## stay the same.
-func test_tool_on_other_plans() -> bool:
+## A broken part does not hide what is wrong with the others.
+func test_all_problems_at_once() -> bool:
+	var plan := load(PLANS_FOLDER.path_join("m_car_on_road.tres")).duplicate() as StreetPlan
+	plan.district_name = ""
+	var unknown := PlacedBuilding.new()
+	unknown.building = &"dom_nowy"
+	unknown.position = Vector2(60, 60)
+	unknown.yaw = 0.0
+	plan.buildings = [plan.buildings[0], unknown, null]
+	var row := EdgeRow.new()
+	row.from = Vector2(0, 0)
+	row.to = Vector2(10, 0)
+	plan.edge_rows = [row]
+	plan.streets = [plan.streets[0], null]
+	var problems := PlanChecks.find_problems(plan, DistrictStage.buildings())
+	expect_eq(problems.size(), 6, "every problem: %s" % problems)
+	for wanted: String in [
+		"district_name",
+		"streets[1] is empty",
+		"buildings[2] is empty",
+		"dom_nowy",
+		"stands on a road",
+		"side of edge"
+	]:
+		expect_true(wanted in "\n".join(problems), "%s is named in %s" % [wanted, problems])
+	return true
+
+
+## The real tool refuses every broken plan with its one problem and writes nothing.
+func test_tool_refuses_broken_plans() -> bool:
+	_clear_out_folder()
+	for name in BROKEN_PLANS:
+		var path := PLANS_FOLDER.path_join(name + ".tres")
+		var refused := _run_tool(["--plan=" + path, "--out=" + OUT_FOLDER])
+		var output: String = refused[1]
+		expect_eq(refused[0], 1, "exit code for %s" % name)
+		expect_eq(output.count("PROBLEM"), 1, "%s gives one problem: %s" % [name, output])
+		expect_true(BROKEN_PLANS[name] in output, "%s says why: %s" % [name, output])
+		expect_true(not DirAccess.dir_exists_absolute(OUT_FOLDER), "%s writes nothing" % name)
+	return true
+
+
+## The real tool builds a good plan, with file ids that stay the same.
+func test_tool_on_a_good_plan() -> bool:
 	_clear_out_folder()
 	var out := "--out=" + OUT_FOLDER
 	var plan := "--plan=" + PLANS_FOLDER
-	var refused := _run_tool([plan.path_join("m_car_on_road.tres"), out])
-	expect_eq(refused[0], 1, "exit code for a broken plan")
-	expect_true("PROBLEM sports at (90.0, 0.0) stands on a road" in refused[1], refused[1])
-	expect_true(not DirAccess.dir_exists_absolute(OUT_FOLDER), "nothing is written")
 	var built := _run_tool([plan.path_join("a_good.tres"), out])
 	expect_eq(built[0], 0, "exit code for a good plan: %s" % built[1])
 	for file in FILES:

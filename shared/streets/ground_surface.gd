@@ -19,6 +19,7 @@ func shared_corner(key: Vector3i, position: Vector3, color: Color) -> int:
 	return _shared[key]
 
 
+## Whether no triangle was added yet.
 func is_empty() -> bool:
 	return _indices.is_empty()
 

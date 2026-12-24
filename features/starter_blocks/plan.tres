@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://shared/streets/placed_car.gd" id="car"]
 [ext_resource type="Script" path="res://shared/streets/placed_sign.gd" id="sign"]
 [ext_resource type="Script" path="res://shared/streets/tree_group.gd" id="trees"]
+[ext_resource type="Script" path="res://shared/streets/edge_row.gd" id="edge_row"]
 
 [sub_resource type="Resource" id="do_wilgi"]
 script = ExtResource("street")
@@ -521,6 +522,48 @@ area = Rect2(-215, -240, 33, 220)
 count = 30
 tree_seed = 6
 
+[sub_resource type="Resource" id="garages_west"]
+script = ExtResource("edge_row")
+kind = 0
+from = Vector2(-158, -246)
+to = Vector2(-20, -246)
+
+[sub_resource type="Resource" id="garages_east"]
+script = ExtResource("edge_row")
+kind = 0
+from = Vector2(-8, -246)
+to = Vector2(203, -246)
+
+[sub_resource type="Resource" id="noise_wall"]
+script = ExtResource("edge_row")
+kind = 1
+from = Vector2(239.2, -246)
+to = Vector2(112.8, 150)
+
+[sub_resource type="Resource" id="panel_fence"]
+script = ExtResource("edge_row")
+kind = 2
+from = Vector2(78, 150)
+to = Vector2(38.3, 171.7)
+
+[sub_resource type="Resource" id="roadworks_cegielniana"]
+script = ExtResource("edge_row")
+kind = 3
+from = Vector2(-20, -246)
+to = Vector2(-8, -246)
+
+[sub_resource type="Resource" id="roadworks_north"]
+script = ExtResource("edge_row")
+kind = 3
+from = Vector2(203, -246)
+to = Vector2(239.2, -246)
+
+[sub_resource type="Resource" id="roadworks_south"]
+script = ExtResource("edge_row")
+kind = 3
+from = Vector2(112.8, 150)
+to = Vector2(78, 150)
+
 [resource]
 script = ExtResource("plan")
 district_name = "Łagiewniki"
@@ -536,3 +579,4 @@ trees = Array[ExtResource("trees")]([SubResource("park"), SubResource("south_gar
 start = Vector2(0, 8)
 start_yaw = 0.0
 edge = PackedVector2Array(-175, -246, -165, -99.6, -154.7, -8.3, -113.3, 43.7, -63.4, 73.6, -50.3, 102.5, -23.4, 143.7, 18, 164.6, 38.3, 171.7, 78, 150, 112.8, 150, 239.2, -246)
+edge_rows = Array[ExtResource("edge_row")]([SubResource("garages_west"), SubResource("garages_east"), SubResource("noise_wall"), SubResource("panel_fence"), SubResource("roadworks_cegielniana"), SubResource("roadworks_north"), SubResource("roadworks_south")])

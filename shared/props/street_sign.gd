@@ -16,6 +16,7 @@ const MARGIN := 0.12
 func _ready() -> void:
 	if street_name.is_empty():
 		push_error("StreetSign %s: street_name is empty" % name)
+		return
 	_text.text = street_name
 	# Measured with the font, because the label has no size yet.
 	var pixels := _text.font.get_string_size(

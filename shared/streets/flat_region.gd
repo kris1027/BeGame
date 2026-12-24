@@ -29,6 +29,16 @@ static func from_shape(shape: PackedVector2Array) -> FlatRegion:
 	return region
 
 
+## The corners of a rectangle around `middle`, turned by `yaw` degrees. `half_size`
+## reaches from the middle to its sides.
+static func rectangle(middle: Vector2, half_size: Vector2, yaw: float) -> PackedVector2Array:
+	var corners := PackedVector2Array()
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		# Seen from above with z down, a turn goes the other way round.
+		corners.append(middle + (corner * half_size).rotated(-deg_to_rad(yaw)))
+	return corners
+
+
 ## Joins `polygon` to the region. Parts it connects become one.
 func add(polygon: PackedVector2Array) -> void:
 	var joined := _same_way_round(polygon)
@@ -60,6 +70,7 @@ func add_region(other: FlatRegion) -> void:
 		add(outer)
 
 
+## Another region with the same shape. Changing one leaves the other alone.
 func copy() -> FlatRegion:
 	var region := FlatRegion.new()
 	region.outers = outers.duplicate()
@@ -98,6 +109,7 @@ func inside(frame: PackedVector2Array) -> FlatRegion:
 	return region
 
 
+## Whether the region covers nothing at all.
 func is_empty() -> bool:
 	return outers.is_empty()
 

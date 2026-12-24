@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://shared/streets/placed_building.gd" id="building"]
 [ext_resource type="Script" path="res://shared/streets/placed_car.gd" id="car"]
 [ext_resource type="Script" path="res://shared/streets/placed_sign.gd" id="sign"]
+[ext_resource type="Script" path="res://shared/streets/edge_row.gd" id="edge_row"]
 
 [sub_resource type="Resource" id="long_street"]
 script = ExtResource("street")
@@ -64,6 +65,12 @@ street = &"long_street"
 position = Vector2(60, 4.5)
 yaw = 0.0
 
+[sub_resource type="Resource" id="garages"]
+script = ExtResource("edge_row")
+kind = 0
+from = Vector2(-10, -50)
+to = Vector2(130, -50)
+
 [resource]
 script = ExtResource("plan")
 district_name = "Test"
@@ -77,3 +84,4 @@ signs = Array[ExtResource("sign")]([SubResource("sign")])
 start = Vector2(10, 0)
 start_yaw = 0.0
 edge = PackedVector2Array(-10, -50, 130, -50, 130, 70, -10, 70)
+edge_rows = Array[ExtResource("edge_row")]([SubResource("garages")])

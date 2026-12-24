@@ -15,6 +15,8 @@ const DistrictRiver := preload("res://tools/district_river.gd")
 var ground_mesh: ArrayMesh
 ## The tram wires, made by `build()`.
 var wires_mesh: ArrayMesh
+## What went wrong in `build()`. The scene must not be used unless this is empty.
+var problems := PackedStringArray()
 
 var _plan: StreetPlan
 var _layout: PlanLayout
@@ -71,7 +73,11 @@ func _add_all(root: Node3D, group: String, things: Array[Placement], path: Strin
 		node.name = "%s%d" % [node.name, parent.get_child_count() + 1]
 		node.transform = thing.place
 		for property in thing.properties:
-			node.set(property, thing.properties[property])
+			# `set()` says nothing about a name that is not there.
+			if property in node:
+				node.set(property, thing.properties[property])
+			else:
+				problems.append("%s has no property %s" % [node.name, property])
 		parent.add_child(node)
 
 

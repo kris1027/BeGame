@@ -25,8 +25,7 @@ var _pads: Array[FlatPad]
 func _init(ground: GroundData, pads: Array[FlatPad] = []) -> void:
 	_profiles = ground.profiles
 	_mounds = ground.mounds
-	if not ground.river.is_empty():
-		_river = StreetLine.new(ground.river)
+	_river = ground.river_line()
 	_pads = pads
 	for pad in pads:
 		pad.height = _natural_height(pad.front)

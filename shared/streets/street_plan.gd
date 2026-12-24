@@ -35,12 +35,14 @@ const CORNER_RADIUS := Vector2(0.0, 15.0)
 @export var start_yaw: float = NAN
 ## The border nobody can cross, as a closed shape.
 @export var edge: PackedVector2Array
+## What stands along the edge, so the map ends at something real.
+@export var edge_rows: Array[EdgeRow] = []
 
 
 ## The street called `id`, or `null`.
 func find_street(id: StringName) -> StreetData:
 	for street in streets:
-		if street.id == id:
+		if street != null and street.id == id:
 			return street
 	return null
 
@@ -52,13 +54,7 @@ func validate() -> PackedStringArray:
 	DataRules.check_not_empty(problems, district_name, "district_name")
 	if streets.is_empty():
 		problems.append("streets must not be empty")
-	DataRules.check_between(
-		problems, corner_radius_m, CORNER_RADIUS.x, CORNER_RADIUS.y, "corner_radius_m"
-	)
-	if ground == null:
-		problems.append("ground is missing")
-	else:
-		DataRules.add_part(problems, ground.validate(), "ground")
+	problems.append_array(validate_frame())
 	var parts: Dictionary[String, Array] = {
 		"streets": streets,
 		"areas": areas,
@@ -67,9 +63,25 @@ func validate() -> PackedStringArray:
 		"cars": cars,
 		"signs": signs,
 		"trees": trees,
+		"edge_rows": edge_rows,
 	}
 	for field in parts:
 		_check_parts(problems, parts[field], field)
+	return problems
+
+
+## The problems of `validate()` that make it impossible to measure anything: in the
+## ground, the edge, the start, the corner radius or the ids of the streets. Has no
+## side effects.
+func validate_frame() -> PackedStringArray:
+	var problems := PackedStringArray()
+	DataRules.check_between(
+		problems, corner_radius_m, CORNER_RADIUS.x, CORNER_RADIUS.y, "corner_radius_m"
+	)
+	if ground == null:
+		problems.append("ground is missing")
+	else:
+		DataRules.add_part(problems, ground.validate(), "ground")
 	_check_street_ids(problems)
 	_check_start(problems)
 	return problems

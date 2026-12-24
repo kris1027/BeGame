@@ -49,12 +49,16 @@ func _build() -> PackedStringArray:
 	var plan := load(_plan_path) as StreetPlan
 	if plan == null:
 		return ["%s: does not load as StreetPlan" % _plan_path]
-	var buildings := _load_buildings()
-	var problems := PlanChecks.find_problems(plan, buildings)
+	var problems := PackedStringArray()
+	var buildings := _load_buildings(problems)
+	problems.append_array(PlanChecks.find_problems(plan, buildings))
 	if not problems.is_empty():
 		return problems
 	var builder := DistrictBuilder.new(plan, buildings)
 	var root := builder.build()
+	if not builder.problems.is_empty():
+		root.free()
+		return builder.problems
 	var problem := DistrictFiles.save(
 		_out_folder, root, builder.ground_mesh, builder.wires_mesh, source_hash
 	)
@@ -65,11 +69,17 @@ func _build() -> PackedStringArray:
 	return []
 
 
-## The settings of every building there is, by id.
-func _load_buildings() -> Dictionary[StringName, BuildingData]:
+## The settings of every building there is, by id. Adds a problem for every file
+## that is broken.
+func _load_buildings(problems: PackedStringArray) -> Dictionary[StringName, BuildingData]:
 	var buildings: Dictionary[StringName, BuildingData] = {}
 	for file in DirAccess.get_files_at(BUILDINGS_FOLDER):
-		var data := load(BUILDINGS_FOLDER.path_join(file)) as BuildingData
-		if data != null:
+		if file.get_extension() != "tres":
+			continue
+		var path := BUILDINGS_FOLDER.path_join(file)
+		var data := load(path) as BuildingData
+		if data == null:
+			problems.append("%s: does not load as BuildingData" % path)
+		else:
 			buildings[data.id] = data
 	return buildings

@@ -36,15 +36,17 @@ func _ready() -> void:
 	if post_heights.size() != POST_COUNT + 1:
 		push_error("GardenFence %s: needs %d post_heights" % [name, POST_COUNT + 1])
 		return
-	var posts: Array[Vector3] = []
+	var posts: Array[Transform3D] = []
 	for index in POST_COUNT + (1 if end_post else 0):
-		posts.append(Vector3(0.0, post_heights[index] + POST_SIZE.y / 2.0, post_z(index)))
-	var panels: Array[Vector3] = []
+		var middle := Vector3(0.0, post_heights[index] + POST_SIZE.y / 2.0, post_z(index))
+		posts.append(Transform3D(Basis.IDENTITY, middle))
+	var panels: Array[Transform3D] = []
 	for index in POST_COUNT:
 		if index != DRIVE_PANEL:
 			# On the lower side, so no gap shows under a panel.
 			var ground := minf(post_heights[index], post_heights[index + 1])
-			panels.append(Vector3(0.0, ground + PANEL_SIZE.y / 2.0, panel_z(index)))
+			var middle := Vector3(0.0, ground + PANEL_SIZE.y / 2.0, panel_z(index))
+			panels.append(Transform3D(Basis.IDENTITY, middle))
 			_add_collision(index)
 	_posts.multimesh = _copies(POST_SIZE, Palette.FENCE_POST, posts)
 	_panels.multimesh = _copies(PANEL_SIZE, Palette.FENCES[panel_color], panels)
@@ -60,19 +62,13 @@ static func panel_z(index: int) -> float:
 	return post_z(index) - POST_SPACING / 2.0
 
 
-func _copies(size: Vector3, color: Color, places: Array[Vector3]) -> MultiMesh:
+func _copies(size: Vector3, color: Color, places: Array[Transform3D]) -> MultiMesh:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = material
-	var copies := MultiMesh.new()
-	copies.transform_format = MultiMesh.TRANSFORM_3D
-	copies.mesh = mesh
-	copies.instance_count = places.size()
-	for index in places.size():
-		copies.set_instance_transform(index, Transform3D(Basis.IDENTITY, places[index]))
-	return copies
+	return MeshCopies.filled(mesh, places)
 
 
 ## One box over panel `index` and the posts at both ends.

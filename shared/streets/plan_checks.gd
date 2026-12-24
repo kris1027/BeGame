@@ -10,82 +10,44 @@ const BUILDING_TO_RIVER := 12.0
 const FENCE_TO_STREET := 0.15
 const MAX_SLOPE := 0.07
 const SLOPE_STEP := 2.0
+## An `EdgeRow` may miss the edge of the map by this much.
+const ROW_TO_EDGE := 0.5
 
 var _problems := PackedStringArray()
 var _plan: StreetPlan
-var _buildings: Dictionary[StringName, BuildingData]
 var _layout: PlanLayout
 
 
 ## One plain message per problem of `plan`, or an empty array when all is well.
-## `buildings` holds the settings of every building there is, by id. Has no side
-## effects.
+## `buildings` holds the settings of every building there is, by id. Parts that are
+## broken themselves are named and left out, all others are still measured. Has no
+## side effects.
 static func find_problems(
 	plan: StreetPlan, buildings: Dictionary[StringName, BuildingData]
 ) -> PackedStringArray:
-	var problems := plan.validate()
-	if not problems.is_empty():
-		return problems
+	var parts := PlanParts.new(plan, buildings)
+	if not parts.can_measure:
+		return parts.problems
 	var checks := PlanChecks.new()
-	checks._plan = plan
-	checks._buildings = buildings
-	checks._check_names()
-	# Without knowing what is meant, nothing can be measured.
-	if checks._problems.is_empty():
-		checks._layout = PlanLayout.new(plan, buildings)
-		checks._check_buildings()
-		checks._check_fences()
-		checks._check_cars()
-		checks._check_signs()
-		checks._check_slopes()
+	checks._problems = parts.problems
+	checks._plan = parts.usable
+	checks._layout = PlanLayout.new(parts.usable, buildings)
+	checks._check_buildings()
+	checks._check_fences()
+	checks._check_cars()
+	checks._check_signs()
+	checks._check_slopes()
+	checks._check_edge_rows()
 	return checks._problems
-
-
-func _check_names() -> void:
-	for index in _plan.house_rows.size():
-		var row := _plan.house_rows[index]
-		var label := "house_rows[%d]" % index
-		var street := _plan.find_street(row.street)
-		if street == null:
-			_problems.append('%s: no street "%s"' % [label, row.street])
-		elif row.first_m + (row.buildings.size() - 1) * row.spacing_m > street.line().length:
-			_problems.append("%s: runs past the end of %s" % [label, row.street])
-		for id in row.buildings:
-			_check_building_id(id, label)
-		for id: StringName in row.cars.values():
-			_check_car_id(id, label)
-	for index in _plan.buildings.size():
-		_check_building_id(_plan.buildings[index].building, "buildings[%d]" % index)
-	for index in _plan.cars.size():
-		_check_car_id(_plan.cars[index].car, "cars[%d]" % index)
-	for index in _plan.signs.size():
-		var street := _plan.find_street(_plan.signs[index].street)
-		if street == null or street.display_name.is_empty():
-			var id := _plan.signs[index].street
-			_problems.append('signs[%d]: no street with a name "%s"' % [index, id])
-
-
-func _check_building_id(id: StringName, label: String) -> void:
-	if not _buildings.has(id):
-		_problems.append('%s: no building "%s"' % [label, id])
-
-
-func _check_car_id(id: StringName, label: String) -> void:
-	if not ParkedCar.exists(id):
-		_problems.append('%s: no car "%s"' % [label, id])
 
 
 func _check_buildings() -> void:
 	var placed := _layout.buildings()
-	var river: StreetLine
-	if not _plan.ground.river.is_empty():
-		river = StreetLine.new(_plan.ground.river)
+	var river := _plan.ground.river_line()
 	for index in placed.size():
 		var label := _label(placed[index])
 		var walls := _layout.pads[index].outline(-FlatPad.MARGIN)
-		for layer: PlanRegions.Layer in [
-			PlanRegions.Layer.ROAD, PlanRegions.Layer.TRAM_BED, PlanRegions.Layer.PAVEMENT
-		]:
+		for layer in PlanRegions.STREET_LAYERS:
 			var room := _layout.regions.layers[layer].distance_to_shape(walls)
 			var name: String = PlanRegions.Layer.keys()[layer].to_lower()
 			_check_room(room, BUILDING_TO_STREET, label, name)
@@ -104,13 +66,7 @@ func _check_fences() -> void:
 		if plot.fence == &"":
 			continue
 		var label := "the fence of %s at %s" % [plot.building, plot.front]
-		var half := GardenFence.POST_SIZE.x / 2.0
-		var first := plot.on_fence(GardenFence.post_z(0) + half)
-		var last := plot.on_fence(GardenFence.post_z(GardenFence.POST_COUNT) - half)
-		var aside := first.direction_to(last).orthogonal() * half
-		var outline := PackedVector2Array(
-			[first - aside, last - aside, last + aside, first + aside]
-		)
+		var outline := plot.fence_outline()
 		var room := INF
 		for layer: PlanRegions.Layer in [PlanRegions.Layer.ROAD, PlanRegions.Layer.PAVEMENT]:
 			room = minf(room, _layout.regions.layers[layer].distance_to_shape(outline))
@@ -122,7 +78,7 @@ func _check_cars() -> void:
 	for car in _layout.cars():
 		var place := Vector2(car.place.origin.x, car.place.origin.z)
 		var yaw := rad_to_deg(car.place.basis.get_euler().y)
-		var outline := ParkedCar.outline(place, yaw)
+		var outline := FlatRegion.rectangle(place, ParkedCar.SIZE / 2.0, yaw)
 		var label := _label(car)
 		if _layout.regions.streets.distance_to_shape(outline) <= 0.0:
 			_problems.append("%s stands on a road" % label)
@@ -137,10 +93,11 @@ func _check_cars() -> void:
 
 
 func _check_signs() -> void:
-	for index in _plan.signs.size():
-		var place := _plan.signs[index].position
-		if _layout.regions.layers[PlanRegions.Layer.ROAD].has_point(place):
-			_problems.append("signs[%d] at %s stands on a road" % [index, place])
+	for placed in _plan.signs:
+		if _layout.regions.layers[PlanRegions.Layer.ROAD].has_point(placed.position):
+			_problems.append(
+				"the sign of %s at %s stands on a road" % [placed.street, placed.position]
+			)
 
 
 ## One problem per street, at its steepest place inside the edge of the map.
@@ -168,6 +125,28 @@ func _check_slopes() -> void:
 					% [street.id, steepest * 100.0, where, MAX_SLOPE * 100.0]
 				)
 			)
+
+
+## A row anywhere else would leave a hole in what ends the map.
+func _check_edge_rows() -> void:
+	for row in _plan.edge_rows:
+		var kind: String = EdgeRow.Kind.keys()[row.kind].to_lower()
+		var label := "%s from %s to %s" % [kind, row.from, row.to]
+		var inward := StreetLine.right_of(row.from.direction_to(row.to))
+		if not _is_along_edge(row):
+			_problems.append("%s must lie along one side of edge" % label)
+		elif not Geometry2D.is_point_in_polygon((row.from + row.to) / 2.0 + inward, _plan.edge):
+			_problems.append("%s has the map on its left, swap from and to" % label)
+
+
+func _is_along_edge(row: EdgeRow) -> bool:
+	for index in _plan.edge.size():
+		var side := StreetLine.new(
+			PackedVector2Array([_plan.edge[index], _plan.edge[(index + 1) % _plan.edge.size()]])
+		)
+		if side.distance_to(row.from) <= ROW_TO_EDGE and side.distance_to(row.to) <= ROW_TO_EDGE:
+			return true
+	return false
 
 
 func _check_room(room: float, needed: float, label: String, other: String) -> void:

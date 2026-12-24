@@ -85,7 +85,7 @@ The world ends at things that belong there, with city behind them: the Wilga riv
 
 ## The district
 
-Streets, houses, trees and everything else are in one plan, `features/starter_blocks/plan.tres`. Change it, then run `tools/make_district.sh`. Never edit the files in `built/` by hand. The tool names every mistake in the plan and then writes nothing.
+Streets, houses, trees, the rows along the edge of the map and everything else are in one plan, `features/starter_blocks/plan.tres`. Change it, then run `tools/make_district.sh`. Never edit the files in `built/` by hand. The tool names every mistake in the plan and then writes nothing.
 
 ## Moving around
 

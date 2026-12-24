@@ -12,16 +12,12 @@ var _pieces: Array[GroundPiece]
 var _heights: Dictionary[Vector2i, float] = {}
 
 
-## The mesh for `plan` with its ground lifted to `height`. `regions` saves working
-## the flat shapes out again. The plan must be valid.
-static func build(plan: StreetPlan, height: GroundHeight, regions: PlanRegions = null) -> ArrayMesh:
+## The mesh for `plan` with its ground lifted to `height`. `regions` are its
+## flat shapes. The plan must be valid.
+static func build(plan: StreetPlan, height: GroundHeight, regions: PlanRegions) -> ArrayMesh:
 	var builder := GroundBuilder.new()
 	builder._height = height
-	builder._pieces = GroundCutter.cut(
-		plan.ground.size,
-		regions if regions != null else PlanRegions.new(plan),
-		height.pad_outlines()
-	)
+	builder._pieces = GroundCutter.cut(plan.ground.size, regions, height.pad_outlines())
 	for piece in builder._pieces:
 		builder._add_piece(piece)
 	builder._add_upright_faces(plan.ground.size)

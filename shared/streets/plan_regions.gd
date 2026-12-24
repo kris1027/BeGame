@@ -6,6 +6,8 @@ extends RefCounted
 ## The layers, highest first.
 enum Layer { ROAD, TRAM_BED, KERB, PAVEMENT, GRASS_STRIP, DRIVE, GRASS }
 
+## What belongs to a street. Nothing may stand too close to it.
+const STREET_LAYERS: Array[Layer] = [Layer.ROAD, Layer.TRAM_BED, Layer.PAVEMENT]
 const KERB_WIDTH := 0.2
 const KERB_HEIGHT := 0.11
 const DRIVE_HEIGHT := 0.02

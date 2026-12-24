@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 const DistrictStage := preload("res://tests/support/district_stage.gd")
 
 
+## The plan in the game breaks no rule.
 func test_shipped_plan_is_valid() -> bool:
 	expect_eq(DistrictStage.plan().validate(), PackedStringArray(), "the shipped plan")
 	return true
@@ -24,6 +25,7 @@ func test_empty_parts_are_refused() -> bool:
 		PlacedCar.new(),
 		PlacedSign.new(),
 		TreeGroup.new(),
+		EdgeRow.new(),
 	]
 	for part in parts:
 		var name: String = (part.get_script() as Script).get_global_name()
@@ -66,6 +68,9 @@ func test_broken_values() -> bool:
 		group.tree_seed = 0
 		return group
 	_expect_problems(trees, {"area": [Rect2()], "count": [0], "tree_seed": [-1]})
+	var edge_row := func() -> EdgeRow: return DistrictStage.plan().edge_rows[0].duplicate()
+	var other_end := DistrictStage.plan().edge_rows[0].to
+	_expect_problems(edge_row, {"kind": [9], "from": [Vector2.INF, other_end], "to": [Vector2.INF]})
 	var mound := func() -> GroundMound: return DistrictStage.plan().ground.mounds[0].duplicate()
 	_expect_problems(mound, {"centre": [Vector2.INF], "radius_m": [0.0], "height_m": [-1.0, NAN]})
 	_expect_problems(
@@ -105,6 +110,7 @@ func test_broken_ground() -> bool:
 	return true
 
 
+## Rows and signs name a street by id, so an id may be there only once.
 func test_two_streets_with_one_id() -> bool:
 	var plan := DistrictStage.plan().duplicate() as StreetPlan
 	plan.streets = [plan.streets[0], plan.streets[0]]

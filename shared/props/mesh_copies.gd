@@ -20,15 +20,20 @@ func _ready() -> void:
 	if mesh == null:
 		push_error("MeshCopies %s: mesh is not set" % name)
 		return
-	var copies := MultiMesh.new()
-	copies.transform_format = MultiMesh.TRANSFORM_3D
-	copies.mesh = mesh
-	copies.instance_count = places.size()
-	for index in places.size():
-		copies.set_instance_transform(index, places[index])
-	multimesh = copies
+	multimesh = filled(mesh, places)
 	if solid.has_volume():
 		_add_body()
+
+
+## A `MultiMesh` with one copy of `what` at each of `where`.
+static func filled(what: Mesh, where: Array[Transform3D]) -> MultiMesh:
+	var copies := MultiMesh.new()
+	copies.transform_format = MultiMesh.TRANSFORM_3D
+	copies.mesh = what
+	copies.instance_count = where.size()
+	for index in where.size():
+		copies.set_instance_transform(index, where[index])
+	return copies
 
 
 func _add_body() -> void:

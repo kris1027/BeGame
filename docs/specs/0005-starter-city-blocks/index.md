@@ -66,11 +66,13 @@ shared/streets/                     types and shape code, used by the district, 
   street_data.gd                    class StreetData: one street, its smoothed line
   ground_data.gd, ground_profile.gd, ground_mound.gd    classes GroundData, GroundProfile, GroundMound
   ground_area.gd                    class GroundArea: parking lot, tram bed, grass strip, pavement
-  house_row.gd, placed_building.gd, placed_car.gd, placed_sign.gd, tree_group.gd    one class each
+  house_row.gd, placed_building.gd, placed_car.gd, placed_sign.gd, tree_group.gd, edge_row.gd    one class each
+  placed_thing.gd                   class PlacedThing: position and yaw, shared by the three placed_ types
   ground_height.gd                  class GroundHeight: height at any point
   flat_region.gd                    class FlatRegion: joining, growing, rounding and cutting flat shapes
   ground_builder.gd                 class GroundBuilder: the ground mesh
   plan_layout.gd                    class PlanLayout: where every building, fence, tree, lamp and car goes
+  plan_parts.gd                     class PlanParts: broken values and unknown names, and the plan without them
   plan_checks.gd                    class PlanChecks: nothing on a street, nothing overlapping
   street_finder.gd                  class StreetFinder: which street a point is on
 shared/props/                       garden_fence (moved), street_sign, parked_sedan, parked_sports
@@ -80,7 +82,7 @@ features/starter_blocks/
   built/district.tscn, ground_mesh.res, wires_mesh.res     made by the tool, never edited by hand
 shared/look/ground.tres             matte material that takes its color from the mesh
 tools/make_district.sh, make_district.gd, district_files.gd, district_builder.gd
-tests/support/test_car.gd           the automatic car
+tests/support/automatic_car.gd      the automatic car
 ```
 
 Delete `features/sample_street/` once nothing uses it. Each script stays under 200 lines, so split further when one grows.
@@ -96,7 +98,7 @@ All types are `Resource`. Each has `validate() -> PackedStringArray`, following 
 | `streets` | Array[StreetData] | at least 1, ids unique |
 | `corner_radius_m` | float | 0 to 15. Rounds kerbs where streets meet |
 | `ground` | GroundData | required |
-| `areas`, `house_rows`, `buildings`, `cars`, `signs`, `trees` | typed arrays | may be empty |
+| `areas`, `house_rows`, `buildings`, `cars`, `signs`, `trees`, `edge_rows` | typed arrays | may be empty |
 | `start`, `start_yaw` | Vector2, float degrees | inside `edge` |
 | `edge` | PackedVector2Array | closed shape, at least 3 points |
 | `district_name` | String | required |
@@ -121,7 +123,7 @@ All types are `Resource`. Each has `validate() -> PackedStringArray`, following 
 
 **HouseRow**: `street` (id), `side` (`LEFT` or `RIGHT` of the point order), `first_m` (distance along the street to the middle of the first plot), `spacing_m`, `setback_m` (street middle to house front), `buildings` (building ids in order), `fence` (a `Palette.FENCES` name, empty for no fence and no drive), `cars` (Dictionary[int, StringName]: place in the row to car id, parked on the drive).
 
-**PlacedBuilding**: `building`, `position` (middle of the front), `yaw` (at 0 the front faces -Z). **PlacedCar**: `car`, `position`, `yaw`. **PlacedSign**: `street`, `position`, `yaw`. **TreeGroup**: `area` (Rect2), `count`, `seed`.
+**PlacedBuilding**: `building`, `position` (middle of the front), `yaw` (at 0 the front faces -Z). **PlacedCar**: `car`, `position`, `yaw`. **PlacedSign**: `street`, `position`, `yaw`. **TreeGroup**: `area` (Rect2), `count`, `tree_seed`. **EdgeRow**: `kind` (`GARAGES`, `NOISE_WALL`, `PANEL_FENCE`, `ROADWORKS`), `from`, `to`, with the map on the right.
 
 One plan has many of each. Building ids must exist in `shared/buildings/data/`. Car ids are `sedan` and `sports`, and stand for `shared/props/parked_<id>.tscn`.
 
@@ -139,7 +141,7 @@ One plan has many of each. Building ids must exist in `shared/buildings/data/`. 
 | `deotymy` | ul. Deotymy | (0, -100) (64, -104) | 6 | 0 | 2 | 25, 4.7 |
 | `hoffmanowej` | ul. Hoffmanowej | (71, -204) (64, -104) (72, 42) | 6 | 8 | 2 | 25, -4.7 |
 | `parking_entry` | | (66, -43) (84, -43) | 6 | 0 | 0 | none |
-| `zakopianska_south` | ul. Zakopiańska | (`ZX` - 5) from z = -330 to 240 | 7.3 | 0 | 0 | 32, -5 |
+| `zakopianska_south` | ul. Zakopiańska | (`ZX` - 5) from z = -330 to 240 | 7.3 | 0 | 0 | 32, -4.76 |
 | `zakopianska_north` | ul. Zakopiańska | (`ZX` + 5) from z = 240 to -330 | 7.3 | 0 | 0 | none |
 | `crossing_do_wilgi` | | (121.6, 62) (131.6, 62) | 9 | 0 | 0 | none |
 | `crossing_ciesielska` | | (202, -190) (212, -190) | 9 | 0 | 0 | none |
@@ -154,8 +156,8 @@ One plan has many of each. Building ids must exist in `shared/buildings/data/`. 
 
 | Street, side | First, spacing, setback | Buildings in order | Fence | Cars |
 |---|---|---|---|---|
-| `do_wilgi`, left | 16, 17, 11 | kremowy, piaskowy, szalwiowy, parterowy, bezowy, slomkowy | `wood` | 1 sedan, 4 sports |
-| `hoffmanowej`, right | 17.5, 17, 11 | slomkowy, bezowy, kremowy, parterowy, piaskowy | `green` | 2 sedan |
+| `do_wilgi`, left | 16.3, 17, 11 | kremowy, piaskowy, szalwiowy, parterowy, bezowy, slomkowy | `wood` | 1 sedan, 4 sports |
+| `hoffmanowej`, right | 16.6, 17, 11 | slomkowy, bezowy, kremowy, parterowy, piaskowy | `green` | 2 sedan |
 | `hoffmanowej`, right | 121, 17, 11 | szalwiowy, parterowy, kremowy, bezowy, slomkowy, piaskowy, kremowy | `grey` | 3 sedan |
 | `cegielniana`, right | 18, 17, 11 | parterowy, szalwiowy, piaskowy, slomkowy, kremowy | `wood` | 0 sports |
 | `ciesielska`, left | 84, 17, 11 | piaskowy, kremowy, bezowy, szalwiowy, parterowy, slomkowy, piaskowy | `green` | 1 sports, 5 sedan |
@@ -219,7 +221,7 @@ Result: one mesh with two surfaces, colored per corner: ground first, paint seco
 
 ### Everything on the ground
 
-- **Fences**: `garden_fence.tscn` moves to `shared/props/` and gains `post_heights` (7 numbers, set by the tool). Posts and panels step with the slope, and collision gets one box per panel. It no longer draws the drive, because the ground does. It stands 5.4 m from the street's middle, turned to the house's yaw - 90, with `house_side` on `EAST`. The drive runs along the middle of its gap (local z = 1.43).
+- **Fences**: `garden_fence.tscn` moves to `shared/props/` and gains `post_heights` (7 numbers, set by the tool). Posts and panels step with the slope, and collision gets one box per panel. It no longer draws the drive, because the ground does. It stands 5.4 m from the street's middle, turned to the house's yaw - 90. The drive runs along the middle of its gap (local z = 1.43).
 - **Lamps**: every `lamp_spacing_m` along a street, starting at half of it, turned to the street. Skipped on or within 1 m of a road surface, and on a garden drive.
 - **Trees**: random points from the seed. A point is dropped when it is within 2 m of a road, pavement, tram bed, lot, building or fence, 10 m of the river's middle, 14 m of a mound's middle, or 5 m of another tree. After 20 tries per tree the group stops, which is not an error. Size 0.8 to 1.3 and leaf color also come from the seed.
 - **Cars**: tilted to match the ground. On a drive, the car's middle is 7.3 m from the street's middle on the drive's middle line, nose to the house. It stands in the gate and stays clear of the door steps. `parked_sedan.tscn` and `parked_sports.tscn` take over the collision boxes from the sample street. Feature 7 replaces them.
@@ -239,7 +241,7 @@ Result: one mesh with two surfaces, colored per corner: ground first, paint seco
 | Garages, north | x -8 to 203 and x -158 to -20, fronts at z = -246 | each 3 m wide, 6 m deep, 2.6 m high, the last one cut to fit. Walls `CONCRETE`, doors in the three `FENCES` colors |
 | Roadworks, Cegielniana | x -20 to -8 at z = -246 | same boards |
 
-From x = -175 to -158 the north side is the river bank itself, with trees behind it. Garages, noise wall, panel fence, boards and culvert get simple boxes on the layer `world`, so they stop the hero and the camera. Each piece steps down with the ground.
+Each row is an `EdgeRow` in the plan, so its place is changed there. The river has none. From x = -175 to -158 the north side is the river bank itself, with trees behind it. Garages, noise wall, panel fence, boards and culvert get simple boxes on the layer `world`, so they stop the hero and the camera. Each piece steps down with the ground.
 
 A hidden wall follows `edge`: one box per side, 0.5 m thick, from y = -8 to 25, on the layer `thin_props`. Streets, ground and towers go on behind it.
 
@@ -254,7 +256,7 @@ There is no network. These are the public calls and signals.
 | `StreetPlan.validate()` and the same on every type | none | `PackedStringArray`, one line per problem | none |
 | `PlanChecks.find_problems(plan, buildings)` | `StreetPlan`, Dictionary of id to `BuildingData` | `PackedStringArray` | none |
 | `GroundHeight.new(ground, pads)`, `.height_at(x, z)` | ground data, flat pads | float | none |
-| `GroundBuilder.build(plan, height)` | plan, heights | `ArrayMesh` | none |
+| `GroundBuilder.build(plan, height, regions)` | plan, heights, flat shapes | `ArrayMesh` | none |
 | `StreetFinder.new(plan)`, `.street_at(point)` | `Vector2` | `StreetData`, or `null` when none is near | none |
 | `StarterBlocks.get_player_start()` | none | `Transform3D` | none |
 | `StarterBlocks.follow(target)` | `Node3D` | starts reporting the place, sends the first one at once | `null`: `push_error`, reports nothing |
@@ -276,7 +278,9 @@ Besides each type's own rules, `PlanChecks` refuses the plan when:
 - a neighbour in a row has the same building
 - a street's slope is over 7%, measured every 2 m along its middle inside `edge`
 
-The plan above passed the distance checks in two separate scripts. Behind the edge the same rules apply.
+- an edge row does not lie along one side of `edge` (0.5 m of play), or has the map on its left
+
+A broken part is named and left out, and all others are still measured, so one run names every problem. Nothing can be measured while the ground, `edge`, the start, `corner_radius_m` or the street ids are broken. The plan above passes all of this. Behind the edge the same rules apply.
 
 ### Value sourcing
 
@@ -287,7 +291,7 @@ The plan above passed the distance checks in two separate scripts. Behind the ed
 | Build | building size for pads and checks | `BuildingData.width_m`, and the depth of its kind from `HouseShape` and `BlockShape` (10 and 12) |
 | Build | where a house stands and faces | its row: street line, `first_m + index × spacing_m`, `side`, `setback_m` |
 | Build | drive position | the gap in the fence (`DRIVE_PANEL`) |
-| Build | tree places, sizes, colors | generator seeded with the group's `seed` |
+| Build | tree places, sizes, colors | generator seeded with the group's `tree_seed` |
 | Build | fingerprint | SHA-256 of `plan.tres`, every script in `shared/streets/` and `shared/buildings/`, everything in `shared/props/`, the `make_district` and `district_*` tools, `palette.gd` and the files in `shared/buildings/data/`, without `.uid` files, in path order. Saved as metadata `source_hash` on the root of `district.tscn` |
 | Start | place and direction | `start`, `start_yaw`, height plus 0.02 |
 | HUD place | text | `district_name + ", " + display_name`. Only `district_name` when no street is near |
@@ -330,7 +334,7 @@ Run the suite with `--fixed-fps 120`: 3 s instead of 23 s today, with the same r
 - By eye with `/check verify`: the look of the edges, signs, start view, and frame time in the exported build at both places, verifies **AC-1**, **AC-5**, **AC-9**, **AC-15**
 
 **Test routes**
-- Car clockwise: (0, 0) (0, -100) (-13, -214) (202, -190) (121.6, 62) (72, 42) (0, 40) and back. Counterclockwise: (0, 0) (0, 40) (72, 42) (131.6, 62) (212, -190) (-13, -214) (0, -100) and back. It keeps 1.5 m right of these lines, and right on them along Zakopiańska. Corners are quadratic curves starting 9 m before and ending 9 m after, 26 m at (0, 40).
+- Car clockwise: (0, 0) (0, -100) (-13, -214) (191, -190) (202, -190) (121.6, 62) (72, 42) (0, 40) (0, -25). Counterclockwise: (0, -25) (0, 40) (72, 42) (131.6, 62) (212, -190) (191, -190) (-13, -214) (0, -100) (0, -25). It keeps 1.5 m right of these lines, and right on them east of x = 121, so along Zakopiańska and the last metres of Ciesielska before it. Corners are quadratic curves starting 9 m before and ending 9 m after, 30 m at (0, 40) like the street itself.
 - Walking, outer loop: `do_wilgi`, `cegielniana`, `ciesielska`, `zakopianska_south`, along their middles. Inner loop: `do_wilgi`, `hoffmanowej`, `deotymy`.
 - Kerb spots: (0, -60) (0, -25) (68, -40) (100, -200.5) (-7, -160) (30, -102) (6, 31), the junctions (1, -101) (71, 42) (-12.5, -213), and the tram crossing (108, 56.5). Stop each run 4.7 m from its spot.
 - Rounding: one junction corner is checked for a curve, and the grass strip is checked to be grass between the crossings.

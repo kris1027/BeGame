@@ -12,9 +12,6 @@ const TO_TREE := 5.0
 ## A group stops after this many tries for every tree it should have.
 const TRIES := 20
 const SIZES := Vector2(0.8, 1.3)
-const STREET_LAYERS: Array[PlanRegions.Layer] = [
-	PlanRegions.Layer.ROAD, PlanRegions.Layer.TRAM_BED, PlanRegions.Layer.PAVEMENT
-]
 
 var _plan: StreetPlan
 var _layout: PlanLayout
@@ -25,8 +22,7 @@ var _places := PackedVector2Array()
 func _init(plan: StreetPlan, layout: PlanLayout) -> void:
 	_plan = plan
 	_layout = layout
-	if not plan.ground.river.is_empty():
-		_river = StreetLine.new(plan.ground.river)
+	_river = plan.ground.river_line()
 
 
 ## Every tree of every group. A group with no more room has fewer than it asks for.
@@ -73,7 +69,7 @@ func _is_open_ground(point: Vector2) -> bool:
 			return false
 	if _river != null and _river.distance_to(point) < TO_RIVER:
 		return false
-	for layer in STREET_LAYERS:
+	for layer in PlanRegions.STREET_LAYERS:
 		if _layout.regions.layers[layer].distance_to(point) < TO_STREET:
 			return false
 	return true
@@ -84,12 +80,6 @@ func _is_near_building(point: Vector2) -> bool:
 		if pad.distance_to(point) + FlatPad.MARGIN < TO_BUILDING:
 			return true
 	for plot in _layout.plots:
-		if plot.fence != &"" and _distance_to_fence(plot, point) < TO_FENCE:
+		if plot.fence != &"" and plot.distance_to_fence(point) < TO_FENCE:
 			return true
 	return false
-
-
-func _distance_to_fence(plot: HousePlot, point: Vector2) -> float:
-	var first := plot.on_fence(GardenFence.post_z(0))
-	var last := plot.on_fence(GardenFence.post_z(GardenFence.POST_COUNT))
-	return Geometry2D.get_closest_point_to_segment(point, first, last).distance_to(point)

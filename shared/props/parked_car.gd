@@ -13,11 +13,3 @@ const WHEEL_REACH := 1.4
 ## Whether there is a parked car called `id`.
 static func exists(id: StringName) -> bool:
 	return ResourceLoader.exists(SCENE_PATH % id)
-
-
-## The outline on the ground of a car at `position`, turned by `yaw` degrees.
-static func outline(position: Vector2, yaw: float) -> PackedVector2Array:
-	var corners := PackedVector2Array()
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		corners.append(position + (corner * SIZE / 2.0).rotated(-deg_to_rad(yaw)))
-	return corners

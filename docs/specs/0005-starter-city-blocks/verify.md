@@ -31,7 +31,8 @@ Undo each change and run `tools/make_district.sh` again afterwards.
 - [x] Change `district_name` → the HUD shows it → place text
 - [x] Walk 25 m away from every street, such as into the park → only `Łagiewniki` is left → which street
 - [x] Walk, then stand still → the name follows the hero, not the camera → hero position
-- [ ] Compare the routes in `test_district_walk.gd` and `test_district_drive.gd` with Test routes in the spec → test routes
+- [x] Compare the routes in `test_district_walk.gd` and `test_district_drive.gd` with Test routes in the spec → test routes
+- [x] Move an edge row's `from` by 1 m into the map, then run the tool → it names the row and writes nothing → edge rows
 
 ## Commands
 
@@ -39,4 +40,4 @@ Undo each change and run `tools/make_district.sh` again afterwards.
 - [x] `godot --headless --path . --fixed-fps 120 --script res://tests/test_runner.gd` → `0 failed`, with the car driving both ways → AC-2 to AC-4, AC-6 to AC-14
 - [x] Put a car on a road in `plan.tres`, then run `tools/make_district.sh` → it names the car, writes nothing, exits 1. Undo it → AC-13
 - [x] Run `tools/make_district.sh` twice → the second says `unchanged` → AC-14
-- [x] `tools/build.sh`, then the exported app with `--disable-vsync --resolution 1920x1080 -- --measure`, and again with `--measure-at=141.4,0,162` → at most 16.6 ms (5.9 and 5.7 when built) → AC-15
+- [x] `tools/build.sh`, then the exported app with `--disable-vsync --resolution 1920x1080 -- --measure`, and again with `--measure-at=141.4,0,162` → at most 16.6 ms (at most 5.4 with 672 draw commands and 4.6 with 120, in two runs each) → AC-15

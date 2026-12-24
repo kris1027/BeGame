@@ -33,7 +33,7 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/index.md` (plus `rationa
 
 ## Rules
 
-- **Layout**: `features/<name>/` holds a feature's scenes, scripts and data; `shared/` only for things two or more features use; `autoload/` for the few true singletons; nothing outside `debug/` depends on `debug/` (only `main/main.gd` may `load()` a `res://debug` path, in debug builds).
+- **Layout**: `features/<name>/` holds a feature's scenes, scripts and data; `shared/` only for things two or more features use, or that a spec puts there for a later feature (`shared/streets/` and `shared/props/`, spec 0005); `autoload/` for the few true singletons; nothing outside `debug/` depends on `debug/` (only `main/main.gd` may `load()` a `res://debug` path, in debug builds).
 - **SOLID, the Godot way**: one scene and script per thing, one job per class (aim under 200 lines). Compose child scenes rather than inherit more than one level deep. Pass dependencies in through `@export` properties or a typed `setup()` call from the parent, never by reaching for globals.
 - **Communication**: call down into nodes you own, send typed signals up. A feature never touches another feature's nodes; cross feature events go through the one `Events` autoload (created by the first feature that needs it). No other service locator.
 - **Physics and motion**: 1 unit = 1 metre, +Y up, -Z forward. Gameplay moves in `_physics_process()`; follow cameras move in `_process()` using `get_global_transform_interpolated()`; call `reset_physics_interpolation()` after a teleport or spawn.
