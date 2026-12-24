@@ -6,6 +6,7 @@ const THEME_PATH := "res://shared/look/game_theme.tres"
 const POLISH_LETTERS := "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ"
 const MIN_TEXT_SIZE := 24
 const SIGN_PATH := "res://shared/props/street_sign.tscn"
+const PLAN_PATH := "res://features/starter_blocks/plan.tres"
 const GROUND_PATH := "res://features/starter_blocks/built/ground_mesh.res"
 ## Scenes with materials named after a `Palette` constant.
 const COLORED_SCENES: Array[String] = [
@@ -112,6 +113,31 @@ func test_sign_text_matches_the_palette() -> bool:
 	var text := root.get_node("Text") as Label3D
 	_expect_color(text.modulate, Palette.STREET_SIGN_TEXT, "street sign text")
 	root.free()
+	return true
+
+
+## The plate is wide enough for every street name of the district, with blue on both
+## sides of the text.
+func test_sign_plates_fit_their_text() -> bool:
+	var plan := load(PLAN_PATH) as StreetPlan
+	var tree := Engine.get_main_loop() as SceneTree
+	for street in plan.streets:
+		if street.display_name.is_empty():
+			continue
+		var sign_post := (load(SIGN_PATH) as PackedScene).instantiate() as StreetSign
+		sign_post.street_name = street.display_name
+		tree.root.add_child(sign_post)
+		# Godot measures the drawn text a frame later.
+		await tree.process_frame
+		var text := (sign_post.get_node("Text") as Label3D).get_aabb().size.x
+		var plate := sign_post.get_node("Plate") as MeshInstance3D
+		var width := plate.get_aabb().size.x * plate.scale.x
+		expect_true(text > 0.5, "%s has a text: %.2f m" % [street.display_name, text])
+		expect_true(
+			width >= text + 0.2,
+			"%s, %.2f m wide, fits its plate of %.2f m" % [street.display_name, text, width]
+		)
+		sign_post.free()
 	return true
 
 
