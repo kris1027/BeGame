@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="StreetPlan" format=3]
+
+[ext_resource type="Script" path="res://shared/streets/street_plan.gd" id="plan"]
+[ext_resource type="Script" path="res://shared/streets/street_data.gd" id="street"]
+[ext_resource type="Script" path="res://shared/streets/ground_data.gd" id="ground"]
+[ext_resource type="Script" path="res://shared/streets/ground_profile.gd" id="profile"]
+[ext_resource type="Script" path="res://shared/streets/house_row.gd" id="row"]
+[ext_resource type="Script" path="res://shared/streets/placed_building.gd" id="building"]
+[ext_resource type="Script" path="res://shared/streets/placed_car.gd" id="car"]
+[ext_resource type="Script" path="res://shared/streets/placed_sign.gd" id="sign"]
+[ext_resource type="Script" path="res://shared/streets/edge_row.gd" id="edge_row"]
+
+[sub_resource type="Resource" id="long_street"]
+script = ExtResource("street")
+id = &"long_street"
+display_name = "ul. Długa"
+points = PackedVector2Array(0, 0, 120, 0)
+width_m = 6.5
+bend_radius_m = 0.0
+pavement_m = 2.0
+lamp_spacing_m = 0.0
+
+[sub_resource type="Resource" id="north_profile"]
+script = ExtResource("profile")
+z = -60.0
+points = PackedVector2Array(-20, 0, 140, 0)
+
+[sub_resource type="Resource" id="south_profile"]
+script = ExtResource("profile")
+z = 80.0
+points = PackedVector2Array(-20, 0, 140, 0)
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("ground")
+profiles = Array[ExtResource("profile")]([SubResource("north_profile"), SubResource("south_profile")])
+river = PackedVector2Array()
+size = Rect2(-20, -60, 160, 140)
+
+[sub_resource type="Resource" id="row"]
+script = ExtResource("row")
+street = &"long_street"
+side = 0
+first_m = 20.0
+spacing_m = 17.0
+setback_m = 11.0
+buildings = Array[StringName]([&"dom_kremowy"])
+fence = &"wood"
+cars = Dictionary[int, StringName]({0: &"sedan"})
+
+[sub_resource type="Resource" id="building"]
+script = ExtResource("building")
+building = &"dom_bezowy"
+position = Vector2(100, 40)
+yaw = 0.0
+
+[sub_resource type="Resource" id="car"]
+script = ExtResource("car")
+car = &"sports"
+position = Vector2(70, 30)
+yaw = 0.0
+
+[sub_resource type="Resource" id="sign"]
+script = ExtResource("sign")
+street = &"long_street"
+position = Vector2(60, 4.5)
+yaw = 0.0
+
+[sub_resource type="Resource" id="garages"]
+script = ExtResource("edge_row")
+kind = 0
+from = Vector2(-10, -50)
+to = Vector2(130, -50)
+
+[resource]
+script = ExtResource("plan")
+district_name = "Test"
+streets = Array[ExtResource("street")]([SubResource("long_street")])
+corner_radius_m = 5.0
+ground = SubResource("ground")
+house_rows = Array[ExtResource("row")]([SubResource("row")])
+buildings = Array[ExtResource("building")]([SubResource("building")])
+cars = Array[ExtResource("car")]([SubResource("car")])
+signs = Array[ExtResource("sign")]([SubResource("sign")])
+start = Vector2(10, 0)
+start_yaw = 0.0
+edge = PackedVector2Array(-10, -50, 130, -50, 130, 70, -10, 70)
+edge_rows = Array[ExtResource("edge_row")]([SubResource("garages")])

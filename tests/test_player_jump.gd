@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 ## AC-13, AC-14).
 
 const WalkStage := preload("res://tests/support/walk_stage.gd")
-const FENCE := preload("res://features/sample_street/garden_fence.tscn")
+const FENCE := preload("res://shared/props/garden_fence.tscn")
 const EDGE_HEIGHT := 3.0
 
 

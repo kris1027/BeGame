@@ -14,9 +14,17 @@ const ACTIONS: Array[StringName] = [
 
 ## Puts a new stage with flat ground in the tree. End with `close()`.
 static func open() -> WalkStage:
+	var stage := open_on(null)
+	stage.add_box(Vector3.ZERO, Vector3(200.0, 1.0, 200.0))
+	return stage
+
+
+## Puts a new stage in the tree that has `place` to walk on instead.
+static func open_on(place: Node3D) -> WalkStage:
 	var stage := WalkStage.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(stage)
-	stage.add_box(Vector3.ZERO, Vector3(200.0, 1.0, 200.0))
+	if place != null:
+		stage.add_child(place)
 	return stage
 
 
@@ -55,6 +63,11 @@ func add_idle_hero() -> Player:
 	var player := PLAYER_SCENE.instantiate() as Player
 	viewport.add_child(player)
 	return player
+
+
+## Turns the camera of `player`, and with it the way the keys lead, to `yaw`.
+static func turn_view(player: Player, yaw: float) -> void:
+	(player.get_parent().get_node("View") as Camera3D).rotation.y = yaw
 
 
 ## Waits until `count` physics steps are done. The next step has not run yet, so

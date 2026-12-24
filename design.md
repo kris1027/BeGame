@@ -28,8 +28,8 @@ A golden late afternoon on an ordinary Kraków estate: ulica Do Wilgi in Łagiew
 | Leaves | `summer` 5F7D3A · `light` 76893C · `dark` 4F6F3C |
 | Building parts | trim F1ECE0 · glass 34434F · door 6B4430 · base 7D7770 · concrete 8A857C · chimney 9D5B45 · blind 8D8A80 |
 | Wear | exposed brick 9D5B45 · bare panel 9A968C |
-| Ground | grass 7F9152 · road 5A5652 · pavement A99D8B · kerb C9BDA8 |
-| Other | metal 8D9296 · street sign 1D4E89 with letters F7EFDC · hero hoodie 2F4A7A |
+| Ground | grass 7F9152 · road 5A5652 · pavement A99D8B · kerb C9BDA8 · water 4F6B66 |
+| Other | roadworks red C8402F, in turn with trim · metal 8D9296 · street sign 1D4E89 with letters F7EFDC · hero hoodie 2F4A7A |
 
 Balcony rails on blocks are the wall color, 15% darker.
 
@@ -57,7 +57,35 @@ Balcony rails on blocks are the wall color, 15% darker.
 | House front | 11 m from the road's middle, a block 14 m |
 | Garden plot | 17 m long, with a 2.5 m drive |
 
-These are true to the real street. Do not widen them to make driving easier: wider roads like Zakopiańska do that job.
+ulica Zakopiańska, the fast road on the east side:
+
+| Part | Size |
+|---|---|
+| Roads | two, each 7.3 m wide with two lanes. Dashes 0.12 × 4 m every 12 m |
+| Grass strip between them | 2.7 m wide, open where a street joins |
+| Tram bed on its west side | 7.5 m wide, two tracks |
+| Tram poles | 7 m high, every 30 m, wires 5.7 m above the ground |
+| Pavement on its east side | 2.6 m wide |
+
+Kerbs are round where streets meet, with a radius of 5 m.
+
+These sizes are true to the real streets. Do not widen them to make driving easier: wider roads like Zakopiańska do that job.
+
+## Ground and slopes
+
+The ground is never flat for the sake of it. Do Wilgi lies 5 m lower than Zakopiańska, like in real life.
+
+- A street climbs 7% at most. The street tool refuses more.
+- Buildings stand level. The ground turns flat under them and blends back over 5 m, so no door floats or is buried.
+- Fences, garages and walls step down with the ground. Cars tilt with it.
+
+## The edge of the map
+
+The world ends at things that belong there, with city behind them: the Wilga river, garages, a noise wall, a concrete fence and roadworks boards. A hidden wall runs along all of it, on the layer `thin_props`, so it never pulls the camera in. Do not end a street in an empty field or at a wall you can see is fake.
+
+## The district
+
+Streets, houses, trees, the rows along the edge of the map and everything else are in one plan, `features/starter_blocks/plan.tres`. Change it, then run `tools/make_district.sh`. Never edit the files in `built/` by hand. The tool names every mistake in the plan and then writes nothing.
 
 ## Moving around
 
@@ -79,7 +107,7 @@ Physics layers, named in `project.godot`:
 | 1 | `world` | ground, buildings, fences, tree trunks |
 | 2 | `people` | the hero, later everyone on foot |
 | 3 | `vehicles` | cars |
-| 4 | `thin_props` | lamps: solid, but the camera ignores them |
+| 4 | `thin_props` | lamps, tram poles and the hidden wall at the edge of the map: solid, but the camera ignores them |
 | 5 | `camera_only` | roofs, porches and balconies: only the camera notices them |
 
 ## Buildings
@@ -129,9 +157,11 @@ Roboto Condensed in its default weight, cream with a dark outline. Base size 192
 | Place | Contents, top to bottom |
 |---|---|
 | Top right, right aligned | money, health bar, then room for the wanted level and ammo |
-| Top left | mission goal, then place name. Each wraps at 900 wide, up to 2 lines |
+| Top left | mission goal, then place name. Each wraps at 900 wide, up to 2 lines. The place moves up when there is no goal |
 | Bottom left | 300 × 300 kept free for the minimap |
 | Bottom middle | subtitle, at most 1100 wide and 2 lines, centred |
+
+Only money and the place are always there. Health, mission goal and subtitle stay hidden until there is something to show.
 
 The HUD never catches the mouse. The debug frame rate sits bottom right.
 

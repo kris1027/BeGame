@@ -51,7 +51,7 @@ jobs:
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          "$GODOT_BIN" --headless --path . --script res://tests/test_runner.gd 2>&1 | tee test.log
+          "$GODOT_BIN" --headless --path . --fixed-fps 120 --script res://tests/test_runner.gd 2>&1 | tee test.log
           # Plain "ERROR:" lines are expected: tests feed bad input on purpose and the
           # game refuses it with push_error. Fail only on script errors, parse errors
           # and test failures (the runner logs those as "ERROR: FAIL ...").

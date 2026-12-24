@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shared/props/street_sign.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/roboto_condensed/RobotoCondensed.ttf" id="2_font"]
+
+[sub_resource type="StandardMaterial3D" id="METAL"]
+resource_name = "METAL"
+albedo_color = Color(0.552941, 0.572549, 0.588235, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="STREET_SIGN"]
+resource_name = "STREET_SIGN"
+albedo_color = Color(0.113725, 0.305882, 0.537255, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="PostMesh"]
+material = SubResource("METAL")
+size = Vector3(0.08, 2.8, 0.08)
+
+[sub_resource type="BoxMesh" id="PlateMesh"]
+material = SubResource("STREET_SIGN")
+size = Vector3(1.5, 0.4, 0.03)
+
+[node name="StreetSign" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.06)
+mesh = SubResource("PostMesh")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+mesh = SubResource("PlateMesh")
+
+[node name="Text" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0.035)
+pixel_size = 0.0029
+modulate = Color(0.968627, 0.937255, 0.862745, 1)
+font = ExtResource("2_font")
+font_size = 96
+outline_size = 0

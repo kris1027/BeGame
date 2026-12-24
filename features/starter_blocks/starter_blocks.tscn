@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/starter_blocks/starter_blocks.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://shared/look/world_look.tscn" id="2_world_look"]
+[ext_resource type="PackedScene" path="res://features/starter_blocks/built/district.tscn" id="3_district"]
+[ext_resource type="Resource" path="res://features/starter_blocks/plan.tres" id="4_plan"]
+
+[node name="StarterBlocks" type="Node3D"]
+script = ExtResource("1_script")
+plan = ExtResource("4_plan")
+
+[node name="WorldLook" parent="." instance=ExtResource("2_world_look")]
+
+[node name="District" parent="." instance=ExtResource("3_district")]
+
+[node name="PlaceTimer" type="Timer" parent="."]
+wait_time = 0.25

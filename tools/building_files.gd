@@ -89,7 +89,7 @@ static func compare_meshes(actual: ArrayMesh, expected: ArrayMesh) -> String:
 ## rebuilt building keeps its ids. Returns the problem, or an empty string.
 static func save(folder: String, data: BuildingData, mesh: ArrayMesh) -> String:
 	var path := mesh_path(folder, data.id)
-	var problem := _save_with_id(mesh, path)
+	var problem := save_with_id(mesh, path)
 	if not problem.is_empty():
 		return problem
 	mesh.take_over_path(path)
@@ -101,10 +101,12 @@ static func save(folder: String, data: BuildingData, mesh: ArrayMesh) -> String:
 	root.free()
 	if error != OK:
 		return "the scene could not be packed: %s" % error_string(error)
-	return _save_with_id(scene, scene_path(folder, data.id))
+	return save_with_id(scene, scene_path(folder, data.id))
 
 
-static func _save_with_id(resource: Resource, path: String) -> String:
+## Saves `resource` at `path` with a file id made from that path, so saving it
+## again keeps the id. Returns the problem, or an empty string.
+static func save_with_id(resource: Resource, path: String) -> String:
 	var error := ResourceSaver.save(resource, path)
 	if error == OK:
 		error = ResourceSaver.set_uid(path, path.hash())

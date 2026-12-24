@@ -11,11 +11,21 @@ const PATCH_LIMITS := Vector2(0.399, 1.401)
 ## Inside the project, because Godot sets file ids only there, and ignored by git.
 const OUT_DIR := "res://.godot/test_buildings"
 const SHIPPED: Array[String] = [
-	"blok_niski", "dom_kremowy", "dom_parterowy", "dom_piaskowy", "wiezowiec"
+	"blok_dlugi",
+	"blok_niski",
+	"blok_zielony",
+	"dom_bezowy",
+	"dom_kremowy",
+	"dom_parterowy",
+	"dom_piaskowy",
+	"dom_slomkowy",
+	"dom_szalwiowy",
+	"wiezowiec",
+	"wiezowiec_niebieski",
 ]
 
 
-## The five buildings are there, and settings and built files belong together.
+## All buildings of the game are there, and settings and built files belong together.
 func test_shipped_files_are_complete() -> bool:
 	var settings := PackedStringArray()
 	for file in DirAccess.get_files_at(DATA_DIR):

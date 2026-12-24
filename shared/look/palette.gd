@@ -60,6 +60,8 @@ const KERB := Color("c9bda8")
 const METAL := Color("8d9296")
 const STREET_SIGN := Color("1d4e89")
 const STREET_SIGN_TEXT := Color("f7efdc")
+const WATER := Color("4f6b66")
+const ROADWORKS_RED := Color("c8402f")
 const HERO_HOODIE := Color("2f4a7a")
 
 ## On screen text.

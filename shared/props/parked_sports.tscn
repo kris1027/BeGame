@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://shared/models/sports.tscn" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Lower"]
+size = Vector3(1.95, 0.7, 4.5)
+
+[sub_resource type="BoxShape3D" id="Cabin"]
+size = Vector3(1.3, 0.35, 1.7)
+
+[node name="ParkedSports" type="Node3D"]
+
+[node name="Sports" parent="." instance=ExtResource("1_model")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Lower" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+shape = SubResource("Lower")
+
+[node name="Cabin" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.3)
+shape = SubResource("Cabin")

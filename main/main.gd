@@ -1,7 +1,7 @@
 extends Node3D
 ## The first scene the game opens. It creates the game's data (the `GameData`
 ## catalog and the player's `PlayerProgress`), starts a new game, and holds the
-## sample street, the hero, the camera that follows them and the mouse. Those do
+## starter blocks, the hero, the camera that follows them and the mouse. Those do
 ## not know each other, their signals are connected here.
 ##
 ## Features that need the data get `game_data` and `progress` from here through
@@ -28,7 +28,7 @@ var game_data: GameData
 var progress: PlayerProgress
 
 @onready var _hud: Hud = $Hud
-@onready var _sample_street: SampleStreet = $SampleStreet
+@onready var _starter_blocks: StarterBlocks = $StarterBlocks
 @onready var _player: Player = $Player
 @onready var _follow_camera: FollowCamera = $FollowCamera
 @onready var _mouse_capture: MouseCapture = $MouseCapture
@@ -37,10 +37,13 @@ var progress: PlayerProgress
 func _ready() -> void:
 	_create_game_data()
 	_hud.setup(progress)
-	_sample_street.fill_hud(_hud)
 	_start_player()
+	_starter_blocks.place_changed.connect(_hud.show_place)
+	_starter_blocks.follow(_player)
 	if FrameMeter.ARGUMENT in OS.get_cmdline_user_args():
-		add_child(FrameMeter.new())
+		var meter := FrameMeter.new()
+		meter.setup(_player)
+		add_child(meter)
 	if OS.is_debug_build():
 		_add_debug_helpers()
 
@@ -71,7 +74,7 @@ func _start_player() -> void:
 	_player.teleported.connect(_follow_camera.snap)
 	_follow_camera.too_close_changed.connect(_player.set_shadow_only)
 	var camera_works := _follow_camera.setup(_player)
-	var player_works := _player.setup(_follow_camera, _sample_street.get_player_start())
+	var player_works := _player.setup(_follow_camera, _starter_blocks.get_player_start())
 	# With a broken data file control stays off, both calls logged why.
 	if camera_works and player_works:
 		_mouse_capture.captured_changed.connect(_player.set_control)

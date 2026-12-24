@@ -1,9 +1,8 @@
 extends "res://tests/test_case.gd"
-## How the hero runs, turns, takes kerbs and meets parked cars (spec 0004 AC-1,
-## AC-2, AC-3, AC-6, AC-12).
+## How the hero runs, turns and takes kerbs (spec 0004 AC-1, AC-2, AC-3, AC-6).
+## Parked cars are in `test_district_places.gd`.
 
 const WalkStage := preload("res://tests/support/walk_stage.gd")
-const STREET := preload("res://features/sample_street/sample_street.tscn")
 ## 0.15 seconds.
 const QUICK_STEPS := 18
 const KERB_HEIGHT := 0.11
@@ -103,37 +102,6 @@ func test_no_control() -> bool:
 func test_kerbs() -> bool:
 	for speed in SPEEDS:
 		await _check_kerbs(speed)
-	return true
-
-
-## You can stand on both parked cars, and their sides stop you.
-func test_parked_cars_are_solid() -> bool:
-	var stage := WalkStage.open()
-	stage.add_child(STREET.instantiate())
-	# The middle of each car, and the height of its roof.
-	var cars: Dictionary[String, Vector3] = {
-		"sedan": Vector3(1.9, 1.36, -4.65), "sports car": Vector3(-1.9, 1.275, -17.3)
-	}
-	var on_top: Dictionary[String, Player] = {}
-	var beside: Dictionary[String, Player] = {}
-	for car in cars:
-		var roof := cars[car]
-		on_top[car] = stage.add_hero(roof + Vector3.UP * 0.3)
-		# From the middle of the road, running at the side of the car.
-		var way := signf(roof.x)
-		beside[car] = stage.add_hero(Vector3(-way * 0.5, 0.05, roof.z), -way * PI / 2.0)
-	await stage.steps(60)
-	for car in cars:
-		expect_true(on_top[car].is_on_floor(), "stands on the %s" % car)
-		expect_near(on_top[car].position.y, cars[car].y, 0.03, "height on the %s" % car)
-	_hold_move(stage, [])
-	await stage.steps(90)
-	for car in cars:
-		var x := absf(beside[car].position.x)
-		expect_true(beside[car].position.x * cars[car].x > 0.0, "gets to the %s" % car)
-		# The side is at 0.925 and the hero is 0.35 wide to each side.
-		expect_near(x, 0.575, 0.05, "the side of the %s stops the hero" % car)
-	stage.close()
 	return true
 
 

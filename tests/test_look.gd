@@ -5,9 +5,12 @@ const FONT_PATH := "res://assets/fonts/roboto_condensed/RobotoCondensed.ttf"
 const THEME_PATH := "res://shared/look/game_theme.tres"
 const POLISH_LETTERS := "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ"
 const MIN_TEXT_SIZE := 24
+const SIGN_PATH := "res://shared/props/street_sign.tscn"
+const PLAN_PATH := "res://features/starter_blocks/plan.tres"
+const GROUND_PATH := "res://features/starter_blocks/built/ground_mesh.res"
 ## Scenes with materials named after a `Palette` constant.
 const COLORED_SCENES: Array[String] = [
-	"res://features/sample_street/sample_street.tscn", "res://shared/models/hero.tscn"
+	SIGN_PATH, "res://features/starter_blocks/built/district.tscn", "res://shared/models/hero.tscn"
 ]
 
 
@@ -78,18 +81,63 @@ func test_scene_colors_match_the_palette() -> bool:
 						"%s in %s" % [material.resource_name, path.get_file()]
 					)
 		root.free()
-	for name: String in ["GRASS", "ROAD", "PAVEMENT", "KERB", "METAL", "STREET_SIGN"]:
+	for name: String in ["METAL", "STREET_SIGN", "WATER"]:
 		expect_true(checked.has(name), "%s was checked" % name)
 	expect_true(checked.has("HERO_HOODIE"), "HERO_HOODIE was checked")
 	return true
 
 
+## The ground keeps its colors in its corners, not in named materials.
+func test_ground_colors_match_the_palette() -> bool:
+	var ground := load(GROUND_PATH) as ArrayMesh
+	var expected: Array[Array] = [
+		[Palette.ROAD, Palette.CONCRETE, Palette.KERB, Palette.PAVEMENT, Palette.GRASS],
+		[Palette.TRIM, Palette.METAL],
+	]
+	for surface in expected.size():
+		var found: Dictionary[String, bool] = {}
+		for color: Color in ground.surface_get_arrays(surface)[Mesh.ARRAY_COLOR]:
+			found[color.to_html()] = true
+		var wanted: Dictionary[String, bool] = {}
+		for color: Color in expected[surface]:
+			wanted[color.to_html()] = true
+		found.sort()
+		wanted.sort()
+		expect_eq(found, wanted, "colors of ground surface %d" % surface)
+	return true
+
+
 ## Text on a sign cannot use the theme, so its color is checked here.
 func test_sign_text_matches_the_palette() -> bool:
-	var root := (load(COLORED_SCENES[0]) as PackedScene).instantiate()
-	var text := root.get_node("Props/StreetSign/Text") as Label3D
+	var root := (load(SIGN_PATH) as PackedScene).instantiate()
+	var text := root.get_node("Text") as Label3D
 	_expect_color(text.modulate, Palette.STREET_SIGN_TEXT, "street sign text")
 	root.free()
+	return true
+
+
+## The plate is wide enough for every street name of the district, with blue on both
+## sides of the text.
+func test_sign_plates_fit_their_text() -> bool:
+	var plan := load(PLAN_PATH) as StreetPlan
+	var tree := Engine.get_main_loop() as SceneTree
+	for street in plan.streets:
+		if street.display_name.is_empty():
+			continue
+		var sign_post := (load(SIGN_PATH) as PackedScene).instantiate() as StreetSign
+		sign_post.street_name = street.display_name
+		tree.root.add_child(sign_post)
+		# Godot measures the drawn text a frame later.
+		await tree.process_frame
+		var text := (sign_post.get_node("Text") as Label3D).get_aabb().size.x
+		var plate := sign_post.get_node("Plate") as MeshInstance3D
+		var width := plate.get_aabb().size.x * plate.scale.x
+		expect_true(text > 0.5, "%s has a text: %.2f m" % [street.display_name, text])
+		expect_true(
+			width >= text + 0.2,
+			"%s, %.2f m wide, fits its plate of %.2f m" % [street.display_name, text, width]
+		)
+		sign_post.free()
 	return true
 
 

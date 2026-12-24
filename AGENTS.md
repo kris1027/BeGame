@@ -21,9 +21,10 @@ godot --path .        # play the game (godot -e --path . opens the editor)
 tools/check.sh        # import, compile every script, file links and sizes, 300 frame headless run
 tools/build.sh        # check, then export macOS and Windows into build/
 tools/make_buildings.sh  # rebuild shared/buildings/built/ from the settings files
+tools/make_district.sh   # rebuild features/starter_blocks/built/ from plan.tres, after any change to it, a building, shared/streets/ or shared/props/
 # Added by /develop tooling:
 gdformat --check . && gdlint .                                      # format and lint (gdtoolkit)
-godot --headless --path . --script res://tests/test_runner.gd       # unit tests
+godot --headless --path . --fixed-fps 120 --script res://tests/test_runner.gd  # unit tests
 ```
 
 ## Specs
@@ -32,7 +33,7 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/index.md` (plus `rationa
 
 ## Rules
 
-- **Layout**: `features/<name>/` holds a feature's scenes, scripts and data; `shared/` only for things two or more features use; `autoload/` for the few true singletons; nothing outside `debug/` depends on `debug/` (only `main/main.gd` may `load()` a `res://debug` path, in debug builds).
+- **Layout**: `features/<name>/` holds a feature's scenes, scripts and data; `shared/` only for things two or more features use, or that a spec puts there for a later feature (`shared/streets/` and `shared/props/`, spec 0005); `autoload/` for the few true singletons; nothing outside `debug/` depends on `debug/` (only `main/main.gd` may `load()` a `res://debug` path, in debug builds).
 - **SOLID, the Godot way**: one scene and script per thing, one job per class (aim under 200 lines). Compose child scenes rather than inherit more than one level deep. Pass dependencies in through `@export` properties or a typed `setup()` call from the parent, never by reaching for globals.
 - **Communication**: call down into nodes you own, send typed signals up. A feature never touches another feature's nodes; cross feature events go through the one `Events` autoload (created by the first feature that needs it). No other service locator.
 - **Physics and motion**: 1 unit = 1 metre, +Y up, -Z forward. Gameplay moves in `_physics_process()`; follow cameras move in `_process()` using `get_global_transform_interpolated()`; call `reset_physics_interpolation()` after a teleport or spawn.
@@ -75,5 +76,6 @@ MCP servers: godot (`@coding-solo/godot-mcp`, configured; predates 4.8, so `tool
 <!-- Nested AGENTS.md files are listed here as they are created -->
 - [shared/data/AGENTS.md](shared/data/AGENTS.md): car and weapon definitions, the `GameData` catalog and `PlayerProgress`
 - [shared/buildings/AGENTS.md](shared/buildings/AGENTS.md): settings files turned into finished houses and blocks by a tool
+- [shared/streets/AGENTS.md](shared/streets/AGENTS.md): the plan file turned into a finished district by a tool
 
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._
