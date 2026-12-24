@@ -1,7 +1,8 @@
 extends Camera3D
 ## Free flying camera for debug builds. F4 starts it where the current camera
-## stands, and F4 again hands the view back and frees the mouse. WASD moves,
+## stands, and F4 again hands the view and the mouse back as they were. WASD moves,
 ## Q goes down, E goes up, the mouse looks and Shift goes four times faster.
+## Esc and clicks do nothing while flying.
 ## Loaded only by main/main.gd, and only when OS.is_debug_build() is true.
 
 const TOGGLE_ACTION := &"debug_toggle_fly_camera"
@@ -30,6 +31,7 @@ const DEGREES_PER_PIXEL := 0.1
 const MAX_PITCH_DEGREES := 89.0
 
 var _game_camera: Camera3D
+var _mouse_mode_before := Input.MOUSE_MODE_VISIBLE
 
 
 func _ready() -> void:
@@ -48,9 +50,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_start()
 		get_viewport().set_input_as_handled()
-	elif current and event is InputEventMouseMotion:
-		_look((event as InputEventMouseMotion).screen_relative)
+	elif current and _belongs_to_flying(event):
+		# Handled, so the game never sees it. `main` adds this camera last, and
+		# Godot asks the last node first.
 		get_viewport().set_input_as_handled()
+		var motion := event as InputEventMouseMotion
+		if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_look(motion.screen_relative)
 
 
 func _process(delta: float) -> void:
@@ -71,16 +77,23 @@ func _start() -> void:
 	fov = _game_camera.fov
 	make_current()
 	set_process(true)
+	_mouse_mode_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _stop() -> void:
 	set_process(false)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# A mouse that is free by now was freed by leaving the window. It stays free.
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = _mouse_mode_before
 	if is_instance_valid(_game_camera):
 		_game_camera.make_current()
 	else:
 		clear_current()
+
+
+func _belongs_to_flying(event: InputEvent) -> bool:
+	return event is InputEventMouse or event.is_action(&"free_mouse")
 
 
 func _look(pixels: Vector2) -> void:
