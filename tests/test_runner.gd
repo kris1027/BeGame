@@ -5,6 +5,8 @@ extends SceneTree
 ## Run it from the project folder (import first on a fresh checkout):
 ##   godot --headless --path . --import
 ##   godot --headless --path . --script res://tests/test_runner.gd
+## Name files after `--` to run only those, for example `-- test_player_jump.gd`.
+## Runs of different files may go side by side.
 ## The last line reads `Results: N passed, M failed`. CI also treats a run with
 ## no passing checks as a failure, so a runner that silently skips everything
 ## cannot go green.
@@ -22,8 +24,9 @@ func _initialize() -> void:
 	# Nodes added to the tree only work once the first frame has started.
 	await process_frame
 	var own_path: String = get_script().resource_path
+	var only := OS.get_cmdline_user_args()
 	for path in _test_files(TESTS_DIR):
-		if path == own_path:
+		if path == own_path or not (only.is_empty() or path.get_file() in only):
 			continue
 		await _run_file(path)
 	print("Results: %d passed, %d failed" % [_passed, _failed])
