@@ -83,7 +83,7 @@ func test_empty_files_are_refused() -> bool:
 func _expect_problem(data: Resource, field: String, value: float) -> void:
 	data.set(field, value)
 	var problems: PackedStringArray = data.call("validate")
-	expect_true(not problems.is_empty(), "%s %s is refused" % [field, value])
+	expect_eq(problems.size(), 1, "problems for %s %s" % [field, value])
 	var named := Array(problems).any(func(problem: String) -> bool: return field in problem)
 	expect_true(named, "%s %s is named" % [field, value])
 

@@ -57,13 +57,14 @@ func validate() -> PackedStringArray:
 	return problems
 
 
-## One problem at most: a speed that is not above 0 is not compared as well.
+## One problem at most: a speed that is not above 0 is not compared as well, and
+## an endless `slower` has its own problem already.
 func _check_faster(
 	problems: PackedStringArray, value: float, slower: float, field: String, slower_field: String
 ) -> void:
 	var count := problems.size()
 	DataRules.check_positive(problems, value, field)
-	if problems.size() == count and value <= slower:
+	if problems.size() == count and is_finite(slower) and value <= slower:
 		problems.append("%s must be above %s (%s), got %s" % [field, slower_field, slower, value])
 
 

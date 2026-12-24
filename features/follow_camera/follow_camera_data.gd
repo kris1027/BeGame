@@ -60,11 +60,7 @@ func validate() -> PackedStringArray:
 	DataRules.check_positive(problems, pivot_height, "pivot_height")
 	DataRules.check_positive(problems, height_rate, "height_rate")
 	DataRules.check_positive(problems, return_rate, "return_rate")
-	DataRules.check_positive(problems, hide_distance, "hide_distance")
-	if hide_distance >= distance and distance > 0.0:
-		problems.append(
-			"hide_distance must be below distance (%s), got %s" % [distance, hide_distance]
-		)
+	_check_hide_distance(problems)
 	_check_pitches(problems)
 	DataRules.check_positive(problems, mouse_degrees_per_pixel, "mouse_degrees_per_pixel")
 	_check_not_negative(problems, drift_delay, "drift_delay")
@@ -72,6 +68,16 @@ func validate() -> PackedStringArray:
 	_check_view_angles(problems)
 	DataRules.check_positive(problems, view_angle_rate, "view_angle_rate")
 	return problems
+
+
+## One problem at most: broken numbers are not compared as well.
+func _check_hide_distance(problems: PackedStringArray) -> void:
+	var count := problems.size()
+	DataRules.check_positive(problems, hide_distance, "hide_distance")
+	if problems.size() == count and hide_distance >= distance and distance > 0.0:
+		problems.append(
+			"hide_distance must be below distance (%s), got %s" % [distance, hide_distance]
+		)
 
 
 func _check_pitches(problems: PackedStringArray) -> void:
