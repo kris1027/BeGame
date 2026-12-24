@@ -140,9 +140,46 @@ static func _compare_scene(
 		difference = "the collision box has another size"
 	elif not actual_shape.position.is_equal_approx(expected_shape.position):
 		difference = "the collision box moved"
+	else:
+		difference = compare_camera_bodies(
+			actual.get_node_or_null("CameraBody") as StaticBody3D,
+			expected.get_node("CameraBody") as StaticBody3D
+		)
 	actual.free()
 	expected.free()
 	return difference
+
+
+## Compares the camera only shapes of two buildings. Returns the first
+## difference, or an empty string.
+static func compare_camera_bodies(actual: StaticBody3D, expected: StaticBody3D) -> String:
+	if actual == null:
+		return "the CameraBody is missing"
+	if (
+		actual.collision_layer != expected.collision_layer
+		or actual.collision_mask != expected.collision_mask
+	):
+		return "the CameraBody has another layer or mask"
+	if actual.get_child_count() != expected.get_child_count():
+		return "the CameraBody has another number of shapes"
+	for index in expected.get_child_count():
+		var wanted := expected.get_child(index) as CollisionShape3D
+		var found := actual.get_child(index) as CollisionShape3D
+		var hull := found.shape as ConvexPolygonShape3D if found != null else null
+		if hull == null or not found.transform.is_equal_approx(wanted.transform):
+			return "CameraBody shape %d is missing or moved" % (index + 1)
+		if not _are_same_points(hull.points, (wanted.shape as ConvexPolygonShape3D).points):
+			return "CameraBody shape %d has other corners" % (index + 1)
+	return ""
+
+
+static func _are_same_points(a: PackedVector3Array, b: PackedVector3Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for index in b.size():
+		if a[index].distance_to(b[index]) > POSITION_TOLERANCE:
+			return false
+	return true
 
 
 static func _is_same_color(a: Color, b: Color) -> bool:

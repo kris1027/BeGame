@@ -13,7 +13,8 @@ Houses and blocks of flats, made by a tool from small settings files. Shapes, si
 
 - `BuildingBuilder` turns settings into a mesh and a scene. `HouseShape` and `BlockShape` extend `BuildingShape` and hold everything that differs between kinds: parts, sizes and patch settings. Only `BuildingBuilder._shape_for()` picks between them. `BuildingWear` adds patches and blinds and runs last, `BuildingSurface` collects faces. Reading, comparing and saving files lives in `tools/building_files.gd`.
 - The root stands at the middle of the front wall on the ground, and the front faces -Z.
-- At most two mesh surfaces (matte and glass) and one collision box around the walls only, so porches and balconies do not catch cars.
+- At most two mesh surfaces (matte and glass) and one solid box around the walls only (`Body`), so porches and balconies do not catch cars.
+- Roofs, porches and balconies get closed shapes without dents in a second body, `CameraBody`, on the layer `camera_only`: only the follow camera notices them ([spec 0004](../../docs/specs/0004-walking-camera/index.md)). Every `BuildingShape` returns them from `camera_shapes()`.
 - The same settings must always give the same mesh. The only randomness is a generator seeded with `wear_seed`.
 - Only the tool and the tests use this code. The game loads the finished scenes in `built/`.
 

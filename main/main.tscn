@@ -3,10 +3,20 @@
 [ext_resource type="Script" uid="uid://bxsxy4iot37w" path="res://main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://features/sample_street/sample_street.tscn" id="2_street"]
 [ext_resource type="PackedScene" path="res://features/hud/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://features/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://features/follow_camera/follow_camera.tscn" id="5_camera"]
+[ext_resource type="Script" path="res://main/mouse_capture.gd" id="6_mouse"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
 [node name="SampleStreet" parent="." instance=ExtResource("2_street")]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+
+[node name="FollowCamera" parent="." instance=ExtResource("5_camera")]
+
+[node name="MouseCapture" type="Node" parent="."]
+script = ExtResource("6_mouse")
 
 [node name="Hud" parent="." instance=ExtResource("3_hud")]

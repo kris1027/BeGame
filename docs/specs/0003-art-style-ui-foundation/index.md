@@ -153,7 +153,7 @@ Walls are flat boxes. Openings are not cut out, they are thin boxes laid on the 
 
 - **Wear**, from `wear` and `wear_seed`, front wall only: `round(wear × 12)` flat patches for a house, `round(wear × 30)` for a block, with 5 to 7 uneven corners, 0.4 to 1.4 across both ways, 2 cm in front of the wall. `EXPOSED_BRICK` on houses, `BARE_PANEL` on blocks. They avoid every other part: try 20 spots, then skip that patch. Each window except the attic one has a `wear × 0.4` chance of a roller blind (`BLIND`) covering the top 30% to 100% of its glass, front 0.14.
 - **Mesh**: surface 0 is everything matte, colored per vertex (corner point) with `building_wall.tres` (`vertex_color_use_as_albedo` and `vertex_color_is_srgb` on, roughness 1). Surface 1 is glass with `building_glass.tres` (the same, roughness 0.25). Leave out texture coordinates and tangents.
-- **Collision box**: the walls only, so porches and balconies do not catch cars.
+- **Collision box**: the walls only, so porches and balconies do not catch cars. [Spec 0004](../0004-walking-camera/index.md) adds a second body that only the camera notices.
 
 ### Models and scale
 

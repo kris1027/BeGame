@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/follow_camera/follow_camera.gd" id="1_camera"]
+[ext_resource type="Resource" path="res://features/follow_camera/follow_camera.tres" id="2_data"]
+
+[node name="FollowCamera" type="Camera3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_camera")
+data = ExtResource("2_data")

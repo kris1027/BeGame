@@ -52,10 +52,37 @@ func add_parts(builder: BuildingBuilder) -> void:
 		AABB(roof_corner - edge, Vector3(walls.x, ROOF_EDGE_HEIGHT, walls.z) + edge * 2.0),
 		Palette.CONCRETE
 	)
-	var sections := floori(walls.x / SECTION_MIN_WIDTH)
-	var section_width := walls.x / sections
-	for section in sections:
-		_add_section(builder, -walls.x / 2.0 + section_width * (section + 0.5), section_width)
+	for middle in _section_middles(builder.data):
+		_add_section(builder, middle, walls.x / _section_count(builder.data))
+
+
+## One tall shape around the balconies of each stair section.
+func camera_shapes(building: BuildingData) -> Array[PackedVector3Array]:
+	var lowest_slab := _window_height(1) - BALCONY_SLAB_DROP
+	var highest_rail := _window_height(building.floors - 1) - RAIL_DROP
+	var shapes: Array[PackedVector3Array] = []
+	for middle in _section_middles(building):
+		shapes.append(
+			_balcony_corners(middle, lowest_slab, BALCONY_SLAB, highest_rail, RAIL, RAIL_FRONT)
+		)
+	return shapes
+
+
+static func _section_count(building: BuildingData) -> int:
+	return floori(building.width_m / SECTION_MIN_WIDTH)
+
+
+## Where the middle of each stair section is along the front wall.
+static func _section_middles(building: BuildingData) -> PackedFloat32Array:
+	var count := _section_count(building)
+	var middles := PackedFloat32Array()
+	for section in count:
+		middles.append(building.width_m * ((section + 0.5) / count - 0.5))
+	return middles
+
+
+static func _window_height(floor_index: int) -> float:
+	return FIRST_WINDOW_HEIGHT + FLOOR_HEIGHT * floor_index
 
 
 static func _add_section(builder: BuildingBuilder, middle: float, width: float) -> void:
@@ -67,7 +94,7 @@ static func _add_section(builder: BuildingBuilder, middle: float, width: float) 
 		)
 	builder.add_panel(Vector2(middle, ENTRANCE_HEIGHT), ENTRANCE, ENTRANCE_FRONT, Palette.DOOR)
 	for floor_index in builder.data.floors:
-		var y := FIRST_WINDOW_HEIGHT + FLOOR_HEIGHT * floor_index
+		var y := _window_height(floor_index)
 		for side: float in [-1.0, 1.0]:
 			builder.add_window(Vector2(middle + side * WINDOW_ASIDE * width, y), WINDOW)
 		if floor_index > 0:

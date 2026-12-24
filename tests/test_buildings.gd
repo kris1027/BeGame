@@ -76,6 +76,45 @@ func test_house_scene() -> bool:
 	return true
 
 
+## Only the camera notices the shapes around roofs, porches and balconies.
+func test_camera_shapes() -> bool:
+	var data := _house()
+	_expect_camera_shapes(data, 3)
+	data.floors = 1
+	_expect_camera_shapes(data, 2)
+	data.gable_to_street = not data.gable_to_street
+	_expect_camera_shapes(data, 2)
+	# One per stair section.
+	var block := _block()
+	block.width_m = 39.0
+	_expect_camera_shapes(block, 3)
+	return true
+
+
+## A moved corner of a camera shape is noticed, so the built file check covers it.
+func test_changed_camera_shapes_are_noticed() -> bool:
+	var data := _house()
+	var mesh := BuildingBuilder.build_mesh(data)
+	var a := BuildingBuilder.build_scene(data, mesh)
+	var b := BuildingBuilder.build_scene(data, mesh)
+	var body := a.get_node("CameraBody") as StaticBody3D
+	var expected := b.get_node("CameraBody") as StaticBody3D
+	expect_eq(BuildingFiles.compare_camera_bodies(body, expected), "", "the same bodies")
+	expect_true(
+		not BuildingFiles.compare_camera_bodies(null, expected).is_empty(), "a missing body"
+	)
+	var hull := (body.get_child(0) as CollisionShape3D).shape as ConvexPolygonShape3D
+	var points := hull.points
+	points[0].x += 0.01
+	hull.points = points
+	expect_true(
+		not BuildingFiles.compare_camera_bodies(body, expected).is_empty(), "a moved corner"
+	)
+	a.free()
+	b.free()
+	return true
+
+
 ## Every legal size builds, not only the shipped ones.
 func test_size_limits_build() -> bool:
 	for width: float in [8.0, 14.0]:
@@ -164,6 +203,27 @@ func test_tool_skips_broken_files() -> bool:
 	expect_eq(BuildingFiles.read_file_id(mesh_path), mesh_path.hash(), "mesh file id")
 	_clear_out_folder()
 	return true
+
+
+## Every corner of a camera shape lies on or inside what is drawn, and together
+## with the walls the shapes reach as high as the roof and as far as the front.
+func _expect_camera_shapes(data: BuildingData, count: int) -> void:
+	var mesh := BuildingBuilder.build_mesh(data)
+	var root := BuildingBuilder.build_scene(data, mesh)
+	var body := root.get_node("CameraBody") as StaticBody3D
+	expect_eq(body.collision_layer, 16, "%s camera layer" % data.id)
+	expect_eq(body.collision_mask, 0, "%s camera mask" % data.id)
+	expect_eq(body.get_child_count(), count, "%s camera shapes" % data.id)
+	var drawn := mesh.get_aabb().grow(0.001)
+	var highest := 0.0
+	for child: CollisionShape3D in body.get_children():
+		for corner in (child.shape as ConvexPolygonShape3D).points:
+			expect_true(drawn.has_point(corner), "%s corner %s is drawn" % [data.id, corner])
+			highest = maxf(highest, corner.y)
+	if data.kind == BuildingData.Kind.HOUSE:
+		var walls := data.floors * HouseShape.FLOOR_HEIGHT + HouseShape.BASE_HEIGHT
+		expect_true(highest > walls + 3.0, "%s roof is filled up to %.2f" % [data.id, highest])
+	root.free()
 
 
 func _expect_one_problem(data: BuildingData, label: String) -> void:

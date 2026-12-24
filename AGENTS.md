@@ -36,6 +36,7 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title/index.md` (plus `rationa
 - **SOLID, the Godot way**: one scene and script per thing, one job per class (aim under 200 lines). Compose child scenes rather than inherit more than one level deep. Pass dependencies in through `@export` properties or a typed `setup()` call from the parent, never by reaching for globals.
 - **Communication**: call down into nodes you own, send typed signals up. A feature never touches another feature's nodes; cross feature events go through the one `Events` autoload (created by the first feature that needs it). No other service locator.
 - **Physics and motion**: 1 unit = 1 metre, +Y up, -Z forward. Gameplay moves in `_physics_process()`; follow cameras move in `_process()` using `get_global_transform_interpolated()`; call `reset_physics_interpolation()` after a teleport or spawn.
+- **Physics layers**: named in `project.godot`, explained in `design.md`. Scripts use the `PhysicsLayers` constants, scenes hold the plain numbers.
 - **Naming**: official GDScript style. snake_case files, folders, functions, variables and signals; PascalCase `class_name` and node names; CONSTANT_CASE constants; leading `_` for private members.
 - **Docs**: every script starts with a `##` doc comment; public functions, signals and `@export` properties get one too.
 - **Errors**: bad state means `push_error("<what and why>")` then an early return, never a silent failure. Error lines fail `tools/check.sh`; a known harmless one goes in `tools/allowed_errors.txt` with a reason.
@@ -69,6 +70,8 @@ MCP servers: godot (`@coding-solo/godot-mcp`, configured; predates 4.8, so `tool
 
 ## Context files
 
+- [features/player/AGENTS.md](features/player/AGENTS.md): the hero's movement, jumps, animations and feel file
+- [features/follow_camera/AGENTS.md](features/follow_camera/AGENTS.md): the camera behind the hero, what blocks it and its feel file
 <!-- Nested AGENTS.md files are listed here as they are created -->
 - [shared/data/AGENTS.md](shared/data/AGENTS.md): car and weapon definitions, the `GameData` catalog and `PlayerProgress`
 - [shared/buildings/AGENTS.md](shared/buildings/AGENTS.md): settings files turned into finished houses and blocks by a tool

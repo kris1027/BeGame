@@ -2,16 +2,32 @@
 
 [ext_resource type="ArrayMesh" path="res://shared/buildings/built/dom_parterowy_mesh.res" id="1_iebt0"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ovj74"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_iebt0"]
 size = Vector3(11, 3.5, 10)
 
-[node name="DomParterowy" type="Node3D" unique_id=1665048407]
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ovj74"]
+points = PackedVector3Array(-6.2, 2.912, -0.5, -6.341502, 3.080455, -0.5, 0, 8.407317, -0.5, -6.2, 2.912, 10.5, -6.341502, 3.080455, 10.5, 0, 8.407317, 10.5, 6.2, 2.912, -0.5, 6.341502, 3.080455, -0.5, 0, 8.407317, -0.5, 6.2, 2.912, 10.5, 6.341502, 3.080455, 10.5, 0, 8.407317, 10.5)
 
-[node name="Walls" type="MeshInstance3D" parent="." unique_id=782490499]
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1va5c"]
+points = PackedVector3Array(-1.1, 2.875, -1.35, -1.1, 2.875, 0, -1.1, 3.025, -1.35, -1.1, 3.025, 0, 1.1, 2.875, -1.35, 1.1, 2.875, 0, 1.1, 3.025, -1.35, 1.1, 3.025, 0)
+
+[node name="DomParterowy" type="Node3D" unique_id=1639632]
+
+[node name="Walls" type="MeshInstance3D" parent="." unique_id=848768471]
 mesh = ExtResource("1_iebt0")
 
-[node name="Body" type="StaticBody3D" parent="." unique_id=1516522763]
+[node name="Body" type="StaticBody3D" parent="." unique_id=1183556366]
 
-[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=997293653]
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=282678537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 5)
-shape = SubResource("BoxShape3D_ovj74")
+shape = SubResource("BoxShape3D_iebt0")
+
+[node name="CameraBody" type="StaticBody3D" parent="." unique_id=366304699]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape1" type="CollisionShape3D" parent="CameraBody" unique_id=543536795]
+shape = SubResource("ConvexPolygonShape3D_ovj74")
+
+[node name="Shape2" type="CollisionShape3D" parent="CameraBody" unique_id=1950853957]
+shape = SubResource("ConvexPolygonShape3D_1va5c")
