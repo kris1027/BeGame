@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://brhk7vx"]
+
+[ext_resource type="Script" path="res://shared/streets/ground_body.gd" id="1_4gpgb"]
+[ext_resource type="ArrayMesh" path="res://features/starter_blocks/built/ground_mesh.res" id="2_hvi87"]
+
+[node name="District" type="Node3D" unique_id=225145739]
+metadata/source_hash = "5d736bb2376af3bfea9435bfa258732a450eab6ce1f2735f247afdec196cb2cf"
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=517457607]
+script = ExtResource("1_4gpgb")
+mesh = ExtResource("2_hvi87")
+
+[node name="Drawn" type="MeshInstance3D" parent="Ground" unique_id=1995547232]
+mesh = ExtResource("2_hvi87")
+
+[node name="Start" type="Marker3D" parent="." unique_id=692599595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19975752, 8)

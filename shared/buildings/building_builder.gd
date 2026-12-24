@@ -91,6 +91,12 @@ static func build_scene(building: BuildingData, mesh: ArrayMesh) -> Node3D:
 	return root
 
 
+## Width and depth of the walls on the ground.
+static func footprint(building: BuildingData) -> Vector2:
+	var size := _shape_for(building.kind).wall_size(building)
+	return Vector2(size.x, size.z)
+
+
 static func _camera_body(building: BuildingData) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "CameraBody"

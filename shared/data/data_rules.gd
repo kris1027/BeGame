@@ -43,3 +43,29 @@ static func check_scene(problems: PackedStringArray, scene: PackedScene, field: 
 		problems.append("%s is missing" % field)
 	elif not scene.can_instantiate():
 		problems.append("%s cannot be instantiated" % field)
+
+
+## Adds a problem unless `value` is a real number. Fields that may be 0 default to
+## `NAN`, so one left out of a file is noticed.
+static func check_number(problems: PackedStringArray, value: float, field: String) -> void:
+	if not is_finite(value):
+		problems.append("%s must be a number, got %s" % [field, value])
+
+
+## Adds a problem unless `points` has at least `least` real points.
+static func check_points(
+	problems: PackedStringArray, points: PackedVector2Array, least: int, field: String
+) -> void:
+	if points.size() < least:
+		problems.append("%s needs at least %d points, got %d" % [field, least, points.size()])
+	for point in points:
+		if not point.is_finite():
+			problems.append("%s has a point that is not a place: %s" % [field, point])
+
+
+## Adds the problems of a part, each starting with the name of that part.
+static func add_part(
+	problems: PackedStringArray, part_problems: PackedStringArray, part: String
+) -> void:
+	for problem in part_problems:
+		problems.append("%s: %s" % [part, problem])

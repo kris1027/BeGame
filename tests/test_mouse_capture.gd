@@ -53,7 +53,10 @@ func test_main_scene() -> bool:
 	tree.root.add_child(main)
 	var hero := main.get_node("Player") as Player
 	var camera := main.get_node("FollowCamera") as FollowCamera
-	expect_eq(hero.position, Vector3(0.0, 0.0, 8.0), "start point")
+	var start := (main.get_node("StarterBlocks") as StarterBlocks).get_player_start()
+	expect_eq(Vector2(start.origin.x, start.origin.z), Vector2(0.0, 8.0), "start on Do Wilgi")
+	expect_true((-start.basis.z).is_equal_approx(Vector3.FORWARD), "looking north")
+	expect_eq(hero.position, start.origin, "start point")
 	expect_true(camera.current, "the follow camera is in use")
 	expect_near(camera.position.z, 8.0 + 3.6 * cos(deg_to_rad(10.0)), 0.05, "camera behind")
 	expect_near(camera.position.x, 0.35, 0.05, "camera a little to the right")

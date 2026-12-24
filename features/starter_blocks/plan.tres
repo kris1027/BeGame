@@ -1,0 +1,176 @@
+[gd_resource type="Resource" script_class="StreetPlan" format=3]
+
+[ext_resource type="Script" path="res://shared/streets/street_plan.gd" id="plan"]
+[ext_resource type="Script" path="res://shared/streets/street_data.gd" id="street"]
+[ext_resource type="Script" path="res://shared/streets/ground_data.gd" id="ground"]
+[ext_resource type="Script" path="res://shared/streets/ground_profile.gd" id="profile"]
+[ext_resource type="Script" path="res://shared/streets/ground_mound.gd" id="mound"]
+[ext_resource type="Script" path="res://shared/streets/ground_area.gd" id="area"]
+
+[sub_resource type="Resource" id="do_wilgi"]
+script = ExtResource("street")
+id = &"do_wilgi"
+display_name = "ul. Do Wilgi"
+points = PackedVector2Array(0, -100, 0, 40, 72, 42, 121.6, 62)
+width_m = 6.0
+bend_radius_m = 30.0
+pavement_m = 2.0
+lamp_spacing_m = 25.0
+lamp_offset_m = -4.7
+
+[sub_resource type="Resource" id="cegielniana"]
+script = ExtResource("street")
+id = &"cegielniana"
+display_name = "ul. Cegielniana"
+points = PackedVector2Array(0, -100, -13, -214, -14, -300)
+width_m = 6.0
+bend_radius_m = 8.0
+pavement_m = 2.0
+lamp_spacing_m = 25.0
+lamp_offset_m = 4.7
+
+[sub_resource type="Resource" id="ciesielska"]
+script = ExtResource("street")
+id = &"ciesielska"
+display_name = "ul. Ciesielska"
+points = PackedVector2Array(-13, -214, 191, -190, 202, -190)
+width_m = 6.0
+bend_radius_m = 8.0
+pavement_m = 2.0
+lamp_spacing_m = 25.0
+lamp_offset_m = 4.7
+
+[sub_resource type="Resource" id="deotymy"]
+script = ExtResource("street")
+id = &"deotymy"
+display_name = "ul. Deotymy"
+points = PackedVector2Array(0, -100, 64, -104)
+width_m = 6.0
+bend_radius_m = 0.0
+pavement_m = 2.0
+lamp_spacing_m = 25.0
+lamp_offset_m = 4.7
+
+[sub_resource type="Resource" id="hoffmanowej"]
+script = ExtResource("street")
+id = &"hoffmanowej"
+display_name = "ul. Hoffmanowej"
+points = PackedVector2Array(71, -204, 64, -104, 72, 42)
+width_m = 6.0
+bend_radius_m = 8.0
+pavement_m = 2.0
+lamp_spacing_m = 25.0
+lamp_offset_m = -4.7
+
+[sub_resource type="Resource" id="parking_entry"]
+script = ExtResource("street")
+id = &"parking_entry"
+points = PackedVector2Array(66, -43, 84, -43)
+width_m = 6.0
+bend_radius_m = 0.0
+pavement_m = 0.0
+lamp_spacing_m = 0.0
+
+[sub_resource type="Resource" id="zakopianska_south"]
+script = ExtResource("street")
+id = &"zakopianska_south"
+display_name = "ul. Zakopiańska"
+points = PackedVector2Array(246.66, -330, 64.83, 240)
+width_m = 7.3
+bend_radius_m = 0.0
+pavement_m = 0.0
+centre_dashes = true
+lamp_spacing_m = 32.0
+lamp_offset_m = -4.76
+
+[sub_resource type="Resource" id="zakopianska_north"]
+script = ExtResource("street")
+id = &"zakopianska_north"
+display_name = "ul. Zakopiańska"
+points = PackedVector2Array(74.83, 240, 256.66, -330)
+width_m = 7.3
+bend_radius_m = 0.0
+pavement_m = 0.0
+rounds_corners = false
+centre_dashes = true
+lamp_spacing_m = 0.0
+
+[sub_resource type="Resource" id="crossing_do_wilgi"]
+script = ExtResource("street")
+id = &"crossing_do_wilgi"
+points = PackedVector2Array(121.6, 62, 131.6, 62)
+width_m = 9.0
+bend_radius_m = 0.0
+pavement_m = 0.0
+rounds_corners = false
+lamp_spacing_m = 0.0
+
+[sub_resource type="Resource" id="crossing_ciesielska"]
+script = ExtResource("street")
+id = &"crossing_ciesielska"
+points = PackedVector2Array(202, -190, 212, -190)
+width_m = 9.0
+bend_radius_m = 0.0
+pavement_m = 0.0
+rounds_corners = false
+lamp_spacing_m = 0.0
+
+[sub_resource type="Resource" id="parking_lot"]
+script = ExtResource("area")
+kind = 0
+points = PackedVector2Array(82, -56, 122, -56, 122, -31, 82, -31)
+
+[sub_resource type="Resource" id="tram_bed"]
+script = ExtResource("area")
+kind = 1
+points = PackedVector2Array(231.224, -330, 239.096, -330, 57.266, 240, 49.394, 240)
+
+[sub_resource type="Resource" id="grass_strip"]
+script = ExtResource("area")
+kind = 2
+points = PackedVector2Array(250.243, -330, 253.077, -330, 71.247, 240, 68.413, 240)
+
+[sub_resource type="Resource" id="east_pavement"]
+script = ExtResource("area")
+kind = 3
+points = PackedVector2Array(260.495, -330, 263.225, -330, 81.395, 240, 78.665, 240)
+
+[sub_resource type="Resource" id="north_profile"]
+script = ExtResource("profile")
+z = -420.0
+points = PackedVector2Array(-400, -2.5, -140, -2.5, -8, 0, 259.37, 5, 420, 5)
+
+[sub_resource type="Resource" id="south_profile"]
+script = ExtResource("profile")
+z = 330.0
+points = PackedVector2Array(-400, -2.5, -140, -2.5, -8, 0, 20.12, 5, 420, 5)
+
+[sub_resource type="Resource" id="low_mound"]
+script = ExtResource("mound")
+centre = Vector2(5, 92)
+radius_m = 9.0
+height_m = 1.6
+
+[sub_resource type="Resource" id="high_mound"]
+script = ExtResource("mound")
+centre = Vector2(38, 118)
+radius_m = 12.0
+height_m = 2.6
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("ground")
+profiles = Array[ExtResource("profile")]([SubResource("north_profile"), SubResource("south_profile")])
+river = PackedVector2Array(-170, -420, -170, -250, -160, -100, -150, -10, -110, 40, -60, 70, -46, 100, -20, 140, 20, 160, 40, 167)
+mounds = Array[ExtResource("mound")]([SubResource("low_mound"), SubResource("high_mound")])
+size = Rect2(-280, -420, 680, 750)
+
+[resource]
+script = ExtResource("plan")
+district_name = "Łagiewniki"
+streets = Array[ExtResource("street")]([SubResource("do_wilgi"), SubResource("cegielniana"), SubResource("ciesielska"), SubResource("deotymy"), SubResource("hoffmanowej"), SubResource("parking_entry"), SubResource("zakopianska_south"), SubResource("zakopianska_north"), SubResource("crossing_do_wilgi"), SubResource("crossing_ciesielska")])
+corner_radius_m = 5.0
+ground = SubResource("ground")
+areas = Array[ExtResource("area")]([SubResource("parking_lot"), SubResource("tram_bed"), SubResource("grass_strip"), SubResource("east_pavement")])
+start = Vector2(0, 8)
+start_yaw = 0.0
+edge = PackedVector2Array(-175, -246, -165, -99.6, -154.7, -8.3, -113.3, 43.7, -63.4, 73.6, -50.3, 102.5, -23.4, 143.7, 18, 164.6, 38.3, 171.7, 78, 150, 112.8, 150, 239.2, -246)
