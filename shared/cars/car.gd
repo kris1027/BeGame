@@ -31,11 +31,12 @@ var _still_time := 0.0
 ## The last flat direction the car faced.
 var _heading := Vector3.FORWARD
 var _meshes: Array[MeshInstance3D] = []
-var _water_level := -INF
 var _springs: CarSprings
 var _steering: CarSteering
 var _grip: CarGrip
 var _look: CarLook
+var _air: CarAir
+var _recovery: CarRecovery
 
 @onready var _lower: CollisionShape3D = $Lower
 
@@ -50,7 +51,7 @@ func setup(
 	vehicle: VehicleData,
 	car_feel: CarFeelData,
 	sounds: CarSoundData,
-	_roads: RoadFinder,
+	roads: RoadFinder,
 	water_level: float
 ) -> bool:
 	var problems := PackedStringArray()
@@ -62,12 +63,13 @@ func setup(
 		return false
 	data = vehicle
 	feel = car_feel
-	_water_level = water_level
 	mass = data.mass_kg
 	_springs = CarSprings.new(self)
 	_steering = CarSteering.new(self)
 	_grip = CarGrip.new(self)
 	_look = CarLook.new(self)
+	_air = CarAir.new(self, water_level)
+	_recovery = CarRecovery.new(self, roads)
 	freeze = false
 	return true
 
@@ -125,12 +127,17 @@ func is_braking() -> bool:
 
 ## Whether the car stands or drives in water.
 func is_in_water() -> bool:
-	return global_position.y < _water_level
+	return _air != null and _air.is_in_water()
 
 
 ## What every wheel does now: front left, front right, back left, back right.
 func get_wheels() -> Array[CarSprings.Wheel]:
 	return _springs.wheels
+
+
+## How many wheels touch something.
+func count_wheels_down() -> int:
+	return _springs.count_down()
 
 
 ## Where the front wheels point, in radians. Left is above 0.
@@ -176,33 +183,31 @@ func place_at(place: Transform3D) -> void:
 	angular_velocity = Vector3.ZERO
 	_still_time = 0.0
 	sleeping = false
+	get_flat_heading()
+	if _recovery != null:
+		_recovery.clear()
 	reset_physics_interpolation()
 	placed.emit(global_rotation.y)
 
 
 func _physics_process(delta: float) -> void:
+	if data == null:
+		return
+	if _recovery.is_turning():
+		_recovery.turn(delta)
+		return
 	# Any force would wake a sleeping car.
-	if data == null or sleeping:
+	if sleeping:
 		return
 	_springs.step()
 	_steering.step(delta)
 	_grip.step(delta, _springs.wheels, _steering.angle)
-	if _is_driven and _springs.count_down() == 0:
-		_level_in_air()
-	if is_in_water():
-		apply_central_force(-linear_velocity * feel.water_drag * mass)
+	_air.step(_springs.count_down() == 0)
 	get_flat_heading()
 	_look.step(delta)
 	_sleep_when_still(delta)
-
-
-## Turns toward upright, slows a tumble and tilts by the keys: W nose down, S nose
-## up, A and D roll.
-func _level_in_air() -> void:
-	var push := global_basis.y.cross(Vector3.UP) * feel.air_level
-	push -= angular_velocity * feel.air_turn_damping
-	push += (global_basis.z * steer - global_basis.x * gas) * feel.air_tilt
-	apply_torque(push * mass)
+	if _is_driven:
+		_recovery.step(delta)
 
 
 func _sleep_when_still(delta: float) -> void:
