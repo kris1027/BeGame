@@ -1,7 +1,8 @@
 class_name FollowCameraData
 extends Resource
 ## Every number behind how the follow camera feels. `FollowCamera` reads it from
-## `follow_camera.tres`, so you tune the feel there and never in code.
+## `follow_camera.tres` on foot and gets another file while driving, so you tune
+## the feel there and never in code.
 ##
 ## Numbers default to 0, so one left out of the file fails `validate()`. Where 0
 ## is a good value the default is `NAN` instead.
@@ -41,11 +42,15 @@ const VIEW_ANGLES := Vector2(30.0, 110.0)
 ## Fastest drift. 0 turns drift off.
 @export_range(0.0, 360.0, 1.0, "or_greater", "suffix:°/s") var drift_speed: float = NAN
 
+## For a car: settles behind the target in every direction, up and down too, even
+## when it drives toward the camera.
+@export var settles_behind: bool = false
+
 @export_group("View angle")
 ## Normal view angle, from top to bottom.
 @export_range(30.0, 110.0, 1.0, "suffix:°") var view_angle: float = 0.0
-## The wider one while sprinting.
-@export_range(30.0, 110.0, 1.0, "suffix:°") var sprint_view_angle: float = 0.0
+## The wider one in a rush: sprinting, or a car at its top speed.
+@export_range(30.0, 110.0, 1.0, "suffix:°") var rush_view_angle: float = 0.0
 ## How fast it changes between the two.
 @export_range(0.1, 60.0, 0.1, "or_greater", "suffix:/s") var view_angle_rate: float = 0.0
 
@@ -63,8 +68,8 @@ func validate() -> PackedStringArray:
 	_check_hide_distance(problems)
 	_check_pitches(problems)
 	DataRules.check_positive(problems, mouse_degrees_per_pixel, "mouse_degrees_per_pixel")
-	_check_not_negative(problems, drift_delay, "drift_delay")
-	_check_not_negative(problems, drift_speed, "drift_speed")
+	DataRules.check_not_negative(problems, drift_delay, "drift_delay")
+	DataRules.check_not_negative(problems, drift_speed, "drift_speed")
 	_check_view_angles(problems)
 	DataRules.check_positive(problems, view_angle_rate, "view_angle_rate")
 	return problems
@@ -97,10 +102,5 @@ func _check_view_angles(problems: PackedStringArray) -> void:
 	DataRules.check_between(problems, view_angle, VIEW_ANGLES.x, VIEW_ANGLES.y, "view_angle")
 	if problems.size() == count:
 		DataRules.check_between(
-			problems, sprint_view_angle, view_angle, VIEW_ANGLES.y, "sprint_view_angle"
+			problems, rush_view_angle, view_angle, VIEW_ANGLES.y, "rush_view_angle"
 		)
-
-
-func _check_not_negative(problems: PackedStringArray, value: float, field: String) -> void:
-	if not is_finite(value) or value < 0.0:
-		problems.append("%s must be 0 or more, got %s" % [field, value])

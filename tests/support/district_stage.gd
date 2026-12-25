@@ -2,6 +2,8 @@ extends RefCounted
 ## What the district tests share: the shipped plan, its parts and the routes from
 ## spec 0005. Not a test file itself.
 
+const Shipped := preload("res://tests/support/shipped_data.gd")
+const FLEET_PATH := "res://features/driving/car_fleet.tscn"
 const PLAN_PATH := "res://features/starter_blocks/plan.tres"
 const BUILT_FOLDER := "res://features/starter_blocks/built"
 const BLOCKS_PATH := "res://features/starter_blocks/starter_blocks.tscn"
@@ -25,6 +27,19 @@ static func buildings() -> Dictionary[StringName, BuildingData]:
 ## The whole district, as the game shows it.
 static func blocks() -> StarterBlocks:
 	return (load(BLOCKS_PATH) as PackedScene).instantiate() as StarterBlocks
+
+
+## The cars of `blocks`, as the game makes them. Both must be in the tree first.
+static func add_fleet(blocks: StarterBlocks) -> CarFleet:
+	var fleet := (load(FLEET_PATH) as PackedScene).instantiate() as CarFleet
+	blocks.get_parent().add_child(fleet)
+	fleet.setup(
+		Shipped.game_data(),
+		blocks.get_car_spots(),
+		blocks.get_road_finder(),
+		blocks.get_water_level()
+	)
+	return fleet
 
 
 ## The built ground alone, with nothing standing on it.

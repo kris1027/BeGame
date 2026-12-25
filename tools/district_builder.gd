@@ -36,7 +36,7 @@ func build() -> Node3D:
 	_add_ground(root)
 	_add_all(root, "Buildings", _layout.buildings(), BUILDING_PATH)
 	_add_all(root, "Fences", _layout.fences(), FENCE_PATH)
-	_add_all(root, "Cars", _layout.cars(), ParkedCar.SCENE_PATH)
+	_add_cars(root)
 	_add_all(root, "Lamps", _layout.lamps(), LAMP_PATH)
 	_add_all(root, "Signs", _layout.signs(), SIGN_PATH)
 	_add_all(root, "Trees", _layout.trees(), TREE_PATH)
@@ -79,6 +79,19 @@ func _add_all(root: Node3D, group: String, things: Array[Placement], path: Strin
 			else:
 				problems.append("%s has no property %s" % [node.name, property])
 		parent.add_child(node)
+
+
+## Only the places of the cars, because the game makes the cars themselves.
+func _add_cars(root: Node3D) -> void:
+	var parent := Node3D.new()
+	parent.name = "Cars"
+	root.add_child(parent)
+	for thing in _layout.cars():
+		var spot := Marker3D.new()
+		spot.name = "%s%d" % [String(thing.id).to_pascal_case(), parent.get_child_count() + 1]
+		spot.transform = thing.place
+		spot.set_meta(CarSpot.ID_NAME, thing.id)
+		parent.add_child(spot)
 
 
 func _add_start(root: Node3D) -> void:

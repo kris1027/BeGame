@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CarSoundData" format=3]
+
+[ext_resource type="Script" path="res://shared/cars/car_sound_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+engine_coast_db = -12.0
+engine_gas_db = -6.0
+engine_fade = 0.3
+tyre_db = -8.0
+wind_from = 10.0
+wind_full = 40.0
+wind_db = -10.0
+hit_from = 1.0
+hit_full = 12.0
+hit_quiet_db = -20.0
+hit_loud_db = 0.0
+heavy_from = 8.0

@@ -28,7 +28,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Art style & UI foundation | Foundation | done |
 | 5 | Walking & camera | Release 1 | done |
 | 6 | Starter city blocks | Release 1 | done |
-| 7 | Arcade driving | Release 1 | planned |
+| 7 | Arcade driving | Release 1 | in-progress |
 | 8 | Getting in and out of cars | Release 1 | planned |
 | 9 | Street network & traffic | Release 2 | planned |
 | 10 | People on the streets | Release 2 | planned |
@@ -120,10 +120,19 @@ A few streets with buildings, pavements, ramps and open space to play in. It is 
 
 Spec [0005](../specs/0005-starter-city-blocks/index.md) · code in `features/starter_blocks/`, `shared/streets/`, `shared/props/`, `tools/make_district.sh`
 
-### 7. Arcade driving · needs a decision
+### 7. Arcade driving · in-progress
 Fast, slidey and forgiving car handling with a handbrake, crashes and engine sound. This is what players will do the most.
 **Done when:** at least two cars feel clearly different, handbrake turns work, a flipped car does not leave the player stuck, and driving around is fun with no goal at all.
-- [ ] Design it (spec): `/architect arcade driving`
+- [x] Design it (spec): `/architect arcade driving`
+- [ ] Build it: `/develop arcade driving`
+  - [x] The sedan as a real car, then all parked cars to take with F and a driving camera (AC-1 to AC-5, AC-13, AC-16 to AC-19)
+  - [ ] The sports car, turning wheels, lean and rear lights (AC-3, AC-5, AC-6, AC-15)
+  - [ ] Never stuck: flipped cars, the river and jumps (AC-7 to AC-9)
+  - [ ] Fences and lamps that fall over, crashes, wear and sound (AC-10 to AC-12, AC-14)
+  - [ ] Tyre smoke, skid marks, dust, docs and the speed check in the exported build (AC-15, AC-20)
+- [ ] Verify it: `/check verify arcade driving`
+
+Spec [0006](../specs/0006-arcade-driving/index.md)
 
 ### 8. Getting in and out of cars
 Walk up to any parked car, take it, and get out wherever you like. This joins walking and driving into one game.

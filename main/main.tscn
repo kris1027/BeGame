@@ -7,6 +7,11 @@
 [ext_resource type="PackedScene" path="res://features/follow_camera/follow_camera.tscn" id="5_camera"]
 [ext_resource type="Script" path="res://main/mouse_capture.gd" id="6_mouse"]
 
+[ext_resource type="PackedScene" path="res://features/driving/car_fleet.tscn" id="7_fleet"]
+[ext_resource type="Script" path="res://features/driving/car_driver.gd" id="8_driver"]
+[ext_resource type="Script" path="res://main/car_swap.gd" id="9_swap"]
+[ext_resource type="Resource" path="res://features/driving/drive_camera.tres" id="10_drive_camera"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
@@ -18,5 +23,14 @@ script = ExtResource("1_main")
 
 [node name="MouseCapture" type="Node" parent="."]
 script = ExtResource("6_mouse")
+
+[node name="CarFleet" parent="." instance=ExtResource("7_fleet")]
+
+[node name="CarDriver" type="Node" parent="."]
+script = ExtResource("8_driver")
+
+[node name="CarSwap" type="Node" parent="."]
+script = ExtResource("9_swap")
+drive_camera = ExtResource("10_drive_camera")
 
 [node name="Hud" parent="." instance=ExtResource("3_hud")]

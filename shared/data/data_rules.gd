@@ -29,6 +29,12 @@ static func check_positive(problems: PackedStringArray, value: float, field: Str
 		problems.append("%s must be above 0, got %s" % [field, value])
 
 
+## Adds a problem unless `value` is finite and 0 or more.
+static func check_not_negative(problems: PackedStringArray, value: float, field: String) -> void:
+	if not is_finite(value) or value < 0.0:
+		problems.append("%s must be 0 or more, got %s" % [field, value])
+
+
 ## Adds a problem unless `value` is finite and between `low` and `high`, both included.
 static func check_between(
 	problems: PackedStringArray, value: float, low: float, high: float, field: String

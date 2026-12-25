@@ -17,7 +17,8 @@ func test_cars_have_real_size_and_face_forward() -> bool:
 	for id in lengths:
 		var car := data.get_vehicle(id).scene.instantiate() as Node3D
 		expect_eq(car.transform, Transform3D.IDENTITY, "%s root is unturned" % id)
-		expect_true(car.scene_file_path.begins_with(MODELS_DIR), "%s uses the real model" % id)
+		var model := car.get_node("Model")
+		expect_true(model.scene_file_path.begins_with(MODELS_DIR), "%s uses the real model" % id)
 		var box := _bounds(car)
 		expect_true(
 			box.size.z >= lengths[id].x and box.size.z <= lengths[id].y,

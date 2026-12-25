@@ -7,6 +7,8 @@ extends RefCounted
 ## its middle, fully at the second.
 const VALLEY := Vector2(45.0, 10.0)
 const RIVER_LEVEL := -2.5
+## The top of the river's water. No other ground inside the edge lies lower.
+const WATER_LEVEL := -4.0
 ## The bed is dug this much deeper, from the first distance, fully at the second.
 const BED := Vector2(9.0, 3.5)
 const BED_DEPTH := 2.0

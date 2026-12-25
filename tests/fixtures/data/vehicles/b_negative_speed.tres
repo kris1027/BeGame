@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="VehicleData" format=3]
 
 [ext_resource type="Script" path="res://shared/data/vehicle_data.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://shared/models/sedan.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://shared/cars/sedan.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
@@ -14,3 +14,9 @@ top_speed = -5.0
 acceleration = 5.0
 grip = 1.0
 handbrake_grip = 0.5
+max_steer = 35.0
+slide_help = 0.5
+handbrake_spin = 4.0
+body_lean = 5.0
+engine_pitch_low = 0.7
+engine_pitch_high = 1.6

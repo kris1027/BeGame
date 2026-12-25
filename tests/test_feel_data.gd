@@ -50,8 +50,8 @@ func test_broken_camera_numbers() -> bool:
 	_expect_problem(_camera(), "start_pitch", -61.0)
 	_expect_problem(_camera(), "start_pitch", 31.0)
 	_expect_problem(_camera(), "view_angle", 29.0)
-	_expect_problem(_camera(), "sprint_view_angle", 64.0)
-	_expect_problem(_camera(), "sprint_view_angle", 111.0)
+	_expect_problem(_camera(), "rush_view_angle", 64.0)
+	_expect_problem(_camera(), "rush_view_angle", 111.0)
 	return true
 
 

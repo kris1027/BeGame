@@ -85,16 +85,18 @@ func test_parked_cars() -> bool:
 	var stage := WalkStage.open_on(DistrictStage.blocks())
 	await stage.steps(2)
 	var regions := PlanRegions.new(DistrictStage.plan())
-	var on_top: Dictionary[Player, Node3D] = {}
-	var beside: Dictionary[Player, Node3D] = {}
-	var cars := stage.get_node("StarterBlocks/District/Cars").get_children()
+	var fleet := DistrictStage.add_fleet(stage.get_node("StarterBlocks") as StarterBlocks)
+	# Until they stand still.
+	await stage.steps(240)
+	var on_top: Dictionary[Player, Car] = {}
+	var beside: Dictionary[Player, Car] = {}
+	var cars := fleet.get_cars()
 	expect_eq(cars.size(), 12, "parked cars")
-	for node in cars:
-		var car := node as Node3D
+	for car in cars:
+		expect_true(car.sleeping, "%s sleeps" % car.name)
 		var middle := Vector2(car.position.x, car.position.z)
 		expect_true(not regions.streets.has_point(middle), "%s is off the road" % car.name)
-		var body := car.get_node("Body") as StaticBody3D
-		expect_eq(body.collision_layer, PhysicsLayers.VEHICLES, "layer of %s" % car.name)
+		expect_eq(car.collision_layer, PhysicsLayers.VEHICLES, "layer of %s" % car.name)
 		on_top[stage.add_hero(car.position + car.basis.y * 1.7)] = car
 		# Behind the car, running at it.
 		var start := car.position + car.basis.z * 3.6 + Vector3.UP * 0.3
