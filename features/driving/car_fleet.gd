@@ -37,6 +37,9 @@ func setup(
 		var data := game_data.get_vehicle(spot.car)
 		if data != null:
 			_add_car(data, spot.place, roads, water_level)
+	for sample in CarEffects.make_samples():
+		sample.visible = false
+		add_child(sample)
 	return true
 
 

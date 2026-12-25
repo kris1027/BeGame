@@ -33,6 +33,17 @@ func _init(car: Car, roads: RoadFinder) -> void:
 	_roads = roads
 
 
+## One of each source, for the graphics card to get ready while the game loads. Without
+## it the game freezes for a moment at the first slide and the first crash.
+static func make_samples() -> Array[Puffs]:
+	return [
+		_wheel_puffs(Palette.SMOKE_LIGHT),
+		_wheel_puffs(Palette.DUST),
+		_engine_puffs(Palette.SMOKE_DARK),
+		Puffs.sparks(Palette.SPARK),
+	]
+
+
 ## Whether a back wheel slides over the ground now.
 func is_sliding() -> bool:
 	return _is_sliding
@@ -82,7 +93,7 @@ func show_damage(share: float) -> void:
 		return
 	if _damage_smoke != null:
 		_damage_smoke.queue_free()
-	_damage_smoke = Puffs.smoke(color, 0.6, 1.6, 1.6)
+	_damage_smoke = _engine_puffs(color)
 	_damage_smoke.set_meta(&"color", color)
 	_damage_smoke.position = ENGINE_PLACE
 	_car.add_child(_damage_smoke)
@@ -106,7 +117,7 @@ func _show(
 	sources: Array[Puffs], side: int, is_on: bool, wheel: CarSprings.Wheel, color: Color
 ) -> void:
 	if is_on and sources[side] == null:
-		sources[side] = Puffs.smoke(color, 0.55, 0.9, 1.0)
+		sources[side] = _wheel_puffs(color)
 		sources[side].position = wheel.foot + Vector3.UP * 0.1
 		_car.add_child(sources[side])
 	if sources[side] != null and sources[side].emitting != is_on:
@@ -121,3 +132,11 @@ func _mark(side: int, wheel: CarSprings.Wheel, is_on: bool) -> void:
 	elif _marks[side].distance_to(wheel.point) >= MARK_LENGTH:
 		_car.skidded.emit(_marks[side], wheel.point, wheel.normal)
 		_marks[side] = wheel.point
+
+
+static func _wheel_puffs(color: Color) -> Puffs:
+	return Puffs.smoke(color, 0.55, 0.9, 1.0)
+
+
+static func _engine_puffs(color: Color) -> Puffs:
+	return Puffs.smoke(color, 0.6, 1.6, 1.6)

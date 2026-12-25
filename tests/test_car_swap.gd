@@ -262,6 +262,28 @@ func test_broken_feel_file() -> bool:
 	return true
 
 
+## The drives that measure the speed of the game really drive, and slide (AC-20).
+func test_measured_drives() -> bool:
+	for route: String in TestDrive.STARTS:
+		await _open()
+		var drive := TestDrive.new()
+		_main.add_child(drive)
+		expect_true(drive.start(route, _fleet, _main.get_node("CarSwap") as CarSwap), route)
+		var car := _fleet.get_cars()[0]
+		var from := car.position
+		var most_slide := 0.0
+		for step in 450:
+			await _steps(1)
+			var velocity := car.linear_velocity
+			if velocity.length() > 5.0:
+				most_slide = maxf(most_slide, absf(car.global_basis.x.dot(velocity.normalized())))
+		expect_true(car.position.distance_to(from) > 30.0, "%s covers ground" % route)
+		var is_right := most_slide > 0.5 if route == TestDrive.SLIDING else most_slide < 0.1
+		expect_true(is_right, "%s slides as planned: %.2f" % [route, most_slide])
+		_main.free()
+	return true
+
+
 func _open() -> void:
 	_main = MAIN.instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(_main)

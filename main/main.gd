@@ -43,9 +43,9 @@ func _ready() -> void:
 	_start_player()
 	_starter_blocks.place_changed.connect(_hud.show_place)
 	_starter_blocks.follow(_player)
-	if FrameMeter.ARGUMENT in OS.get_cmdline_user_args():
+	if FrameMeter.is_wanted():
 		var meter := FrameMeter.new()
-		meter.setup(_player)
+		meter.setup(_player, _car_fleet, _car_swap)
 		add_child(meter)
 	if OS.is_debug_build():
 		_add_debug_helpers()

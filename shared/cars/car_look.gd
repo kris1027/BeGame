@@ -57,7 +57,8 @@ func step(delta: float) -> void:
 	_turn_wheels(delta)
 	_lean_body(delta)
 	if _light != null:
-		_light.emission_enabled = _car.is_driven() and (_car.is_braking() or _car.handbrake)
+		var is_lit := _car.is_driven() and (_car.is_braking() or _car.handbrake)
+		_light.emission_energy_multiplier = GLOW_ENERGY if is_lit else 0.0
 
 
 func _turn_wheels(delta: float) -> void:
@@ -111,7 +112,10 @@ func _find_light(mesh: MeshInstance3D) -> void:
 			_light = material.duplicate() as StandardMaterial3D
 			_light.albedo_color = _light.albedo_color.darkened(LAMP_DARKER)
 			_light.emission = Palette.TAIL_GLOW
-			_light.emission_energy_multiplier = GLOW_ENERGY
+			# Always on, only its strength changes: turning it on would freeze the game
+			# for a moment while the graphics card gets ready.
+			_light.emission_enabled = true
+			_light.emission_energy_multiplier = 0.0
 			mesh.set_surface_override_material(surface, _light)
 			return
 	push_error("CarLook: %s has no %s" % [_car.name, TAIL_LIGHTS])

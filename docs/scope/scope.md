@@ -124,15 +124,15 @@ Spec [0005](../specs/0005-starter-city-blocks/index.md) · code in `features/sta
 Fast, slidey and forgiving car handling with a handbrake, crashes and engine sound. This is what players will do the most.
 **Done when:** at least two cars feel clearly different, handbrake turns work, a flipped car does not leave the player stuck, and driving around is fun with no goal at all.
 - [x] Design it (spec): `/architect arcade driving`
-- [ ] Build it: `/develop arcade driving`
+- [x] Build it: `/develop arcade driving`
   - [x] The sedan as a real car, then all parked cars to take with F and a driving camera (AC-1 to AC-5, AC-13, AC-16 to AC-19)
   - [x] The sports car, turning wheels, lean and rear lights (AC-3, AC-5, AC-6, AC-15)
   - [x] Never stuck: flipped cars, the river and jumps (AC-7 to AC-9)
   - [x] Fences and lamps that fall over, crashes, wear and sound (AC-10 to AC-12, AC-14)
-  - [ ] Tyre smoke, skid marks, dust, docs and the speed check in the exported build (AC-15, AC-20)
+  - [x] Tyre smoke, skid marks, dust, docs and the speed check in the exported build (AC-15, AC-20)
 - [ ] Verify it: `/check verify arcade driving`
 
-Spec [0006](../specs/0006-arcade-driving/index.md)
+Spec [0006](../specs/0006-arcade-driving/index.md) · code in `shared/cars/`, `features/driving/`, `main/car_swap.gd`
 
 ### 8. Getting in and out of cars
 Walk up to any parked car, take it, and get out wherever you like. This joins walking and driving into one game.

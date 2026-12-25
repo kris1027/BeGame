@@ -29,6 +29,7 @@ A golden late afternoon on an ordinary Kraków estate: ulica Do Wilgi in Łagiew
 | Building parts | trim F1ECE0 · glass 34434F · door 6B4430 · base 7D7770 · concrete 8A857C · chimney 9D5B45 · blind 8D8A80 |
 | Wear | exposed brick 9D5B45 · bare panel 9A968C |
 | Ground | grass 7F9152 · road 5A5652 · pavement A99D8B · kerb C9BDA8 · water 4F6B66 |
+| Cars | light smoke D9D4CC · dark smoke 3A3734 · dust B79F78 · spark FFC860 · skid mark 2B2826 · brake light FF5A3C |
 | Other | roadworks red C8402F, in turn with trim · metal 8D9296 · street sign 1D4E89 with letters F7EFDC · hero hoodie 2F4A7A |
 
 Balcony rails on blocks are the wall color, 15% darker.
@@ -100,6 +101,23 @@ What the hero can do sets the size of what you build. The values live in [`hero_
 | Slope | up to 50° | Steeper is a wall |
 | Camera | 3.6 m behind, 1.7 m above the feet | It comes closer in tight places |
 
+## Driving
+
+What a car can do sets the size of streets and yards. The values live in [`shared/data/vehicles/`](shared/data/vehicles/), [`car_feel.tres`](shared/cars/car_feel.tres) and [`drive_camera.tres`](features/driving/drive_camera.tres), the reasons in [spec 0006](docs/specs/0006-arcade-driving/index.md).
+
+| Thing | Sedan | Sports car | What it means for a level |
+|---|---|---|---|
+| Top speed | 110 km/h | about 150 km/h | Needs a straight of 340 m. Only Zakopiańska has one |
+| Turning circle | radius 7.8 m | radius 6.6 m | A full turn does not fit a 6 m road, it takes the pavement too |
+| Bottom of the body | 0.3 m up | 0.3 m up | Kerbs pass under it. Anything higher stops the car |
+| Room to be put back on its wheels | 2.1 × 4.9 m | the same | Leave it free on streets |
+| Camera | 6 m behind | the same | |
+
+- Fence panels and lamps break when a car hits them fast enough. Fence posts, walls and trees do not. A new thing that should break gets a `BreakablePart`.
+- Smoke, dust and sparks are small low poly balls in flat colors, at most 24 at a time from each source. No pictures.
+- Rear lights are dark red and light up while braking.
+- Every sound plays on the bus `Effects`. A sound that comes from a place in the world is 3D.
+
 Physics layers, named in `project.godot`:
 
 | Layer | Name | Who |
@@ -109,6 +127,7 @@ Physics layers, named in `project.godot`:
 | 3 | `vehicles` | cars |
 | 4 | `thin_props` | lamps, tram poles and the hidden wall at the edge of the map: solid, but the camera ignores them |
 | 5 | `camera_only` | roofs, porches and balconies: only the camera notices them |
+| 6 | `breakable` | fence panels and lamps, on top of their own layer: a fast car breaks them |
 
 ## Buildings
 
@@ -174,7 +193,7 @@ The HUD never catches the mouse. The debug frame rate sits bottom right.
 
 ## Asset rules
 
-- Models are CC0 only. Fonts may also use the Open Font License.
+- Models and sounds are CC0 only. Fonts may also use the Open Font License.
 - Check the licence of each file, not the maker. Some Quaternius models on Poly Pizza are CC BY and must not be used.
 - Prefer Quaternius for people, cars, trees and props, so new models match the ones here.
 - Each file gets a row in [`ASSETS.md`](ASSETS.md) in the same commit, and its folder keeps the licence text.

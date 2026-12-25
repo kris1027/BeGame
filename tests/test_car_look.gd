@@ -97,7 +97,7 @@ func _is_glowing(car: Car) -> bool:
 	for surface in mesh.mesh.get_surface_count():
 		var material := mesh.get_active_material(surface) as StandardMaterial3D
 		if material.resource_name == "TailLights":
-			return material.emission_enabled
+			return material.emission_energy_multiplier > 0.0
 	return false
 
 

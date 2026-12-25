@@ -22,6 +22,6 @@ One plan file turned into a finished district: streets, sloped ground, houses, t
 
 ## Tests
 
-`tests/test_street_plan.gd`, `test_ground.gd`, `test_street_names.gd` and `test_district*.gd`. `tests/support/district_stage.gd` loads the shipped district, and `automatic_car.gd` drives it. Each rule in `PlanChecks` has one broken plan in `tests/fixtures/streets/`.
+`tests/test_street_plan.gd`, `test_ground.gd`, `test_street_names.gd` and `test_district*.gd`. `tests/support/district_stage.gd` loads the shipped district, and `car_pilot.gd` drives it. Each rule in `PlanChecks` has one broken plan in `tests/fixtures/streets/`.
 
 _Drafted by /sync from the introducing change, worth a quick human pass._

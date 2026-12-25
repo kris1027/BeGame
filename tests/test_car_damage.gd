@@ -196,4 +196,4 @@ func _puffs(car: Car) -> Array[Puffs]:
 
 
 func _color(puffs: Puffs) -> Color:
-	return ((puffs.draw_pass_1 as SphereMesh).material as StandardMaterial3D).albedo_color
+	return ((puffs.mesh as SphereMesh).material as StandardMaterial3D).albedo_color
