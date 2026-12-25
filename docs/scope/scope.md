@@ -126,7 +126,7 @@ Fast, slidey and forgiving car handling with a handbrake, crashes and engine sou
 - [x] Design it (spec): `/architect arcade driving`
 - [ ] Build it: `/develop arcade driving`
   - [x] The sedan as a real car, then all parked cars to take with F and a driving camera (AC-1 to AC-5, AC-13, AC-16 to AC-19)
-  - [ ] The sports car, turning wheels, lean and rear lights (AC-3, AC-5, AC-6, AC-15)
+  - [x] The sports car, turning wheels, lean and rear lights (AC-3, AC-5, AC-6, AC-15)
   - [ ] Never stuck: flipped cars, the river and jumps (AC-7 to AC-9)
   - [ ] Fences and lamps that fall over, crashes, wear and sound (AC-10 to AC-12, AC-14)
   - [ ] Tyre smoke, skid marks, dust, docs and the speed check in the exported build (AC-15, AC-20)

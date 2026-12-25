@@ -35,6 +35,7 @@ var _water_level := -INF
 var _springs: CarSprings
 var _steering: CarSteering
 var _grip: CarGrip
+var _look: CarLook
 
 @onready var _lower: CollisionShape3D = $Lower
 
@@ -66,6 +67,7 @@ func setup(
 	_springs = CarSprings.new(self)
 	_steering = CarSteering.new(self)
 	_grip = CarGrip.new(self)
+	_look = CarLook.new(self)
 	freeze = false
 	return true
 
@@ -190,6 +192,7 @@ func _physics_process(delta: float) -> void:
 	if is_in_water():
 		apply_central_force(-linear_velocity * feel.water_drag * mass)
 	get_flat_heading()
+	_look.step(delta)
 	_sleep_when_still(delta)
 
 
