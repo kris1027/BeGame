@@ -118,6 +118,7 @@ car_look_back={
 3d_physics/layer_3="vehicles"
 3d_physics/layer_4="thin_props"
 3d_physics/layer_5="camera_only"
+3d_physics/layer_6="breakable"
 
 [physics]
 

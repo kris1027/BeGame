@@ -70,6 +70,21 @@ func test_feel_rules() -> bool:
 	return true
 
 
+## Engine, tyres and wind go on for as long as they are needed. Hits play once.
+func test_shipped_sounds_loop() -> bool:
+	var sounds := _sounds()
+	var loops: Array[AudioStream] = [sounds.tyre_loop, sounds.wind_loop]
+	for id: StringName in [&"sedan", &"sports"]:
+		loops.append((load("res://shared/data/vehicles/%s.tres" % id) as VehicleData).engine_sound)
+	for stream in loops:
+		expect_true(stream is AudioStreamOggVorbis and stream.get(&"loop"), "a loop goes on")
+	for stream: AudioStream in [
+		sounds.light_hit, sounds.heavy_hit, sounds.wood_break, sounds.metal_hit
+	]:
+		expect_true(stream is AudioStreamOggVorbis and not stream.get(&"loop"), "a hit ends")
+	return true
+
+
 ## The same for the sounds, but an empty sound is fine.
 func test_sound_rules() -> bool:
 	var fresh := CarSoundData.new()

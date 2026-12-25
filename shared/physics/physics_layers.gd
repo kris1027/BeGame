@@ -14,3 +14,5 @@ const VEHICLES := 1 << 2
 const THIN_PROPS := 1 << 3
 ## Roofs, porches and balconies: only the camera notices them.
 const CAMERA_ONLY := 1 << 4
+## Fence panels and lamps, which a fast car knocks over. They keep their other layer.
+const BREAKABLE := 1 << 5

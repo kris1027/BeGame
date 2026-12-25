@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://shared/data/vehicle_data.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://shared/cars/sedan.tscn" id="2_scene"]
+[ext_resource type="AudioStream" path="res://assets/ggbotnet/car_engine_loop.ogg" id="3_engine"]
 
 [resource]
 script = ExtResource("1_script")
@@ -18,5 +19,6 @@ max_steer = 35.0
 slide_help = 0.5
 handbrake_spin = 4.0
 body_lean = 5.0
+engine_sound = ExtResource("3_engine")
 engine_pitch_low = 0.7
 engine_pitch_high = 1.6

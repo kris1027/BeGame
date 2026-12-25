@@ -20,8 +20,14 @@ func test_gets_up() -> bool:
 		for turn: Vector3 in [ON_ROOF, ON_SIDE, -ON_SIDE, Vector3(PI / 2.0, 0.0, 0.0)]:
 			var place := Transform3D(Basis.from_euler(turn), Vector3(cars.size() * 20.0, 1.8, 0.0))
 			cars[stage.add_driven(id, place)] = "%s turned %s" % [id, turn]
-	await stage.seconds(6.5)
+	# Fallen over, and not up yet.
+	await stage.seconds(2.5)
+	var health: Dictionary[Car, float] = {}
 	for car in cars:
+		health[car] = car.get_health()
+	await stage.seconds(4.0)
+	for car in cars:
+		expect_eq(car.get_health(), health[car], "%s: getting up costs no health" % cars[car])
 		_expect_stands(car, cars[car])
 		var from := Vector3(roundf(car.position.x / 20.0) * 20.0, 0.0, 0.0)
 		expect_true(car.position.distance_to(from) < 4.0, "%s: same place" % cars[car])

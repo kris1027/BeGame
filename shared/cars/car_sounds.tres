@@ -1,9 +1,21 @@
 [gd_resource type="Resource" script_class="CarSoundData" format=3]
 
 [ext_resource type="Script" path="res://shared/cars/car_sound_data.gd" id="1_data"]
+[ext_resource type="AudioStream" path="res://assets/scribe/tyre_squeal_loop.ogg" id="2_tyre_loop"]
+[ext_resource type="AudioStream" path="res://assets/luke_rustltd/wind_loop.ogg" id="3_wind_loop"]
+[ext_resource type="AudioStream" path="res://assets/rubberduck/metal_knock.ogg" id="4_light_hit"]
+[ext_resource type="AudioStream" path="res://assets/qubodup/crash.ogg" id="5_heavy_hit"]
+[ext_resource type="AudioStream" path="res://assets/rubberduck/wood_break.ogg" id="6_wood_break"]
+[ext_resource type="AudioStream" path="res://assets/bmaczero/metal_bong.ogg" id="7_metal_hit"]
 
 [resource]
 script = ExtResource("1_data")
+tyre_loop = ExtResource("2_tyre_loop")
+wind_loop = ExtResource("3_wind_loop")
+light_hit = ExtResource("4_light_hit")
+heavy_hit = ExtResource("5_heavy_hit")
+wood_break = ExtResource("6_wood_break")
+metal_hit = ExtResource("7_metal_hit")
 engine_coast_db = -12.0
 engine_gas_db = -6.0
 engine_fade = 0.3

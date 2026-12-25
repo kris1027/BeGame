@@ -67,10 +67,22 @@ func test_car_drives_the_loop() -> bool:
 		expect_true(car.is_done(), "%s: got %.0f m far" % [lap, car.progress])
 		expect_true(car.biggest_miss <= MAX_MISS, "%s: %.2f m off" % [lap, car.biggest_miss])
 		expect_true(car.hits.is_empty(), "%s: hit %s" % [lap, car.hits.slice(0, 3)])
+		expect_eq(
+			_broken_parts(stages[laps.keys().find(lap)]), [] as Array[String], "%s: broke" % lap
+		)
 		expect_true(car.top_speed > 13.0, "%s: top speed %.1f" % [lap, car.top_speed])
 	for stage in stages:
 		stage.close()
 	return true
+
+
+## The names of all fences and lamps that lie on the ground.
+func _broken_parts(stage: CarStage) -> Array[String]:
+	var names: Array[String] = []
+	for part: BreakablePart in stage.find_children("*", "BreakablePart", true, false):
+		if part.is_broken():
+			names.append(String(part.get_path()))
+	return names
 
 
 ## The line to drive through `places`: every piece moved to its side of the road,

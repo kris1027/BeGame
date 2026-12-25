@@ -60,6 +60,7 @@ func turn(delta: float) -> void:
 		_car.freeze = false
 		_car.linear_velocity = Vector3.ZERO
 		_car.angular_velocity = Vector3.ZERO
+		_car.calm()
 
 
 ## Looks for trouble. Call it on every step of a driven car.

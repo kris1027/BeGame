@@ -8,6 +8,8 @@ const FRONT_RIGHT := "*FrontRightWheel*"
 const BACK := "*BackWheels*"
 const TAIL_LIGHTS := "TailLights"
 const GLOW_ENERGY := 1.0
+## Lamps are this much darker than in the model, so you see them light up.
+const LAMP_DARKER := 0.5
 ## The body leans around a point at this height.
 const LEAN_HEIGHT := 0.4
 ## How fast a lean follows, and how much of it there is forward and back.
@@ -107,6 +109,7 @@ func _find_light(mesh: MeshInstance3D) -> void:
 		var material := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
 		if material != null and material.resource_name == TAIL_LIGHTS:
 			_light = material.duplicate() as StandardMaterial3D
+			_light.albedo_color = _light.albedo_color.darkened(LAMP_DARKER)
 			_light.emission = Palette.TAIL_GLOW
 			_light.emission_energy_multiplier = GLOW_ENERGY
 			mesh.set_surface_override_material(surface, _light)

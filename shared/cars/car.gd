@@ -9,6 +9,12 @@ extends RigidBody3D
 
 ## The car now stands somewhere else, facing `facing_yaw` (radians).
 signal placed(facing_yaw: float)
+## The car hit something. `strength` is the change of its speed in m/s.
+signal crashed(strength: float, place: Vector3)
+## The car lost health. Carries what is left.
+signal health_changed(health: float)
+## A sliding tyre rubbed the ground from one place to the next, which faces `up`.
+signal skidded(from: Vector3, to: Vector3, up: Vector3)
 
 ## A car with nobody inside falls asleep below these speeds, after this long.
 const STILL_SPEED := 0.15
@@ -37,6 +43,10 @@ var _grip: CarGrip
 var _look: CarLook
 var _air: CarAir
 var _recovery: CarRecovery
+var _damage: CarDamage
+var _bumper: CarBumper
+var _effects: CarEffects
+var _sound: CarSound
 
 @onready var _lower: CollisionShape3D = $Lower
 
@@ -70,8 +80,30 @@ func setup(
 	_look = CarLook.new(self)
 	_air = CarAir.new(self, water_level)
 	_recovery = CarRecovery.new(self, roads)
+	_damage = CarDamage.new(self)
+	_bumper = CarBumper.new(self)
+	_effects = CarEffects.new(self, roads)
+	_sound = CarSound.new(self, sounds)
+	crashed.connect(_on_crashed)
+	sleeping_state_changed.connect(_on_sleeping_changed)
 	freeze = false
 	return true
+
+
+## Health left, from 0 to the `max_health` of its data.
+func get_health() -> float:
+	return _damage.health if _damage != null else 0.0
+
+
+## Takes `amount` off the health. The car smokes when little is left.
+func hurt(amount: float) -> void:
+	_damage.hurt(amount)
+	_effects.show_damage(get_health() / data.max_health)
+
+
+## Ignores crashes for a moment, for a soft landing after a recovery.
+func calm() -> void:
+	_damage.calm()
 
 
 ## Puts somebody behind the wheel, or takes them out. The controls start at rest.
@@ -186,6 +218,7 @@ func place_at(place: Transform3D) -> void:
 	get_flat_heading()
 	if _recovery != null:
 		_recovery.clear()
+		calm()
 	reset_physics_interpolation()
 	placed.emit(global_rotation.y)
 
@@ -193,21 +226,43 @@ func place_at(place: Transform3D) -> void:
 func _physics_process(delta: float) -> void:
 	if data == null:
 		return
+	_damage.step(delta)
 	if _recovery.is_turning():
 		_recovery.turn(delta)
 		return
 	# Any force would wake a sleeping car.
 	if sleeping:
 		return
+	for part in _bumper.step():
+		_sound.break_part(part)
 	_springs.step()
 	_steering.step(delta)
 	_grip.step(delta, _springs.wheels, _steering.angle)
 	_air.step(_springs.count_down() == 0)
 	get_flat_heading()
 	_look.step(delta)
+	_effects.step(delta)
+	_sound.step(delta, _effects.is_sliding())
 	_sleep_when_still(delta)
 	if _is_driven:
 		_recovery.step(delta)
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if _damage != null:
+		_damage.read_contacts(state)
+
+
+func _on_crashed(strength: float, place: Vector3) -> void:
+	_sound.hit(strength, place)
+	if strength >= feel.crash_from:
+		_effects.spark(place)
+
+
+func _on_sleeping_changed() -> void:
+	if sleeping:
+		_effects.rest()
+		_sound.rest()
 
 
 func _sleep_when_still(delta: float) -> void:

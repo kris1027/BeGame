@@ -8,5 +8,3 @@ script = ExtResource("1_script")
 [node name="Posts" type="MultiMeshInstance3D" parent="."]
 
 [node name="Panels" type="MultiMeshInstance3D" parent="."]
-
-[node name="Body" type="StaticBody3D" parent="."]

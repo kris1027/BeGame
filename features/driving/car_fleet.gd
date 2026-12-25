@@ -15,6 +15,8 @@ const REACH_UP := 2.0
 
 var _cars: Array[Car] = []
 
+@onready var _skid_marks: SkidMarks = $SkidMarks
+
 
 ## Makes a car on every spot. Returns `false` and logs when a shared file is broken,
 ## there are no cars then. A spot whose car `game_data` does not know stays empty.
@@ -63,6 +65,7 @@ func _add_car(data: VehicleData, place: Transform3D, roads: RoadFinder, water_le
 	car.transform = place.translated(Vector3.UP * DROP_HEIGHT)
 	add_child(car)
 	if car.setup(data, feel, sounds, roads, water_level):
+		car.skidded.connect(_skid_marks.add_strip)
 		_cars.append(car)
 
 
