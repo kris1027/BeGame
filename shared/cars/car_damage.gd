@@ -9,6 +9,10 @@ const TELL_FROM := 1.0
 const TELL_EVERY := 0.15
 ## Landing after a recovery is no crash.
 const CALM_TIME := 0.5
+## A push is a landing on the wheels when it points up at least this much, on a car
+## whose own up does too (tilted up to 60°).
+const LANDING_PUSH_UP := 0.7
+const LANDING_CAR_UP := 0.5
 
 ## From the car's `max_health` down to 0.
 var health := 0.0
@@ -60,8 +64,16 @@ func read_contacts(state: PhysicsDirectBodyState3D) -> void:
 	var strength := push.length() / _car.mass
 	if strength < TELL_FROM:
 		return
-	_car.hurt(maxf(strength - _car.feel.crash_from, 0.0) * _car.feel.crash_damage)
+	var is_landing := _is_landing(push, state.transform.basis)
+	var hurts_from := _car.feel.landing_from if is_landing else _car.feel.crash_from
+	_car.hurt(maxf(strength - hurts_from, 0.0) * _car.feel.crash_damage)
 	if _since_told >= TELL_EVERY or strength > _told_strength:
 		_since_told = 0.0
 		_told_strength = strength
 		_car.crashed.emit(strength, place)
+
+
+## Whether `push` is the ground catching a car that is more or less upright. Against
+## a wall it points sideways, and on the roof or the side the car is not upright.
+func _is_landing(push: Vector3, car_basis: Basis) -> bool:
+	return push.normalized().y >= LANDING_PUSH_UP and car_basis.y.y >= LANDING_CAR_UP

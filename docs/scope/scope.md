@@ -130,6 +130,7 @@ Fast, slidey and forgiving car handling with a handbrake, crashes and engine sou
   - [x] Never stuck: flipped cars, the river and jumps (AC-7 to AC-9)
   - [x] Fences and lamps that fall over, crashes, wear and sound (AC-10 to AC-12, AC-14)
   - [x] Tyre smoke, skid marks, dust, docs and the speed check in the exported build (AC-15, AC-20)
+  - [x] Landings from big jumps hurt less (AC-12, AC-19)
 - [ ] Verify it: `/check verify arcade driving`
 
 Spec [0006](../specs/0006-arcade-driving/index.md) · code in `shared/cars/`, `features/driving/`, `main/car_swap.gd`

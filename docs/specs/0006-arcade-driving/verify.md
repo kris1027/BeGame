@@ -1,4 +1,4 @@
-# Verify: Arcade driving · spec 0006 · updated 2026-12-25
+# Verify: Arcade driving · spec 0006 · updated 2026-12-29
 _Steps derived from spec 0006 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
 ## By hand
@@ -18,6 +18,7 @@ Start with `godot --path .` and click the window if the mouse is free. Have the 
 - [ ] Hit a fence panel and a lamp slowly, then fast → slow stops you, fast knocks them over. A tree always stops you → AC-10
 - [ ] Break a fence, look at it for 20 seconds, drive over 80 m away, come back → the pieces go, the fence stands again, you never see it happen → AC-11
 - [ ] Crash into walls again and again → sparks, light and heavy sounds, white smoke, later dark smoke. It drives the same → AC-12
+- [ ] Jump the big mound again and again → the landings may spark and make a sound, but the car never smokes → AC-12
 - [ ] Turn, look around with the mouse, let go for a second, hold the right mouse button, reverse → settles behind, swings back, looks behind, does not turn around in reverse. The view widens with speed → AC-13
 - [ ] Listen while you speed up, slide, go fast and get out → engine rises, tyres squeal, wind blows, engine goes quiet. Judge if you like the sounds and how loud they are → AC-14
 - [ ] Slide on a road, then drive fast on grass, then brake → dark marks that are gone after 20 seconds, smoke, dust, brighter rear lights, wheels that turn and roll → AC-15
@@ -45,6 +46,8 @@ Undo each change afterwards.
 - [ ] Roll over next to a house, on a street and far out on grass → the car comes back in place or on the nearest street, facing the way it faced → recovery place and direction
 - [ ] In a debug run break a fence, press F4 and fly away from it → it stands again when the camera is far, not the car → who looks from where
 - [ ] Touch a wall gently, then hit it at full speed → quiet knock against a loud crash and more damage → crash strength
+- [ ] Change `landing_from` to 3 in `car_feel.tres` and jump the big mound a few times → the car wears down and smokes at last. With 8 it never does → landing or not, AC-12
+- [ ] Change `landing_from` to 2, start the game → one error says it must not be below `crash_from`, no cars → AC-19
 - [ ] Drive a known distance, then roll over and get put back → only the driven metres are added (`test_car_swap.gd` reads them) → distance, AC-16
 - [ ] Compare the view standing still and at top speed in both cars → both reach the widest view at their own top speed → widening
 - [ ] Press Esc while driving → the car coasts to a stop. Click → you can drive again → control

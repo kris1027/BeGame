@@ -67,6 +67,10 @@ func test_feel_rules() -> bool:
 			_expect_problem(_feel(), field, bad)
 	for field: String in ["tip_resistance", "grip_firmness", "reverse_share"]:
 		_expect_problem(_feel(), field, 1.1)
+	_expect_problem(_feel(), "landing_from", _feel().crash_from - 0.1)
+	var same := _feel()
+	same.landing_from = same.crash_from
+	expect_eq(same.validate(), PackedStringArray(), "landings may hurt like crashes")
 	return true
 
 

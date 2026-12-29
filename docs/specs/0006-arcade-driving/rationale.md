@@ -92,7 +92,7 @@ A throwaway copy of the project, Godot 4.8 with Jolt at 120 steps per second, 20
 
 - **River**: both cars drove out at three places in under 4 seconds, with the drag.
 - **Walls**, change of speed in one step for the sedan: 3.6 m/s at 18 km/h, 16.7 at 54, 34.4 at 108. At 60° to the wall 4.4 at 54 and 9.1 at 108.
-- **Landings** from the mounds: up to 2.8 m/s, which is why damage starts at 3.
+- **Landings** from the mounds: up to 2.8 m/s, which is why damage starts at 3. The finished cars land harder, see [Landings](#landings-2026-12-29).
 - **Shove**: a sports car at 54 km/h moved a sleeping sedan 4.4 m. The next car, 6 m away, slept on.
 - **Sleep**: 12 cars on flat ground slept after about half a second of standing still. They need `sleeping = true` from our side, because the spring forces keep a body awake.
 - **Cost**: the script of 12 awake cars took about 0.17 ms per physics step on the M1 Pro.
@@ -105,6 +105,31 @@ A throwaway copy of the project, Godot 4.8 with Jolt at 120 steps per second, 20
 **Not tested**: placing on a street, lamps, sleeping on sloped drives, the camera in motion, air tilt by keys, and anything you hear. In the fence test the break was a stand in without loose pieces.
 
 **Sound leads**: a quick search found CC0 engine, tyre and crash candidates on OpenGameArt, among them the SuperTuxKart sound effects and a pack called "some sounds". Neither the files nor their licences were opened. Several popular engine and tyre loops there are CC BY and must not be used.
+
+## Landings (2026-12-29)
+
+The rough test said jumps are free. In the finished game they were not. In 72 jumps over the big mound (both cars, 65 to 105 km/h, four starting lines) nearly every one cost 2 to 130 health, from hits of 3 to 7 m/s. One checked by hand at about 88 km/h had a hit near 16 m/s and cost the sports car 462 of 700. That does not fit "fast, slidey and forgiving".
+
+| Option | Normal jump | A 16 m/s landing | Why (not) |
+|---|---|---|---|
+| **1. Landings hurt from 8 m/s (chosen)** | free | 200 | Jumps are free as planned, and the heavy crash sound also starts at 8 |
+| 2. A quarter of the damage | up to about 30 | about 80 | Many jumps still wear the car down |
+| 3. Always free on the wheels | free | free | Simplest, but a huge fall means nothing |
+| Today | 2 to 130 | 325 | |
+
+Raising `crash_from` for everything was left out, because walls would get softer too.
+
+The chosen rule was tried in a throwaway script on 30 jumps and 18 drops and crashes:
+
+| Test | Health lost before | With the rule |
+|---|---|---|
+| Mound at 43 to 105 km/h, both cars, hardest hit 7.6 m/s | 0 to 154 | 0 |
+| Level drop from 6 m | 208 | 83 |
+| Sedan dropped level from 10 m | 309 | 184 |
+| On the roof, on the side, from 7 m | 227 to 238 | the same |
+| Wall at 18, 54, 108 km/h | 62 to 791 | the same |
+
+In the jumps the push pointed up with a y of at least 0.79, and the car's own up was at least 0.64. Against a wall the push had a y of -0.07. After a fall on the roof the car's up was -1.0, on the side 0.01. The limits, 0.7 for the push and 0.5 for the car, sit in between.
 
 ## Cross check
 

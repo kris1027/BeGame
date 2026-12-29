@@ -50,7 +50,9 @@ extends Resource
 @export_group("Crashes")
 ## The smallest change of speed in a crash that hurts the car.
 @export_range(0.1, 50.0, 0.1, "or_greater", "suffix:m/s") var crash_from: float = 0.0
-## Health lost for every m/s above that.
+## The smallest landing on the wheels that hurts it. Not below `crash_from`.
+@export_range(0.1, 50.0, 0.1, "or_greater", "suffix:m/s") var landing_from: float = 0.0
+## Health lost for every m/s above the smallest one that hurts.
 @export_range(0.0, 500.0, 1.0, "or_greater", "suffix:hp") var crash_damage: float = NAN
 ## The slowest speed at which fences and lamps break.
 @export_range(0.1, 50.0, 0.1, "or_greater", "suffix:m/s") var break_speed: float = 0.0
@@ -69,10 +71,10 @@ func validate() -> PackedStringArray:
 		"handbrake_brake",
 		"parked_brake",
 		"reverse_speed",
-		"crash_from",
 		"break_speed",
 	]:
 		DataRules.check_positive(problems, get(field), field)
+	_check_crash_limits(problems)
 	DataRules.check_between(problems, grip_firmness, 0.01, 1.0, "grip_firmness")
 	DataRules.check_between(problems, tip_resistance, 0.0, 1.0, "tip_resistance")
 	DataRules.check_between(problems, reverse_share, 0.05, 1.0, "reverse_share")
@@ -81,3 +83,14 @@ func validate() -> PackedStringArray:
 	]:
 		DataRules.check_not_negative(problems, get(field), field)
 	return problems
+
+
+## Broken numbers are not compared as well, so each gives one problem.
+func _check_crash_limits(problems: PackedStringArray) -> void:
+	var count := problems.size()
+	DataRules.check_positive(problems, crash_from, "crash_from")
+	DataRules.check_positive(problems, landing_from, "landing_from")
+	if problems.size() == count and landing_from < crash_from:
+		problems.append(
+			"landing_from must not be below crash_from (%s), got %s" % [crash_from, landing_from]
+		)

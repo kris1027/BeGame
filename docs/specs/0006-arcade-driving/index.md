@@ -31,7 +31,7 @@ _The rough test car on Do Wilgi, with the driving camera. Wheels do not turn, an
 - **AC-9**: In the air a driven car levels itself, and the keys tilt it a little. It lands on its wheels after jumping the big mound at 43, 65 and 90 km/h.
 - **AC-10**: At 15 km/h or more a car knocks over garden fence panels and lamps, and one hit costs at most 40% of its speed. Slower than that they stop it. Trees, buildings and the edge of the map always stop it.
 - **AC-11**: Broken pieces disappear after 20 seconds. The fence or lamp stands again once you are over 80 m away and not looking at it, never on top of a car or person.
-- **AC-12**: Crashes throw sparks, make a sound that fits their strength, and lower the car's health. Below half health the car smokes white, below a quarter dark. It drives the same at any health, and health never goes below 0.
+- **AC-12**: Crashes throw sparks, make a sound that fits their strength, and lower the car's health. Landing on the wheels costs health only from 8 m/s, so a normal jump over the big mound is free. Below half health the car smokes white, below a quarter dark. It drives the same at any health, and health never goes below 0.
 - **AC-13**: The camera settles behind the car by itself, the mouse looks around, and one second after the mouse stops it swings back. Holding the right mouse button looks behind. The view widens with speed. It does not turn around while you reverse.
 - **AC-14**: You hear the engine rise with speed, tyres when they slide, and wind when fast. The engine goes quiet when you get out.
 - **AC-15**: Sliding tyres leave dark marks that fade after 20 seconds, and puffs of smoke. Fast driving on grass throws dust. Rear lights get brighter while braking. Front wheels turn with the steering and all wheels roll.
@@ -140,6 +140,7 @@ The comment on `top_speed` says the HUD shows it. It does not, so change that li
 | `air_level`, `air_turn_damping`, `air_tilt` | 6, 1, 3 | levelling, slowing the tumble, tilt by keys, all per kilogram |
 | `water_drag` | 1.2 | share of speed lost per second in water |
 | `crash_from`, `crash_damage` | 3 m/s, 25 hp | smallest crash that hurts, health per m/s above it |
+| `landing_from` | 8 m/s | smallest landing on the wheels that hurts, health per m/s above it is `crash_damage`. Above 0 and not below `crash_from` |
 | `break_speed` | 4 m/s | slowest speed that breaks things |
 
 **`FollowCameraData`** gets one new field, `settles_behind` (bool, `false` on foot, `true` in a car), and `sprint_view_angle` is renamed `rush_view_angle`. The new `drive_camera.tres`:
@@ -252,8 +253,12 @@ A new physics layer 6, `breakable`, is added to `project.godot`, `PhysicsLayers`
 
 `CarDamage` adds up the contact impulses in `_integrate_forces()` and divides by mass, which gives the change of speed in m/s (the strength).
 - From 1 m/s: a sound, louder with strength (see `CarSoundData`). At most one per 0.15 seconds, unless a harder one follows: that one is told at once, with its sparks.
-- From `crash_from`: sparks at the contact, and `(strength − crash_from) × crash_damage` off the health, down to 0.
-- Any car can be hurt, parked ones too. In the test a landing from the mounds stayed under 3 m/s, so jumps are free.
+- From `crash_from`: sparks at the contact, for landings too.
+- Health lost is `(strength − limit) × crash_damage`, never below 0 and down to 0 health. `limit` is `landing_from` for a landing and `crash_from` for everything else.
+- A step is a **landing** when both are true: the added up push points mostly up (the y of its direction is at least 0.7), and the car stands more or less upright (`global_basis.y.y` at least 0.5, so tilted up to 60°). These two are constants in `CarDamage`. It holds for any car, driven or not, and on anything it lands on, another car's roof too. The car underneath is pushed down, so it takes a normal crash.
+- So a fall on the roof or the side, a wall and a tree hurt from `crash_from`, as before. When a car lands and hits a wall in the same step, the direction of the added up push decides.
+- A landing changes only the health. Its sound and sparks follow the strength like any crash.
+- Any car can be hurt, parked ones too.
 - Smoke comes from the front of the car: `SMOKE_LIGHT` below half, `SMOKE_DARK` below a quarter.
 
 ### Effects and sound
@@ -306,6 +311,7 @@ There is no network. These are the public calls and signals.
 | Recovery | direction | the car's flat -Z. When it points straight up or down, the last flat one |
 | Breaking | who looks from where | `get_viewport().get_camera_3d()` |
 | Crash | strength | contact impulses ÷ mass |
+| Crash | landing or not | direction of the added up contact impulses, and the car's own up |
 | Distance | metres | flat speed × step time while driven, added in steps of 10 m, and the rest on leaving when it is above 0 |
 | Camera | widening | `Car.speed_ratio()` |
 | Swap | control on or off | `mouse_capture.captured_changed` |
@@ -356,6 +362,7 @@ Feel tests use a flat floor and fixed steps, count physics steps and not seconds
 - Fence and lamp at 11, 29, 50 and 90 km/h, a tree at 50, and the hidden edge at 150, verifies **AC-10**
 - A part does not come back with a car in its place, while looked at, or at 79 m, verifies **AC-11**
 - Wall at 18, 54 and 108 km/h: health falls by the formula, stops at 0, top speed stays the same, verifies **AC-12**
+- Landings: both cars jump the big mound at 65, 88 and 105 km/h from (38, 150) and lose nothing. Dropped level from 6 m they lose `(strength − landing_from) × crash_damage`, and dropped on the roof from 7 m `(strength − crash_from) × crash_damage`. Hard landings are still told, verifies **AC-12**
 - Camera: swing back, reversing, a 180° turn, look back, verifies **AC-13**
 - Hero beside a rolling car is pushed and stays on the floor, verifies **AC-17**
 - `car_pilot.gd` drives the real sedan around the loop both ways, verifies **AC-18**
@@ -375,6 +382,7 @@ Ordered Skateboard style: after step 2 you can already drive, and every later st
 7. Find the CC0 sounds, add the bus, engine, tyres, wind and hits, satisfies **AC-12**, **AC-14**
 8. Add tyre smoke, skid marks and dust, satisfies **AC-15**
 9. Update `design.md` (car sizes, layer 6, colors), extend `FrameMeter`, then check speed in the exported build, satisfies **AC-20**
+10. Make landings hurt less: add `landing_from` to `CarFeelData` with its rules in `validate()`, set it in `car_feel.tres`, and tell landings apart in `CarDamage`. Keep one problem per missing number, which `test_car_data.gd` counts. `test_hard_landing_is_told` works out strengths from lost health with `crash_from`, so make it read `crashed` instead. Add the landing tests and a step to `verify.md`, satisfies **AC-12**, **AC-19**
 
 ## Consequences
 
@@ -382,12 +390,14 @@ Ordered Skateboard style: after step 2 you can already drive, and every later st
 - Every part of the feel is a number you can change while you play test.
 - Traffic, police and car theft reuse the same car, and a third car is one data file plus one scene.
 - Mistakes cost speed and a fence, never the fun.
+- Normal jumps no longer wear the car down, and a really hard landing still costs something.
 
 **Negative / tradeoffs**:
 - We own the car physics, about 200 to 300 lines that nobody else maintains. Odd behaviour is ours to find.
 - It is a big feature. Breaking things, sound and effects are about half of it.
 - Tests prove numbers, not fun. Expect to tune by hand after steps 2 and 3.
 - The swap has no safety checks until feature 8.
+- A hard landing below 8 m/s throws sparks but costs nothing, so sparks no longer always mean damage.
 - 12 real cars cost more than 12 fixed ones once many are awake. Traffic needs a cheaper car for far away.
 
 **Neutral**:
