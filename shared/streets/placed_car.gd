@@ -3,7 +3,7 @@ extends PlacedThing
 ## One parked car that does not stand on the drive of a house. `position` is its
 ## middle, and at yaw 0 the nose points north (-Z).
 
-## The id of the car, it stands for `shared/props/parked_<id>.tscn`.
+## The id of the car, it stands for `shared/data/vehicles/<id>.tres`.
 @export var car: StringName = &""
 
 

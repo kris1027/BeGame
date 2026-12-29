@@ -162,19 +162,19 @@ func test_drift() -> bool:
 
 
 ## The view widens smoothly for a sprint and comes back.
-func test_sprint_view() -> bool:
+func test_rush_view() -> bool:
 	await _open(false)
 	_place(Vector3.ZERO, 0.0, -10.0)
 	expect_near(_camera.fov, 65.0, 0.001, "normal view")
-	for pair: Array in [[true, 70.0], [false, 65.0]]:
-		_camera.set_sprinting(pair[0])
+	for pair: Array in [[1.0, 70.0], [0.5, 67.5], [0.0, 65.0]]:
+		_camera.set_rush(pair[0])
 		var biggest_change := 0.0
 		for frame in 90:
 			var before := _camera.fov
 			_camera._process(FRAME)
 			biggest_change = maxf(biggest_change, absf(_camera.fov - before))
-		expect_near(_camera.fov, pair[1], 0.05, "view angle, sprinting %s" % pair[0])
-		expect_true(biggest_change < 0.6, "changes without a jump, sprinting %s" % pair[0])
+		expect_near(_camera.fov, pair[1], 0.05, "view angle, rush %s" % pair[0])
+		expect_true(biggest_change < 0.6, "changes without a jump, rush %s" % pair[0])
 	_close()
 	return true
 
@@ -219,7 +219,9 @@ func _open(with_street: bool) -> void:
 	_stage = Node3D.new()
 	tree.root.add_child(_stage)
 	if with_street:
-		_stage.add_child(DistrictStage.blocks())
+		var blocks := DistrictStage.blocks()
+		_stage.add_child(blocks)
+		DistrictStage.add_fleet(blocks)
 	_hero = PLAYER.instantiate() as Player
 	_stage.add_child(_hero)
 	_camera = CAMERA.instantiate() as FollowCamera

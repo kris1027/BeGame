@@ -1,8 +1,8 @@
 extends Node3D
 ## The first scene the game opens. It creates the game's data (the `GameData`
 ## catalog and the player's `PlayerProgress`), starts a new game, and holds the
-## starter blocks, the hero, the camera that follows them and the mouse. Those do
-## not know each other, their signals are connected here.
+## starter blocks, the hero, the cars, the camera that follows and the mouse. Those
+## do not know each other, their signals are connected here and in `CarSwap`.
 ##
 ## Features that need the data get `game_data` and `progress` from here through
 ## their own `setup()` call. No autoload holds them.
@@ -32,6 +32,9 @@ var progress: PlayerProgress
 @onready var _player: Player = $Player
 @onready var _follow_camera: FollowCamera = $FollowCamera
 @onready var _mouse_capture: MouseCapture = $MouseCapture
+@onready var _car_fleet: CarFleet = $CarFleet
+@onready var _car_driver: CarDriver = $CarDriver
+@onready var _car_swap: CarSwap = $CarSwap
 
 
 func _ready() -> void:
@@ -40,9 +43,9 @@ func _ready() -> void:
 	_start_player()
 	_starter_blocks.place_changed.connect(_hud.show_place)
 	_starter_blocks.follow(_player)
-	if FrameMeter.ARGUMENT in OS.get_cmdline_user_args():
+	if FrameMeter.is_wanted():
 		var meter := FrameMeter.new()
-		meter.setup(_player)
+		meter.setup(_player, _car_fleet, _car_swap)
 		add_child(meter)
 	if OS.is_debug_build():
 		_add_debug_helpers()
@@ -70,16 +73,32 @@ func _create_game_data() -> void:
 
 
 func _start_player() -> void:
-	_player.sprinting_changed.connect(_follow_camera.set_sprinting)
+	_player.sprinting_changed.connect(
+		func(sprinting: bool) -> void: _follow_camera.set_rush(1.0 if sprinting else 0.0)
+	)
 	_player.teleported.connect(_follow_camera.snap)
-	_follow_camera.too_close_changed.connect(_player.set_shadow_only)
+	_start_cars()
 	var camera_works := _follow_camera.setup(_player)
 	var player_works := _player.setup(_follow_camera, _starter_blocks.get_player_start())
 	# With a broken data file control stays off, both calls logged why.
 	if camera_works and player_works:
-		_mouse_capture.captured_changed.connect(_player.set_control)
+		_mouse_capture.captured_changed.connect(_car_swap.set_control)
 		_mouse_capture.captured_changed.connect(_follow_camera.set_look)
 	_mouse_capture.start()
+
+
+## Each call logs its own problem. Without cars the hero still walks.
+func _start_cars() -> void:
+	var has_cars := _car_fleet.setup(
+		game_data,
+		_starter_blocks.get_car_spots(),
+		_starter_blocks.get_road_finder(),
+		_starter_blocks.get_water_level()
+	)
+	_car_driver.setup(progress, _follow_camera)
+	_car_swap.setup(
+		_player, _follow_camera, _car_fleet if has_cars else null, _car_driver, _starter_blocks
+	)
 
 
 func _add_debug_helpers() -> void:

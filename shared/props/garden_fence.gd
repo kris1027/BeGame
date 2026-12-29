@@ -7,6 +7,8 @@ extends Node3D
 ## along Z. Posts and panels follow a slope in steps. Every post is one `MultiMesh`
 ## and every panel another, so a fence costs two draw commands. The last panel
 ## reaches the first post of the next plot.
+##
+## A fast car knocks over single panels, each with the post at its +Z end.
 
 const POST_COUNT := 6
 const POST_SPACING := 2.83
@@ -15,6 +17,8 @@ const POST_SIZE := Vector3(0.35, 1.35, 0.35)
 const PANEL_SIZE := Vector3(0.06, 1.1, POST_SPACING - POST_SIZE.z)
 ## The panel left out for the drive, counted from 0.
 const DRIVE_PANEL := 2
+## How much one panel slows a car down, in N·s.
+const TOUGHNESS := 2500.0
 
 ## Which `Palette.FENCES` color the panels have.
 @export var panel_color: StringName = &"wood"
@@ -26,7 +30,6 @@ const DRIVE_PANEL := 2
 
 @onready var _posts: MultiMeshInstance3D = $Posts
 @onready var _panels: MultiMeshInstance3D = $Panels
-@onready var _body: StaticBody3D = $Body
 
 
 func _ready() -> void:
@@ -47,9 +50,16 @@ func _ready() -> void:
 			var ground := minf(post_heights[index], post_heights[index + 1])
 			var middle := Vector3(0.0, ground + PANEL_SIZE.y / 2.0, panel_z(index))
 			panels.append(Transform3D(Basis.IDENTITY, middle))
-			_add_collision(index)
 	_posts.multimesh = _copies(POST_SIZE, Palette.FENCE_POST, posts)
 	_panels.multimesh = _copies(PANEL_SIZE, Palette.FENCES[panel_color], panels)
+	for index in POST_COUNT:
+		if index != DRIVE_PANEL:
+			# A panel goes together with the post at its +Z end.
+			# There is no copy for the drive, so later panels have a lower number.
+			var copy := index if index < DRIVE_PANEL else index - 1
+			var part := _add_part(index)
+			_hide_when_broken(part, _panels.multimesh, copy, panels[copy])
+			_hide_when_broken(part, _posts.multimesh, index, posts[index])
 
 
 ## Where post `index` stands along the fence.
@@ -71,13 +81,32 @@ func _copies(size: Vector3, color: Color, places: Array[Transform3D]) -> MultiMe
 	return MeshCopies.filled(mesh, places)
 
 
-## One box over panel `index` and the posts at both ends.
-func _add_collision(index: int) -> void:
+## The solid box over panel `index` and the posts at both ends, which can break.
+func _add_part(index: int) -> BreakablePart:
 	var low := minf(post_heights[index], post_heights[index + 1])
 	var middle := (post_heights[index] + post_heights[index + 1]) / 2.0
 	var box := BoxShape3D.new()
 	box.size = Vector3(POST_SIZE.x, middle - low + POST_SIZE.y, POST_SPACING + POST_SIZE.z)
 	var shape := CollisionShape3D.new()
 	shape.shape = box
-	shape.position = Vector3(0.0, low + box.size.y / 2.0, panel_z(index))
-	_body.add_child(shape)
+	var part := BreakablePart.new()
+	part.name = "Panel%d" % index
+	part.collision_layer = PhysicsLayers.WORLD | PhysicsLayers.BREAKABLE
+	part.collision_mask = 0
+	part.toughness = TOUGHNESS
+	part.piece_mesh = _panels.multimesh.mesh
+	part.position = Vector3(0.0, low + box.size.y / 2.0, panel_z(index))
+	part.add_child(shape)
+	add_child(part)
+	return part
+
+
+## Hides copy `index` of `copies` while `part` is broken. It stands at `place`.
+func _hide_when_broken(
+	part: BreakablePart, copies: MultiMesh, index: int, place: Transform3D
+) -> void:
+	part.broken.connect(
+		func(_velocity: Vector3) -> void:
+			copies.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ZERO)))
+	)
+	part.mended.connect(func() -> void: copies.set_instance_transform(index, place))

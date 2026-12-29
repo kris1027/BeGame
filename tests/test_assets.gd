@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Every third party model and font has a complete row in `ASSETS.md` and its
+## Every third party model, font and sound has a complete row in `ASSETS.md` and its
 ## licence text beside it (spec 0003 AC-13).
 
 const ASSETS_DIR := "res://assets"
@@ -11,7 +11,7 @@ const LICENCE_FILES: Array[String] = ["LICENSE.txt", "OFL.txt"]
 func test_every_file_has_a_row_and_a_licence() -> bool:
 	var rows := _rows()
 	var files := _files(ASSETS_DIR)
-	expect_true(files.size() >= 7, "models and font found")
+	expect_true(files.size() >= 15, "models, font and sounds found")
 	for path in files:
 		var name := path.trim_prefix("res://")
 		expect_true(rows.has(name), "%s has a row in ASSETS.md" % name)
@@ -50,7 +50,7 @@ func _rows() -> Dictionary[String, PackedStringArray]:
 func _files(folder: String) -> PackedStringArray:
 	var files := PackedStringArray()
 	for file in DirAccess.get_files_at(folder):
-		if file.get_extension() in ["glb", "ttf"]:
+		if file.get_extension() in ["glb", "ttf", "ogg", "wav"]:
 			files.append(folder.path_join(file))
 	for sub in DirAccess.get_directories_at(folder):
 		files.append_array(_files(folder.path_join(sub)))

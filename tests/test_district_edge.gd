@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 
 const WalkStage := preload("res://tests/support/walk_stage.gd")
 const DistrictStage := preload("res://tests/support/district_stage.gd")
-const SEDAN := preload("res://shared/props/parked_sedan.tscn")
+const SEDAN := preload("res://shared/cars/sedan.tscn")
 ## Heroes start this far from the edge, and this far from each other.
 const FROM_EDGE := 4.0
 const EVERY := 10.0

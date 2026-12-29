@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/quaternius/street_light.glb" id="1_model"]
+[ext_resource type="Script" path="res://shared/props/breakable_part.gd" id="2_part"]
 
 [sub_resource type="CylinderShape3D" id="Post"]
 height = 5.4
@@ -11,9 +12,13 @@ radius = 0.15
 [node name="Model" parent="." instance=ExtResource("1_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="Post" type="StaticBody3D" parent="."]
-collision_layer = 8
+[node name="Post" type="StaticBody3D" parent="." node_paths=PackedStringArray("model")]
+collision_layer = 40
 collision_mask = 0
+script = ExtResource("2_part")
+toughness = 3500.0
+is_metal = true
+model = NodePath("../Model")
 
 [node name="Shape" type="CollisionShape3D" parent="Post"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)

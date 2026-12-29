@@ -29,12 +29,44 @@ static func check_positive(problems: PackedStringArray, value: float, field: Str
 		problems.append("%s must be above 0, got %s" % [field, value])
 
 
+## Adds a problem unless `value` is finite and 0 or more.
+static func check_not_negative(problems: PackedStringArray, value: float, field: String) -> void:
+	if not is_finite(value) or value < 0.0:
+		problems.append("%s must be 0 or more, got %s" % [field, value])
+
+
 ## Adds a problem unless `value` is finite and between `low` and `high`, both included.
 static func check_between(
 	problems: PackedStringArray, value: float, low: float, high: float, field: String
 ) -> void:
 	if not is_finite(value) or value < low or value > high:
 		problems.append("%s must be from %s to %s, got %s" % [field, low, high, value])
+
+
+## Adds a problem unless `high` is above `low`, or the same when `may_be_equal`. Says
+## nothing when one of them is no good number by itself, another check tells that.
+static func check_order(
+	problems: PackedStringArray,
+	low: float,
+	high: float,
+	low_field: String,
+	high_field: String,
+	may_be_equal: bool = false
+) -> void:
+	if not is_finite(low) or not is_finite(high) or low < 0.0 or high <= 0.0:
+		return
+	if high < low or (high == low and not may_be_equal):
+		var rule := "must not be below" if may_be_equal else "must be above"
+		problems.append("%s %s %s (%s), got %s" % [high_field, rule, low_field, low, high])
+
+
+## Adds the problems of a data file that has a `validate()`, each starting with
+## `what`, or one problem when there is no file.
+static func check_file(problems: PackedStringArray, file: Resource, what: String) -> void:
+	if file == null:
+		problems.append("%s is missing or does not load" % what)
+	else:
+		add_part(problems, file.call(&"validate"), what)
 
 
 ## Adds a problem unless `scene` is set and can be instantiated.

@@ -1,8 +1,10 @@
 extends "res://tests/test_case.gd"
-## A car with real physics drives the outer loop both ways (spec 0005 AC-4, AC-5).
+## The real sedan drives the outer loop both ways, with all other cars around (spec
+## 0005 AC-4, AC-5, spec 0006 AC-18).
 
 const DistrictStage := preload("res://tests/support/district_stage.gd")
-const AutomaticCar := preload("res://tests/support/automatic_car.gd")
+const CarPilot := preload("res://tests/support/car_pilot.gd")
+const CarStage := preload("res://tests/support/car_stage.gd")
 ## Through these places, back to where the lap began.
 const CLOCKWISE: Array[Vector2] = [
 	Vector2(0, 0),
@@ -42,23 +44,21 @@ const MAX_STEPS := 12000
 ## Both laps at once, each in a world of its own.
 func test_car_drives_the_loop() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
-	var laps: Dictionary[String, AutomaticCar] = {}
-	var worlds: Array[SubViewport] = []
+	var laps: Dictionary[String, CarPilot] = {}
+	var stages: Array[CarStage] = []
 	for lap: String in ["clockwise", "counterclockwise"]:
-		var world := SubViewport.new()
-		world.own_world_3d = true
-		world.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		tree.root.add_child(world)
-		worlds.append(world)
 		var blocks := DistrictStage.blocks()
-		world.add_child(blocks)
+		var stage := CarStage.open_on(blocks)
+		stages.append(stage)
+		DistrictStage.add_fleet(blocks)
 		var line := _route(CLOCKWISE if lap == "clockwise" else COUNTERCLOCKWISE)
-		laps[lap] = AutomaticCar.on_line(line, blocks.get_player_start().origin.y + 0.1)
-		world.add_child(laps[lap])
+		var start := CarPilot.start_of(line, blocks.get_player_start().origin.y + 0.1)
+		laps[lap] = CarPilot.on_line(stage.add_car("sedan", start), line)
+		stage.add_child(laps[lap])
 	var steps := 0
 	while (
 		steps < MAX_STEPS
-		and laps.values().any(func(car: AutomaticCar) -> bool: return not car.is_done())
+		and laps.values().any(func(car: CarPilot) -> bool: return not car.is_done())
 	):
 		await tree.physics_frame
 		steps += 1
@@ -67,10 +67,22 @@ func test_car_drives_the_loop() -> bool:
 		expect_true(car.is_done(), "%s: got %.0f m far" % [lap, car.progress])
 		expect_true(car.biggest_miss <= MAX_MISS, "%s: %.2f m off" % [lap, car.biggest_miss])
 		expect_true(car.hits.is_empty(), "%s: hit %s" % [lap, car.hits.slice(0, 3)])
+		expect_eq(
+			_broken_parts(stages[laps.keys().find(lap)]), [] as Array[String], "%s: broke" % lap
+		)
 		expect_true(car.top_speed > 13.0, "%s: top speed %.1f" % [lap, car.top_speed])
-	for world in worlds:
-		world.free()
+	for stage in stages:
+		stage.close()
 	return true
+
+
+## The names of all fences and lamps that lie on the ground.
+func _broken_parts(stage: CarStage) -> Array[String]:
+	var names: Array[String] = []
+	for part: BreakablePart in stage.find_children("*", "BreakablePart", true, false):
+		if part.is_broken():
+			names.append(String(part.get_path()))
+	return names
 
 
 ## The line to drive through `places`: every piece moved to its side of the road,

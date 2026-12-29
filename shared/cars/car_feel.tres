@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CarFeelData" format=3]
+
+[ext_resource type="Script" path="res://shared/cars/car_feel_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+spring_rate = 2.2
+spring_damping = 0.5
+normal_grip = 15.0
+grip_firmness = 0.35
+tip_resistance = 0.65
+steer_rate = 160.0
+steer_grip_share = 1.15
+steer_spare = 3.0
+spin_from = 3.0
+spin_up_to = 3.2
+brake = 14.0
+handbrake_brake = 7.0
+coast_brake = 1.5
+parked_brake = 6.0
+reverse_speed = 9.0
+reverse_share = 0.7
+air_level = 6.0
+air_turn_damping = 1.0
+air_tilt = 3.0
+water_drag = 1.2
+crash_from = 3.0
+landing_from = 8.0
+crash_damage = 25.0
+break_speed = 4.0
+break_most_loss = 0.4
+break_damage = 10.0

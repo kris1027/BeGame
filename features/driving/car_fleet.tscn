@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://features/driving/car_fleet.gd" id="1_fleet"]
+[ext_resource type="Resource" path="res://shared/cars/car_feel.tres" id="2_feel"]
+[ext_resource type="Resource" path="res://shared/cars/car_sounds.tres" id="3_sounds"]
+[ext_resource type="PackedScene" path="res://shared/cars/skid_marks.tscn" id="4_marks"]
+
+[node name="CarFleet" type="Node3D"]
+script = ExtResource("1_fleet")
+feel = ExtResource("2_feel")
+sounds = ExtResource("3_sounds")
+
+[node name="SkidMarks" parent="." instance=ExtResource("4_marks")]

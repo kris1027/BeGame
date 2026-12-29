@@ -3,7 +3,6 @@ extends RefCounted
 ## ground.
 
 const WATER_WIDTH := 10.0
-const WATER_LEVEL := -4.0
 
 
 ## The finished node, empty for a plan without a river. The caller owns it.
@@ -24,7 +23,9 @@ static func build(plan: StreetPlan) -> MeshInstance3D:
 			var turn := (outline[corners[first + 1]] - a).cross(outline[corners[first + 2]] - a)
 			var corner := corners[index if turn > 0.0 else first + 2 - index % 3]
 			surface.set_normal(Vector3.UP)
-			surface.add_vertex(Vector3(outline[corner].x, WATER_LEVEL, outline[corner].y))
+			surface.add_vertex(
+				Vector3(outline[corner].x, GroundHeight.WATER_LEVEL, outline[corner].y)
+			)
 	var material := StandardMaterial3D.new()
 	material.resource_name = "WATER"
 	material.albedo_color = Palette.WATER

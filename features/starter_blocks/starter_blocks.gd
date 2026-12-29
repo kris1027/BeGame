@@ -15,6 +15,7 @@ var _target: Node3D
 var _place := ""
 
 @onready var _start: Marker3D = $District/Start
+@onready var _cars: Node3D = $District/Cars
 @onready var _place_timer: Timer = $PlaceTimer
 
 
@@ -25,6 +26,30 @@ func _ready() -> void:
 ## Where the hero starts and which way they look, in the world.
 func get_player_start() -> Transform3D:
 	return _start.global_transform
+
+
+## Every parked car: which one and where. A marker without an id is left out.
+func get_car_spots() -> Array[CarSpot]:
+	var spots: Array[CarSpot] = []
+	for marker: Node3D in _cars.get_children():
+		if marker.has_meta(CarSpot.ID_NAME):
+			spots.append(CarSpot.new(marker.get_meta(CarSpot.ID_NAME), marker.global_transform))
+		else:
+			push_error("StarterBlocks: %s has no %s, no car there" % [marker.name, CarSpot.ID_NAME])
+	return spots
+
+
+## Knows where the roads are. `null`, with an error, when there is no plan.
+func get_road_finder() -> RoadFinder:
+	if plan == null:
+		push_error("StarterBlocks.get_road_finder: plan is not set")
+		return null
+	return RoadFinder.new(plan)
+
+
+## The height of the river's water.
+func get_water_level() -> float:
+	return GroundHeight.WATER_LEVEL
 
 
 ## Tells the place of `target` through `place_changed`, now and whenever it changes.

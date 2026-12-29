@@ -1,7 +1,8 @@
 [gd_resource type="Resource" script_class="VehicleData" format=3]
 
 [ext_resource type="Script" path="res://shared/data/vehicle_data.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://shared/models/sedan.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://shared/cars/sedan.tscn" id="2_scene"]
+[ext_resource type="AudioStream" path="res://assets/ggbotnet/car_engine_loop.ogg" id="3_engine"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,7 +11,14 @@ display_name = "Sedan"
 scene = ExtResource("2_scene")
 max_health = 1000.0
 mass_kg = 1400.0
-top_speed = 38.0
+top_speed = 30.5
 acceleration = 6.0
 grip = 1.0
 handbrake_grip = 0.4
+max_steer = 35.0
+slide_help = 0.5
+handbrake_spin = 4.0
+body_lean = 5.0
+engine_sound = ExtResource("3_engine")
+engine_pitch_low = 0.7
+engine_pitch_high = 1.6

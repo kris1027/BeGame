@@ -18,10 +18,11 @@ One plan file turned into a finished district: streets, sloped ground, houses, t
 - **Mesh surfaces**: the first is the ground, the second is paint. `GroundBody` makes only the first one solid, when the scene loads.
 - **Things on the ground**: `PlanLayout` says where each one goes, `tools/district_builder.gd` puts them in the scene. What the map's edge, river water and tram line look like is in `tools/district_*.gd`, where they go is in the plan.
 - The same plan must always give the same district. Trees use a generator seeded with `tree_seed`.
-- The game never runs the builder. While playing it uses only the plan, `StreetFinder` (one per followed thing, it remembers its last answer) and `GroundBody`.
+- Cars in the built district are only markers with a `car_id`. `CarFleet` puts the real cars there when the game starts ([shared/cars](../cars/AGENTS.md)).
+- The game never runs the builder. While playing it uses only the plan, `StreetFinder` (one per followed thing, it remembers its last answer), `RoadFinder` (nearest free places on a street, hard or soft ground), `GroundHeight.WATER_LEVEL` and `GroundBody`.
 
 ## Tests
 
-`tests/test_street_plan.gd`, `test_ground.gd`, `test_street_names.gd` and `test_district*.gd`. `tests/support/district_stage.gd` loads the shipped district, and `automatic_car.gd` drives it. Each rule in `PlanChecks` has one broken plan in `tests/fixtures/streets/`.
+`tests/test_street_plan.gd`, `test_ground.gd`, `test_street_names.gd` and `test_district*.gd`. `tests/support/district_stage.gd` loads the shipped district, and `car_pilot.gd` drives it. Each rule in `PlanChecks` has one broken plan in `tests/fixtures/streets/`.
 
 _Drafted by /sync from the introducing change, worth a quick human pass._

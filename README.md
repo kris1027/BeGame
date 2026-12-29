@@ -22,13 +22,25 @@ BeGame is a working title. Plans live in `docs/scope/`, decisions in `docs/specs
 | Mouse | Look around |
 | Shift, Alt | Sprint, walk |
 | Space | Jump |
+| F | Get into a car close by, and out again |
 | Esc | Free the mouse. Click the window to play on |
+
+In a car:
+
+| Key | What it does |
+|---|---|
+| W, S | Gas, brake. Hold S to go backwards |
+| A, D | Steer |
+| Space | Handbrake, to slide around a corner |
+| Right mouse button | Look behind |
 
 Keys go by their place on the keyboard, so other layouts work too. In debug runs, **F3**
 shows or hides the frame rate and **F4** flies a free camera, F4 again goes back.
 
 To tune how it feels, change the numbers in `features/player/hero_move.tres` and
-`features/follow_camera/follow_camera.tres`, then play again.
+`features/follow_camera/follow_camera.tres`, then play again. For cars it is
+`shared/data/vehicles/` (each car), `shared/cars/car_feel.tres` (all cars),
+`shared/cars/car_sounds.tres` (loudness) and `features/driving/drive_camera.tres`.
 
 ## Commands
 
@@ -64,7 +76,9 @@ BeGame.app/Contents/MacOS/BeGame --disable-vsync --resolution 1920x1080 -- --mea
 ```
 
 Add `--measure-at=x,z,yaw` at the end to measure somewhere else, for example
-`--measure-at=141.4,0,162` in the middle of Zakopiańska.
+`--measure-at=141.4,0,162` in the middle of Zakopiańska. To measure while a car drives by
+itself, use `--measure-drive=zakopianska` (fast) or `--measure-drive=wilgi` (sliding)
+instead of `--measure`.
 
 ## Licence
 

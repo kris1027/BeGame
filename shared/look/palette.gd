@@ -64,6 +64,15 @@ const WATER := Color("4f6b66")
 const ROADWORKS_RED := Color("c8402f")
 const HERO_HOODIE := Color("2f4a7a")
 
+## Smoke, dust and marks of cars.
+const SMOKE_LIGHT := Color("d9d4cc")
+const SMOKE_DARK := Color("3a3734")
+const DUST := Color("b79f78")
+const SPARK := Color("ffc860")
+const SKID_MARK := Color("2b2826")
+## A rear light while braking.
+const TAIL_GLOW := Color("ff5a3c")
+
 ## On screen text.
 const TEXT := Color("fff6e3")
 const MONEY := Color("f2c14e")

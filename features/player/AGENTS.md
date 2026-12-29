@@ -6,7 +6,7 @@ The hero: running, jumping and their animations. Numbers, reasons and acceptance
 
 - `Player` (`player.gd`, `player.tscn`) moves the body. Only the `Hero` model turns, the body never does.
 - `JumpTimer` forgives late and early jump presses. `HeroAnimation` picks the clip from the real speed, never from the keys.
-- `main/main.gd` calls `setup()`, gives control with `set_control()`, and joins the signals to the follow camera. This folder must not know the camera feature: it only gets a `Camera3D`.
+- `main/main.gd` calls `setup()` and joins the signals to the follow camera. `main/car_swap.gd` gives control with `set_control()`, and takes the hero out of the world with `set_in_car()` while they drive. This folder must not know the camera feature: it only gets a `Camera3D`.
 - Without control, or while another camera is current, the keys do nothing.
 - Move the hero with `place_at()`, never by setting the position. It also clears the speed and tells the camera through `teleported`.
 

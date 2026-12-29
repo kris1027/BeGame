@@ -14,7 +14,7 @@ func test_shipped_folders_load_cleanly() -> bool:
 	expect_eq(problems, PackedStringArray(), "no problems loading the shipped folders")
 	expect_eq(_ids(data.all_vehicles()), ["sedan", "sports"], "vehicles, sorted by id")
 	expect_eq(_ids(data.all_weapons()), ["fists", "pistol", "smg"], "weapons, sorted by id")
-	expect_eq(data.get_vehicle(&"sedan").top_speed, 38.0, "sedan served by id")
+	expect_eq(data.get_vehicle(&"sedan").top_speed, 30.5, "sedan served by id")
 	expect_eq(data.get_weapon(&"pistol").max_ammo, 120, "pistol served by id")
 	return true
 

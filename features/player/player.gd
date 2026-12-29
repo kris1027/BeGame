@@ -28,6 +28,7 @@ var _is_sprinting := false
 var _chosen_speed := 0.0
 var _facing_yaw := 0.0
 var _meshes: Array[MeshInstance3D] = []
+var _own_layer := 0
 
 @onready var _hero: Node3D = $Hero
 @onready var _animation_player: AnimationPlayer = $Hero/Model/AnimationPlayer
@@ -36,6 +37,7 @@ var _meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	_meshes.assign(_hero.find_children("*", "MeshInstance3D", true, false))
+	_own_layer = collision_layer
 	set_physics_process(false)
 
 
@@ -85,12 +87,17 @@ func place_at(place: Transform3D) -> void:
 
 ## Draws only the hero's shadow, or the whole hero again.
 func set_shadow_only(enabled: bool) -> void:
-	for mesh in _meshes:
-		mesh.cast_shadow = (
-			GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-			if enabled
-			else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		)
+	MeshShadows.set_only(_meshes, enabled)
+
+
+## Takes the hero out of the world while they sit in a car, or puts them back.
+func set_in_car(enabled: bool) -> void:
+	visible = not enabled
+	collision_layer = 0 if enabled else _own_layer
+	velocity = Vector3.ZERO
+	_set_sprinting(false)
+	# Without a good `setup()` the hero never moves.
+	set_physics_process(not enabled and _view != null)
 
 
 func _physics_process(delta: float) -> void:
