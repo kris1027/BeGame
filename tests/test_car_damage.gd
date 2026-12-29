@@ -34,6 +34,41 @@ func test_wall() -> bool:
 	return true
 
 
+## A light first touch does not hide the hard hit right after it.
+func test_hard_landing_is_told() -> bool:
+	for id: String in ["sedan", "sports"]:
+		var stage := CarStage.open()
+		var nose_down := Basis(Vector3.RIGHT, deg_to_rad(-15.0))
+		var car := stage.add_driven(id, Transform3D(nose_down, Vector3.UP * 10.0), 20.0)
+		var clock: Array[int] = [0]
+		var told: Array[float] = []
+		var told_at: Array[int] = []
+		var health: Array[float] = [car.get_health()]
+		var hits: Array[float] = []
+		car.crashed.connect(
+			func(strength: float, _place: Vector3) -> void:
+				told.append(strength)
+				told_at.append(clock[0])
+		)
+		car.health_changed.connect(
+			func(left: float) -> void:
+				hits.append((health[-1] - left) / car.feel.crash_damage + car.feel.crash_from)
+				health.append(left)
+		)
+		for step in 2 * CarStage.STEPS_PER_SECOND:
+			clock[0] = step
+			await stage.steps(1)
+		expect_true(hits.size() > 1 and not told.is_empty(), "%s: touches, then hits" % id)
+		if hits.size() > 1 and not told.is_empty():
+			expect_true(hits.max() > hits[0] + 1.0, "%s: the first is not the hardest" % id)
+			expect_near(told.max(), hits.max(), 0.01, "%s: the hardest is told" % id)
+		for index in range(1, told.size()):
+			var is_soon := told_at[index] - told_at[index - 1] < 0.15 * CarStage.STEPS_PER_SECOND
+			expect_true(not is_soon or told[index] > told[index - 1], "%s: no weaker one soon" % id)
+		stage.close()
+	return true
+
+
 ## A broken car drives exactly like a new one.
 func test_health_changes_nothing_else() -> bool:
 	var stage := CarStage.open()

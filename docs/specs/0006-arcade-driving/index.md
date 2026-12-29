@@ -251,7 +251,7 @@ A new physics layer 6, `breakable`, is added to `project.godot`, `PhysicsLayers`
 ### Crashes and health
 
 `CarDamage` adds up the contact impulses in `_integrate_forces()` and divides by mass, which gives the change of speed in m/s (the strength).
-- From 1 m/s: a sound, louder with strength (see `CarSoundData`). At most one per 0.15 seconds.
+- From 1 m/s: a sound, louder with strength (see `CarSoundData`). At most one per 0.15 seconds, unless a harder one follows: that one is told at once, with its sparks.
 - From `crash_from`: sparks at the contact, and `(strength − crash_from) × crash_damage` off the health, down to 0.
 - Any car can be hurt, parked ones too. In the test a landing from the mounds stayed under 3 m/s, so jumps are free.
 - Smoke comes from the front of the car: `SMOKE_LIGHT` below half, `SMOKE_DARK` below a quarter.

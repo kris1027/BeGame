@@ -3,7 +3,8 @@ extends RefCounted
 ## Feels crashes and keeps the health of a car. Health changes only smoke, never how
 ## the car drives.
 
-## The weakest crash that is told, as a change of speed (m/s), and how often.
+## The weakest crash that is told, as a change of speed (m/s), and how often. A harder
+## one is told at once, because a hard landing often starts with a light touch.
 const TELL_FROM := 1.0
 const TELL_EVERY := 0.15
 ## Landing after a recovery is no crash.
@@ -15,6 +16,8 @@ var health := 0.0
 var _car: Car
 var _calm_time := 0.0
 var _since_told := INF
+## How hard the last told crash was.
+var _told_strength := 0.0
 
 
 func _init(car: Car) -> void:
@@ -58,6 +61,7 @@ func read_contacts(state: PhysicsDirectBodyState3D) -> void:
 	if strength < TELL_FROM:
 		return
 	_car.hurt(maxf(strength - _car.feel.crash_from, 0.0) * _car.feel.crash_damage)
-	if _since_told >= TELL_EVERY:
+	if _since_told >= TELL_EVERY or strength > _told_strength:
 		_since_told = 0.0
+		_told_strength = strength
 		_car.crashed.emit(strength, place)
