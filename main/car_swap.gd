@@ -136,7 +136,7 @@ func _process(_delta: float) -> void:
 ## Beside the driver's door, on the ground. Measured along the flat direction the
 ## car faces, so it also works for a car on its side.
 func _exit_place(car: Car) -> Transform3D:
-	var turn := Basis(Vector3.UP, car.get_flat_yaw())
+	var turn := Basis(Vector3.UP, car.heading.yaw())
 	var middle := car.global_transform * (Vector3.UP * MIDDLE_HEIGHT)
 	var beside := middle - turn.x * EXIT_ASIDE
 	var ground := GroundRay.height_at(

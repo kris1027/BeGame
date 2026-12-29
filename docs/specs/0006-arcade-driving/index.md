@@ -29,7 +29,7 @@ _The rough test car on Do Wilgi, with the driving camera. Wheels do not turn, an
 - **AC-7**: A driven car that lies on its side or roof, or hangs without wheels on the ground, stands on its wheels again within 4 seconds of coming to rest, in the same place or, when there is no room, on the nearest street.
 - **AC-8**: Water slows a car down. Both cars can drive out of the Wilga. One that cannot is put on the nearest street after 4 seconds of trying, and so is a car that fell out of the world.
 - **AC-9**: In the air a driven car levels itself, and the keys tilt it a little. It lands on its wheels after jumping the big mound at 43, 65 and 90 km/h.
-- **AC-10**: At 15 km/h or more a car knocks over garden fence panels and lamps, and one hit costs at most 40% of its speed. Slower than that they stop it. Trees, buildings and the edge of the map always stop it.
+- **AC-10**: At 15 km/h or more a car knocks over garden fence panels and lamps, and one hit costs at most 40% of its speed, also when it breaks several panels at an angle. Slower than that they stop it. Trees, buildings and the edge of the map always stop it.
 - **AC-11**: Broken pieces disappear after 20 seconds. The fence or lamp stands again once you are over 80 m away and not looking at it, never on top of a car or person.
 - **AC-12**: Crashes throw sparks, make a sound that fits their strength, and lower the car's health. Landing on the wheels costs health only from 8 m/s, so a normal jump over the big mound is free. Below half health the car smokes white, below a quarter dark. It drives the same at any health, and health never goes below 0.
 - **AC-13**: The camera settles behind the car by itself, the mouse looks around, and one second after the mouse stops it swings back. Holding the right mouse button looks behind. The view widens with speed. It does not turn around while you reverse.
@@ -82,9 +82,13 @@ shared/cars/
   car_damage.gd             class CarDamage: crashes and health
   car_bumper.gd             class CarBumper: finds breakable things just ahead
   car_recovery.gd           class CarRecovery: flipped, stuck in water, fell out
+  car_heading.gd            class CarHeading: which way the car faces over the ground
+  car_air.gd                class CarAir: levelling in the air, water
+  car_feedback.gd           class CarFeedback: runs look, effects and sound together
   car_look.gd               class CarLook: wheels, lean, rear lights
   car_effects.gd            class CarEffects: tyre smoke, dust, sparks, damage smoke
   car_sound.gd              class CarSound: engine, tyres, wind, hits
+  puffs.gd                  class Puffs: one source of smoke, dust or sparks
   car_spot.gd               class CarSpot: a car id and a place
   skid_marks.gd, skid_marks.tscn, skid_mark.gdshader    one for all cars
 shared/props/
@@ -96,6 +100,7 @@ features/driving/
   car_driver.gd             class CarDriver: keys to controls, counts the distance
   drive_camera.tres         a FollowCameraData for driving
 main/car_swap.gd            class CarSwap: joins hero, camera and cars. Feature 8 replaces it
+main/test_drive.gd          class TestDrive: drives a fixed route, to measure the speed of the game
 assets/<pack>/              sounds with their licence, rows in ASSETS.md
 default_bus_layout.tres     the sound bus `Effects` under `Master`
 ```
@@ -146,7 +151,7 @@ The comment on `top_speed` says the HUD shows it. It does not, so change that li
 | `crash_from`, `crash_damage` | 3 m/s, 25 hp | smallest crash that hurts, health per m/s above it |
 | `landing_from` | 8 m/s | smallest landing on the wheels that hurts, health per m/s above it is `crash_damage`. Above 0 and not below `crash_from` |
 | `break_speed` | 4 m/s | slowest speed that breaks things |
-| `break_most_loss`, `break_damage` | 0.4, 10 hp | most speed lost in one step by breaking things, health per part |
+| `break_most_loss`, `break_damage` | 0.4, 10 hp | most speed lost in one hit by breaking things, health per part |
 
 **`FollowCameraData`** gets one new field, `settles_behind` (bool, `false` on foot, `true` in a car), and `sprint_view_angle` is renamed `rush_view_angle`. The new `drive_camera.tres`:
 
@@ -157,6 +162,7 @@ The comment on `top_speed` says the HUD shows it. It does not, so change that li
 | Field | Value | Meaning |
 |---|---|---|
 | `tyre_loop`, `wind_loop`, `light_hit`, `heavy_hit`, `wood_break`, `metal_hit` | `AudioStream` | empty means silent |
+| `fade_rate`, `full_within` | 200 dB/s, 8 m | how fast loops get louder or quieter, how near a car is at full loudness |
 | `engine_coast_db`, `engine_gas_db` | -12, -6 | loudness without and with gas |
 | `engine_fade` | 0.3 s | fading out when you get out |
 | `tyre_db` | -8 | while sliding |
@@ -249,7 +255,7 @@ A car left on its roof stays there until someone gets in.
 A new physics layer 6, `breakable`, is added to `project.godot`, `PhysicsLayers` and `design.md`. Parts keep their old layer, so the hero and the camera notice no difference: fence panels get `world` + `breakable` (33), lamps `thin_props` + `breakable` (40).
 
 - `GardenFence` makes one `BreakablePart` per panel in place of its single body. `street_lamp.tscn` turns its `Post` into one.
-- `CarBumper` runs when the car is awake and at `break_speed` or faster. It tests a box 2.0 × 0.6 × 4.8 m, middle 0.75 m up, moved ahead by 1/60 of a second of travel, against `breakable` only. For each part it calls `part.knock(velocity)` and slows the car by the part's `toughness` (fence 2500 N·s, lamp 3500 N·s) divided by mass, together at most `break_most_loss` of its speed in one physics step. Each costs `break_damage`.
+- `CarBumper` runs when the car is awake and at `break_speed` or faster. It tests a box 2.0 × 0.6 × 4.8 m, middle 0.75 m up, moved ahead by 1/60 of a second of travel, against `breakable` only. For each part it calls `part.knock(velocity)` and slows the car by the part's `toughness` (fence 2500 N·s, lamp 3500 N·s) divided by mass, together at most `break_most_loss` of its speed in one hit. Each costs `break_damage`. A hit goes on until the car has moved its own length (4.75 m) without breaking anything more. While it goes on, `break_speed` is lower by the same share (2.4 m/s), so the next panel does not stop a car that the first one slowed down.
 - `knock()` turns the part's shape off, sends `broken`, and throws a `LoosePiece` with the car's velocity plus 2 m/s up and some spin. The fence hides that panel and the post at its +Z end (scale 0 in the `MultiMesh`), and the piece looks like the panel. A lamp's piece takes the lamp's model.
 - Loose pieces are on no layer and touch only `world`, so they never block anyone. They vanish after 20 seconds. At most 40 exist, and the oldest goes first.
 - A broken part checks once per second whether it may stand again: broken for 20 seconds, over 80 m from the current camera, its middle outside the camera's view, and nothing from `vehicles` or `people` in its space.

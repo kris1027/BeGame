@@ -27,21 +27,23 @@ var steer := 0.0
 ## Whether the handbrake is pulled. Set by `set_controls()`.
 var handbrake := false
 
+## Which way the car faces over the ground. Read only.
+var heading := CarHeading.new(self)
+## The four wheels on the ground. Made by `setup()`, read only.
+var springs: CarSprings
+## The front wheels. Made by `setup()`, read only.
+var steering: CarSteering
+## Crashes and health. Made by `setup()`.
+var damage: CarDamage
+
 var _is_driven := false
-## The last flat direction the car faced.
-var _heading := Vector3.FORWARD
 var _meshes: Array[MeshInstance3D] = []
 var _sleep := CarSleep.new(self)
-var _springs: CarSprings
-var _steering: CarSteering
 var _grip: CarGrip
-var _look: CarLook
 var _air: CarAir
 var _recovery: CarRecovery
-var _damage: CarDamage
 var _bumper: CarBumper
-var _effects: CarEffects
-var _sound: CarSound
+var _feedback: CarFeedback
 
 @onready var _lower: CollisionShape3D = $Lower
 
@@ -65,36 +67,27 @@ func setup(vehicle: VehicleData, world: CarWorld) -> bool:
 	data = vehicle
 	feel = world.feel
 	mass = data.mass_kg
-	_springs = CarSprings.new(self)
-	_steering = CarSteering.new(self)
+	springs = CarSprings.new(self)
+	steering = CarSteering.new(self)
 	_grip = CarGrip.new(self)
-	_look = CarLook.new(self)
 	_air = CarAir.new(self, world.water_level)
 	_recovery = CarRecovery.new(self, world.roads)
-	_damage = CarDamage.new(self)
+	damage = CarDamage.new(self)
 	_bumper = CarBumper.new(self)
-	_effects = CarEffects.new(self, world.roads)
-	_sound = CarSound.new(self, world.sounds)
-	crashed.connect(_on_crashed)
-	sleeping_state_changed.connect(_on_sleeping_changed)
+	_feedback = CarFeedback.new(self, world)
 	freeze = false
 	return true
 
 
 ## Health left, from 0 to the `max_health` of its data.
 func get_health() -> float:
-	return _damage.health if _damage != null else 0.0
+	return damage.health if damage != null else 0.0
 
 
 ## Takes `amount` off the health. The car smokes when little is left.
 func hurt(amount: float) -> void:
-	_damage.hurt(amount)
-	_effects.show_damage(get_health() / data.max_health)
-
-
-## Ignores crashes for a moment, for a soft landing after a recovery.
-func calm() -> void:
-	_damage.calm()
+	damage.hurt(amount)
+	_feedback.show_damage(get_health() / data.max_health)
 
 
 ## Puts somebody behind the wheel, or takes them out. The controls start at rest.
@@ -129,45 +122,15 @@ func speed_ratio() -> float:
 	return clampf(linear_velocity.length() / data.top_speed, 0.0, 1.0) if data != null else 0.0
 
 
-## Which way the car faces over the ground, as a turn around the up axis in radians.
-## When it points straight up or down, the last way it faced.
-func get_flat_yaw() -> float:
-	_remember_heading()
-	return atan2(-_heading.x, -_heading.z)
-
-
 ## Whether the controls slow the car down now. The handbrake counts separately.
 func is_braking() -> bool:
 	var speed := forward_speed()
-	return (
-		(gas < 0.0 and speed > CarGrip.TURN_AROUND_SPEED)
-		or (gas > 0.0 and speed < -CarGrip.TURN_AROUND_SPEED)
-	)
+	return gas * speed < 0.0 and absf(speed) > CarGrip.TURN_AROUND_SPEED
 
 
 ## Whether the car stands or drives in water.
 func is_in_water() -> bool:
 	return _air != null and _air.is_in_water()
-
-
-## What every wheel does now: front left, front right, back left, back right.
-func get_wheels() -> Array[CarSprings.Wheel]:
-	return _springs.wheels
-
-
-## How many wheels touch something.
-func count_wheels_down() -> int:
-	return _springs.count_down()
-
-
-## Where the front wheels point, in radians. Left is above 0.
-func get_steer_angle() -> float:
-	return _steering.angle
-
-
-## How far they turn with full steering at this speed, in radians.
-func get_steer_limit() -> float:
-	return _steering.limit()
 
 
 ## How fast the part of the car at `point` (in the world) moves.
@@ -200,10 +163,10 @@ func place_at(place: Transform3D) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_sleep.wake()
-	_remember_heading()
+	heading.step()
 	if _recovery != null:
 		_recovery.clear()
-		calm()
+		damage.calm()
 	reset_physics_interpolation()
 	placed.emit(global_rotation.y)
 
@@ -211,46 +174,26 @@ func place_at(place: Transform3D) -> void:
 func _physics_process(delta: float) -> void:
 	if data == null:
 		return
-	_damage.step(delta)
+	damage.step(delta)
 	if _recovery.is_turning():
 		_recovery.turn(delta)
 		return
 	# Any force would wake a sleeping car.
 	if sleeping:
 		return
-	for part in _bumper.step():
-		_sound.break_part(part)
-	_springs.step()
-	_steering.step(delta)
-	_grip.step(delta, _springs.wheels, _steering.angle)
-	_air.step(_springs.count_down() == 0)
-	_remember_heading()
-	_look.step(delta)
-	_effects.step(delta)
-	_sound.step(delta, _effects.is_sliding())
+	for part in _bumper.step(delta):
+		_feedback.break_part(part)
+	springs.step()
+	steering.step(delta)
+	_grip.step(delta, springs.wheels, steering.angle)
+	_air.step(springs.count_down() == 0)
+	heading.step()
+	_feedback.step(delta)
 	_sleep.step(delta)
 	if _is_driven:
 		_recovery.step(delta)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	if _damage != null:
-		_damage.read_contacts(state)
-
-
-func _on_crashed(strength: float, place: Vector3) -> void:
-	_sound.hit(strength, place)
-	if strength >= feel.crash_from:
-		_effects.spark(place)
-
-
-func _on_sleeping_changed() -> void:
-	if sleeping:
-		_effects.rest()
-		_sound.rest()
-
-
-func _remember_heading() -> void:
-	var flat := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z)
-	if flat.length() > 0.1:
-		_heading = flat.normalized()
+	if damage != null:
+		damage.read_contacts(state)

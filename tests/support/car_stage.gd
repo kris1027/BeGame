@@ -8,6 +8,8 @@ const CarStage := preload("res://tests/support/car_stage.gd")
 const FEEL_PATH := "res://shared/cars/car_feel.tres"
 const SOUNDS_PATH := "res://shared/cars/car_sounds.tres"
 const DATA_PATH := "res://shared/data/vehicles/%s.tres"
+const FENCE := preload("res://shared/props/garden_fence.tscn")
+const LAMP := preload("res://shared/models/street_lamp.tscn")
 const STEPS_PER_SECOND := 120
 ## Room to drive for a few hundred metres in every direction.
 const FLOOR := Vector3(4000.0, 2.0, 4000.0)
@@ -79,6 +81,24 @@ func add_driven(
 	car.set_driven(true)
 	car.linear_velocity = -place.basis.z * speed
 	return car
+
+
+## A fence across the way of a car that drives along -Z at `x`. Returns the panel it
+## hits in the middle.
+func add_fence(x: float) -> BreakablePart:
+	var fence := FENCE.instantiate() as GardenFence
+	fence.rotation.y = PI / 2.0
+	fence.position.x = x - GardenFence.panel_z(1)
+	add_child(fence)
+	return fence.get_node("Panel1") as BreakablePart
+
+
+## A street lamp in the way of a car that drives along -Z at `x`.
+func add_lamp(x: float) -> BreakablePart:
+	var lamp := LAMP.instantiate() as Node3D
+	lamp.position.x = x
+	add_child(lamp)
+	return lamp.get_node("Post") as BreakablePart
 
 
 ## A place on the flat floor, turned by `yaw` radians.

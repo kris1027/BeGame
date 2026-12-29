@@ -6,11 +6,11 @@ extends RefCounted
 const ID_NAME := &"car_id"
 
 ## The id of the car, as in its `VehicleData`.
-var car: StringName
+var car_id: StringName
 ## Where it stands in the world. The nose points to -Z.
 var place: Transform3D
 
 
-func _init(car_id: StringName, car_place: Transform3D) -> void:
-	car = car_id
+func _init(id: StringName, car_place: Transform3D) -> void:
+	car_id = id
 	place = car_place

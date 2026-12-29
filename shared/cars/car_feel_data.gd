@@ -66,7 +66,7 @@ extends Resource
 @export_range(0.0, 500.0, 1.0, "or_greater", "suffix:hp") var crash_damage: float = NAN
 ## The slowest speed at which fences and lamps break.
 @export_range(0.1, 50.0, 0.1, "or_greater", "suffix:m/s") var break_speed: float = 0.0
-## All that breaks in one step together costs at most this share of the speed.
+## All that breaks in one hit together costs at most this share of the speed.
 @export_range(0.0, 1.0, 0.05) var break_most_loss: float = NAN
 ## Health lost for every part that breaks.
 @export_range(0.0, 500.0, 1.0, "or_greater", "suffix:hp") var break_damage: float = NAN

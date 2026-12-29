@@ -33,7 +33,7 @@ func setup(
 		return false
 	for spot in spots:
 		# get_vehicle() logs an id it does not know.
-		var data := game_data.get_vehicle(spot.car)
+		var data := game_data.get_vehicle(spot.car_id)
 		if data != null:
 			_add_car(data, spot.place, world)
 	for sample in CarEffects.make_samples():

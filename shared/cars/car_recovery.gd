@@ -59,7 +59,7 @@ func turn(delta: float) -> void:
 		let_go()
 		_car.linear_velocity = Vector3.ZERO
 		_car.angular_velocity = Vector3.ZERO
-		_car.calm()
+		_car.damage.calm()
 
 
 ## Stops turning the car, wherever it is, and lets it move freely again.
@@ -94,7 +94,7 @@ func clear() -> void:
 func _is_lying() -> bool:
 	if _car.linear_velocity.length() >= STILL_SPEED:
 		return false
-	return _car.count_wheels_down() < 2 or _car.global_basis.y.y < LYING_UP
+	return _car.springs.count_down() < 2 or _car.global_basis.y.y < LYING_UP
 
 
 func _is_stuck_in_water(delta: float) -> bool:
@@ -108,7 +108,7 @@ func _is_stuck_in_water(delta: float) -> bool:
 
 
 func _stand_up(delta: float) -> void:
-	var turn_to := Basis(Vector3.UP, _car.get_flat_yaw())
+	var turn_to := Basis(Vector3.UP, _car.heading.yaw())
 	var middle := _car.global_transform * (Vector3.UP * ROOM_MIDDLE / 2.0)
 	var place := Transform3D(turn_to, middle)
 	var ground := GroundRay.height_at(
@@ -134,7 +134,7 @@ func _go_to_street(delta: float) -> void:
 	_retry_time -= delta
 	if _retry_time > 0.0 or _roads == null:
 		return
-	for spot in _roads.spots_near(_car.global_position, _car.get_flat_yaw()):
+	for spot in _roads.spots_near(_car.global_position, _car.heading.yaw()):
 		var ground := GroundRay.height_at(_car.get_world_3d(), spot.origin, RAY_TOP, LOWEST_HEIGHT)
 		spot.origin.y = ground + LIFT
 		if ground > -INF and _has_room(spot):
@@ -158,7 +158,7 @@ func _has_room(place: Transform3D) -> bool:
 ## wheels that it would lie on its belly.
 func _would_hang(place: Transform3D, ground: float) -> bool:
 	var total := 0.0
-	var wheels := _car.get_wheels()
+	var wheels := _car.springs.wheels
 	for wheel in wheels:
 		var foot := place * wheel.foot
 		total += maxf(

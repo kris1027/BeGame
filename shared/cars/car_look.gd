@@ -64,7 +64,7 @@ func step(delta: float) -> void:
 func _turn_wheels(delta: float) -> void:
 	var step_angle := _car.forward_speed() / CarSprings.WHEEL_RADIUS * delta
 	_rolled = wrapf(_rolled + step_angle, 0.0, TAU)
-	var wheels := _car.get_wheels()
+	var wheels := _car.springs.wheels
 	for index in _hubs.size():
 		var is_front := index < CarSprings.FRONT
 		var drop := wheels[index].drop
@@ -73,7 +73,7 @@ func _turn_wheels(delta: float) -> void:
 		var hub := _hubs[index]
 		hub.position.y = _hub_heights[index] - clampf(drop, -MOST_UP, MOST_DOWN)
 		if is_front:
-			hub.basis = Basis(Vector3.UP, _car.get_steer_angle()) * Basis(Vector3.RIGHT, -_rolled)
+			hub.basis = Basis(Vector3.UP, _car.steering.angle) * Basis(Vector3.RIGHT, -_rolled)
 		elif not _car.handbrake:
 			hub.basis = hub.basis.rotated(Vector3.RIGHT, -step_angle).orthonormalized()
 

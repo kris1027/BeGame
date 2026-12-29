@@ -7,7 +7,7 @@ extends Resource
 ## speed) lives on the car's node, never here.
 ##
 ## Numbers default to 0, so a field left out of a file fails `validate()` instead
-## of quietly taking a guess.
+## of quietly taking a guess. Where 0 is a good value the default is -1 instead.
 
 ## The name saves, missions and spawning use. Unique among vehicles.
 @export var id: StringName = &""

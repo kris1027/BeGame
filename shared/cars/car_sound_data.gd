@@ -22,6 +22,12 @@ const LOUDNESS := Vector2(-80.0, 12.0)
 ## A lamp that is knocked over.
 @export var metal_hit: AudioStream
 
+@export_group("All")
+## How fast the loops get louder or quieter.
+@export_range(1.0, 1000.0, 1.0, "or_greater", "suffix:dB/s") var fade_rate: float = NAN
+## How near a car must be to be heard at full loudness.
+@export_range(0.1, 100.0, 0.1, "or_greater", "suffix:m") var full_within: float = NAN
+
 @export_group("Engine")
 ## Loudness without gas.
 @export_range(-80.0, 12.0, 0.5, "suffix:dB") var engine_coast_db: float = NAN
@@ -61,7 +67,8 @@ func validate() -> PackedStringArray:
 		"engine_coast_db", "engine_gas_db", "tyre_db", "wind_db", "hit_quiet_db", "hit_loud_db"
 	]:
 		DataRules.check_between(problems, get(field), LOUDNESS.x, LOUDNESS.y, field)
-	DataRules.check_positive(problems, engine_fade, "engine_fade")
+	for field: String in ["fade_rate", "full_within", "engine_fade"]:
+		DataRules.check_positive(problems, get(field), field)
 	for field: String in ["heavy_from", "wind_from", "hit_from"]:
 		DataRules.check_not_negative(problems, get(field), field)
 	for field: String in ["wind_full", "hit_full"]:

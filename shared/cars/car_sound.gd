@@ -8,11 +8,7 @@ const SILENT_DB := -60.0
 ## The engine has this many made up gears. Each but the first starts this far up.
 const GEARS := 5.0
 const GEAR_START := 0.45
-## How fast tyres and wind get louder or quieter, in decibels per second.
-const FADE_DB := 200.0
 const MOST_HITS := 3
-## How far away a car is still at full loudness.
-const NEAR := 8.0
 
 var _car: Car
 var _sounds: CarSoundData
@@ -33,7 +29,7 @@ func step(delta: float, is_sliding: bool) -> void:
 	if _sounds.tyre_loop != null and (is_sliding or _tyres != null):
 		if _tyres == null:
 			_tyres = _add_player(_sounds.tyre_loop)
-		_fade(_tyres, _sounds.tyre_db if is_sliding else SILENT_DB, FADE_DB * delta)
+		_fade(_tyres, _sounds.tyre_db if is_sliding else SILENT_DB, _sounds.fade_rate * delta)
 	_blow_wind(delta)
 
 
@@ -81,7 +77,7 @@ func _run_engine(delta: float) -> void:
 		_engine.pitch_scale = engine_pitch(absf(_car.forward_speed()) / _car.data.top_speed)
 		var has_gas := not is_zero_approx(_car.gas) and not _car.is_braking()
 		var goal := _sounds.engine_gas_db if has_gas else _sounds.engine_coast_db
-		_fade(_engine, goal, FADE_DB * delta)
+		_fade(_engine, goal, _sounds.fade_rate * delta)
 	elif _engine != null:
 		var fall := (_sounds.engine_gas_db - SILENT_DB) / _sounds.engine_fade
 		_fade(_engine, SILENT_DB, fall * delta)
@@ -100,20 +96,17 @@ func _blow_wind(delta: float) -> void:
 	var speed := _car.linear_velocity.length() if _car.is_driven() else 0.0
 	var share := clampf(inverse_lerp(_sounds.wind_from, _sounds.wind_full, speed), 0.0, 1.0)
 	var goal := maxf(_sounds.wind_db + linear_to_db(share), SILENT_DB) if share > 0.0 else SILENT_DB
-	_wind.volume_db = move_toward(_wind.volume_db, goal, FADE_DB * delta)
-	if _wind.playing != _is_heard(_wind.volume_db):
-		_wind.playing = not _wind.playing
+	_fade(_wind, goal, _sounds.fade_rate * delta)
 
 
-## Moves the loudness of a loop, and stops it when it cannot be heard.
-func _fade(player: AudioStreamPlayer3D, goal: float, most: float) -> void:
-	player.volume_db = move_toward(player.volume_db, goal, most)
-	if player.playing != _is_heard(player.volume_db):
-		player.playing = not player.playing
-
-
-func _is_heard(volume: float) -> bool:
-	return volume > SILENT_DB
+## Moves the loudness of a loop, and stops it when it cannot be heard. The properties
+## go by name, because players with and without a place share no class that has them.
+func _fade(player: Node, goal: float, most: float) -> void:
+	var loudness := move_toward(player.get(&"volume_db"), goal, most)
+	var is_heard := loudness > SILENT_DB
+	player.set(&"volume_db", loudness)
+	if player.get(&"playing") != is_heard:
+		player.set(&"playing", is_heard)
 
 
 func _play_hit(stream: AudioStream, strength: float, place: Vector3) -> void:
@@ -132,7 +125,7 @@ func _add_player(stream: AudioStream) -> AudioStreamPlayer3D:
 	var player := AudioStreamPlayer3D.new()
 	player.stream = stream
 	player.volume_db = SILENT_DB
-	player.unit_size = NEAR
+	player.unit_size = _sounds.full_within
 	player.bus = BUS
 	_car.add_child(player)
 	return player

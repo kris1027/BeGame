@@ -131,6 +131,12 @@ The chosen rule was tried in a throwaway script on 30 jumps and 18 drops and cra
 
 In the jumps the push pointed up with a y of at least 0.79, and the car's own up was at least 0.64. Against a wall the push had a y of -0.07. After a fall on the roof the car's up was -1.0, on the side 0.01. The limits, 0.7 for the push and 0.5 for the car, sit in between.
 
+## After the review (2026-12-29)
+
+- **One hit, not one step**: the limit on what breaking costs counted per physics step. At an angle a car breaks one panel after the other, so the losses added up: 56 to 60% at 30° and 20 to 30 km/h, and at 60° and 16 km/h the second panel stopped it. Now all panels of one hit share the limit.
+- **Smoke on hard ground only**: AC-15 first asked for smoke from every slide, and dust on grass on top. The game shows dust instead of smoke on soft ground. This was settled while fixing findings of an earlier review and is written down here afterwards.
+- **Distance**: turning a car upright no longer counts as driving.
+
 ## Cross check
 
 Another model read the draft on 2026-12-25 and found 11 gaps. All were closed with your approval: an optional engine sound, a soft landing after recovery, no sleep while driven, a speed check that drives, a test pilot for the real car, an exact room check, a home for sounds and loudness (`CarSoundData`), written out formulas, a table on how to measure, a limit on what breaking costs, and the loose ends of the swap.

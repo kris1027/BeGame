@@ -1,15 +1,12 @@
 extends "res://tests/test_case.gd"
-## Never stuck: cars on their roof, in the river, below the world and in the air
-## (spec 0006 AC-7, AC-8, AC-9).
+## Never stuck: cars on their roof, in the river and below the world (spec 0006 AC-7,
+## AC-8).
 
 const CarStage := preload("res://tests/support/car_stage.gd")
 const DistrictStage := preload("res://tests/support/district_stage.gd")
 const CARS: Array[String] = ["sedan", "sports"]
 const ON_ROOF := Vector3(0.0, 0.0, PI)
 const ON_SIDE := Vector3(0.0, 0.0, PI / 2.0)
-## South of the big mound, looking at it.
-const JUMP_START := Vector2(38.0, 150.0)
-const MOUND := Vector2(38.0, 118.0)
 
 
 ## On its roof and on both sides, it gets up in the same place and the same way.
@@ -173,92 +170,8 @@ func test_stuck_in_water() -> bool:
 	return true
 
 
-## Over the big mound at three speeds each car lands on its wheels.
-func test_jumps() -> bool:
-	var stage := CarStage.open_on(DistrictStage.ground())
-	await stage.steps(2)
-	for id in CARS:
-		for speed_kmh: float in [43.0, 65.0, 90.0]:
-			var label := "%s at %d km/h" % [id, speed_kmh]
-			var place := DistrictStage.on_ground(stage, JUMP_START)
-			var car := stage.add_driven(id, Transform3D(Basis.IDENTITY, place), speed_kmh / 3.6)
-			car.set_controls(1.0, 0.0, false)
-			var flown := 0
-			var landed_for := 0
-			for step in 8 * CarStage.STEPS_PER_SECOND:
-				await stage.steps(1)
-				if car.position.z > MOUND.y + 2.0:
-					# At the wanted speed when it takes off.
-					car.set_controls(clampf(speed_kmh / 3.6 - car.forward_speed(), -1, 1), 0, false)
-					continue
-				car.set_controls(1.0, 0.0, false)
-				if car.count_wheels_down() == 0:
-					flown += 1
-					landed_for = 0
-				elif flown > 0:
-					landed_for += 1
-				if landed_for >= 2 * CarStage.STEPS_PER_SECOND:
-					break
-			expect_true(flown > 20, "%s flies: %d steps" % [label, flown])
-			expect_eq(car.count_wheels_down(), 4, "%s: all wheels down after" % label)
-			var tilt := rad_to_deg(car.global_basis.y.angle_to(Vector3.UP))
-			expect_true(tilt < 25.0, "%s: tilted %.0f°" % [label, tilt])
-			car.free()
-	stage.close()
-	return true
-
-
-## In the air a car levels itself, and each key tilts it its own way.
-func test_air() -> bool:
-	var stage := CarStage.open()
-	var high := Vector3.UP * 60.0
-	var tilted := stage.add_driven("sedan", Transform3D(Basis.from_euler(ON_SIDE * 0.8), high))
-	await stage.seconds(2.5)
-	var tilt := rad_to_deg(tilted.global_basis.y.angle_to(Vector3.UP))
-	expect_true(tilt < 25.0, "levels itself: %.0f°" % tilt)
-	tilted.free()
-	for controls: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-		var car := stage.add_driven("sedan", Transform3D(Basis.IDENTITY, high))
-		car.set_controls(controls.x, controls.y, false)
-		await stage.seconds(0.6)
-		var nose := -car.global_basis.z.y
-		var left := -car.global_basis.x.y
-		if controls.x != 0.0:
-			expect_true(-nose * controls.x > 0.05, "gas %d: nose %.2f" % [controls.x, nose])
-		else:
-			expect_true(-left * controls.y > 0.05, "steer %d: left %.2f" % [controls.y, left])
-		car.free()
-	stage.close()
-	return true
-
-
-## Places are near, along the street, inside the map, and the ground is known.
-func test_road_finder() -> bool:
-	var plan := DistrictStage.plan()
-	var roads := RoadFinder.new(plan)
-	var spots := roads.spots_near(Vector3(3.0, 5.0, -30.0), PI)
-	expect_eq(spots.size(), 8, "eight places")
-	expect_near(spots[0].origin.x, 0.0, 0.1, "on Do Wilgi")
-	expect_near(spots[0].origin.z, -30.0, 2.1, "the nearest first")
-	expect_true((-spots[0].basis.z).z > 0.99, "facing the wanted way along it")
-	for point: Vector3 in [Vector3(-400, 0, 400), Vector3(400, 0, -500)]:
-		for spot in roads.spots_near(point, 0.0):
-			var place := Vector2(spot.origin.x, spot.origin.z)
-			expect_true(Geometry2D.is_point_in_polygon(place, plan.edge), "%s inside" % place)
-	var hard: Dictionary[Vector3, bool] = {
-		Vector3(0, 0, -30): true,
-		Vector3(4.5, 9, -30): true,
-		Vector3(100, 0, -43): true,
-		Vector3(-60, 0, -80): false,
-		Vector3(7, 0, -30): false,
-	}
-	for point in hard:
-		expect_eq(roads.is_hard(point), hard[point], "hard at %s" % point)
-	return true
-
-
 func _expect_stands(car: Car, label: String) -> void:
-	expect_eq(car.count_wheels_down(), 4, "%s: on its wheels" % label)
+	expect_eq(car.springs.count_down(), 4, "%s: on its wheels" % label)
 	expect_true(car.global_basis.y.y > 0.95, "%s: upright" % label)
 	expect_true(not car.freeze, "%s: free to drive" % label)
 

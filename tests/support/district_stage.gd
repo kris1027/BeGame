@@ -52,9 +52,5 @@ static func ground() -> GroundBody:
 ## The place on the solid ground at `point`, measured with a ray from above.
 ## `Vector3.INF` when there is no ground.
 static func on_ground(node: Node3D, point: Vector2) -> Vector3:
-	var hit := node.get_world_3d().direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(
-			Vector3(point.x, 60.0, point.y), Vector3(point.x, -20.0, point.y), PhysicsLayers.WORLD
-		)
-	)
-	return hit.get("position", Vector3.INF)
+	var height := GroundRay.height_at(node.get_world_3d(), Vector3(point.x, 0.0, point.y))
+	return Vector3.INF if height == -INF else Vector3(point.x, height, point.y)

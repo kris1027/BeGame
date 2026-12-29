@@ -56,7 +56,7 @@ func step(delta: float) -> void:
 	_is_sliding = false
 	var speed := _car.linear_velocity.length()
 	for side in 2:
-		var wheel := _car.get_wheels()[CarSprings.FRONT + side]
+		var wheel := _car.springs.wheels[CarSprings.FRONT + side]
 		var is_wheel_sliding := wheel.is_down and _does_slide(wheel, speed)
 		_is_sliding = _is_sliding or is_wheel_sliding
 		var has_dust := wheel.is_down and not _is_hard and speed > DUST_SPEED

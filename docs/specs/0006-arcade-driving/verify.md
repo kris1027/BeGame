@@ -16,6 +16,7 @@ Start with `godot --path .` and click the window if the mouse is free. Have the 
 - [x] Drive into the Wilga and out again → slow, but you get out. Get stuck there with W held → you are back on a street after 4 seconds → AC-8
 - [x] Jump the big mound slow and fast, press the keys in the air → the car tilts a little and lands on its wheels → AC-9
 - [x] Hit a fence panel and a lamp slowly, then fast → slow stops you, fast knocks them over. A tree always stops you → AC-10
+- [ ] Hit a fence at an angle, just fast enough to break it → you get through, slower but not stopped → AC-10
 - [x] Break a fence, look at it for 20 seconds, drive over 80 m away, come back → the pieces go, the fence stands again, you never see it happen → AC-11
 - [x] Crash into walls again and again → sparks, light and heavy sounds, white smoke, later dark smoke. It drives the same → AC-12
 - [x] Jump the big mound again and again → the landings may spark and make a sound, but the car never smokes → AC-12

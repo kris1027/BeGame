@@ -67,7 +67,9 @@ func _physics_process(delta: float) -> void:
 	elif _was_steering:
 		_was_steering = false
 		_car.set_controls(0.0, 0.0, false)
-	_count_distance(delta)
+	# Frozen, the car is being turned upright. That is no driving.
+	if not _car.freeze:
+		_count_distance(delta)
 
 
 func _steer() -> void:

@@ -54,9 +54,12 @@ func _ready() -> void:
 	_panels.multimesh = _copies(PANEL_SIZE, Palette.FENCES[panel_color], panels)
 	for index in POST_COUNT:
 		if index != DRIVE_PANEL:
+			# A panel goes together with the post at its +Z end.
 			# There is no copy for the drive, so later panels have a lower number.
 			var copy := index if index < DRIVE_PANEL else index - 1
-			_hide_when_broken(_add_part(index), copy, panels[copy], index, posts[index])
+			var part := _add_part(index)
+			_hide_when_broken(part, _panels.multimesh, copy, panels[copy])
+			_hide_when_broken(part, _posts.multimesh, index, posts[index])
 
 
 ## Where post `index` stands along the fence.
@@ -98,18 +101,12 @@ func _add_part(index: int) -> BreakablePart:
 	return part
 
 
-## A broken panel is gone together with its post, until it stands again.
+## Hides copy `index` of `copies` while `part` is broken. It stands at `place`.
 func _hide_when_broken(
-	part: BreakablePart, copy: int, panel: Transform3D, post_index: int, post: Transform3D
+	part: BreakablePart, copies: MultiMesh, index: int, place: Transform3D
 ) -> void:
 	part.broken.connect(
 		func(_velocity: Vector3) -> void:
-			var gone := Transform3D(Basis.from_scale(Vector3.ZERO))
-			_panels.multimesh.set_instance_transform(copy, gone)
-			_posts.multimesh.set_instance_transform(post_index, gone)
+			copies.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ZERO)))
 	)
-	part.mended.connect(
-		func() -> void:
-			_panels.multimesh.set_instance_transform(copy, panel)
-			_posts.multimesh.set_instance_transform(post_index, post)
-	)
+	part.mended.connect(func() -> void: copies.set_instance_transform(index, place))
