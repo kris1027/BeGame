@@ -62,7 +62,8 @@ func add_car(
 	car.transform = place
 	add_child(car)
 	var feel := load(FEEL_PATH) as CarFeelData
-	car.setup(vehicle, feel, load(SOUNDS_PATH) as CarSoundData, roads, water_level)
+	var sounds := load(SOUNDS_PATH) as CarSoundData
+	car.setup(vehicle, CarWorld.new(feel, sounds, roads, water_level))
 	return car
 
 

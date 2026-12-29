@@ -8,10 +8,6 @@ const TURN_AROUND_SPEED := 0.5
 const SOFT_STOP_SPEED := 1.0
 ## The engine runs out just above the top speed.
 const ENGINE_REACH := 1.02
-## The handbrake helps the car turn above the first speed (m/s), up to the second
-## rate (radians per second).
-const SPIN_FROM_SPEED := 3.0
-const SPIN_UP_TO := 3.2
 
 var _car: Car
 
@@ -74,8 +70,8 @@ func _slow_down(strength: float, speed: float) -> float:
 
 
 func _help_handbrake(up: Vector3, speed: float, wheels: Array[CarSprings.Wheel]) -> void:
-	if not _car.handbrake or speed <= SPIN_FROM_SPEED:
+	if not _car.handbrake or speed <= _car.feel.spin_from:
 		return
 	var down := wheels.filter(func(wheel: CarSprings.Wheel) -> bool: return wheel.is_down).size()
-	if down >= 2 and absf(_car.angular_velocity.dot(up)) < SPIN_UP_TO:
+	if down >= 2 and absf(_car.angular_velocity.dot(up)) < _car.feel.spin_up_to:
 		_car.apply_torque(up * _car.steer * _car.mass * _car.data.handbrake_spin)

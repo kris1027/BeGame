@@ -23,6 +23,7 @@ var _tyre_smoke: Array[Puffs] = [null, null]
 var _dust: Array[Puffs] = [null, null]
 var _sparks: Puffs
 var _damage_smoke: Puffs
+var _damage_color := Color.TRANSPARENT
 ## Where the last piece of each mark ended. `Vector3.INF` when there is none.
 var _marks: Array[Vector3] = [Vector3.INF, Vector3.INF]
 
@@ -89,12 +90,12 @@ func show_damage(share: float) -> void:
 	if share >= LIGHT_SMOKE_BELOW:
 		return
 	var color := Palette.SMOKE_DARK if share < DARK_SMOKE_BELOW else Palette.SMOKE_LIGHT
-	if _damage_smoke != null and _damage_smoke.get_meta(&"color") == color:
+	if _damage_smoke != null and _damage_color == color:
 		return
 	if _damage_smoke != null:
 		_damage_smoke.queue_free()
 	_damage_smoke = _engine_puffs(color)
-	_damage_smoke.set_meta(&"color", color)
+	_damage_color = color
 	_damage_smoke.position = ENGINE_PLACE
 	_car.add_child(_damage_smoke)
 	_damage_smoke.emitting = true

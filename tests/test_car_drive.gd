@@ -152,7 +152,9 @@ func test_broken_files_are_refused() -> bool:
 	]:
 		var car := data.scene.instantiate() as Car
 		stage.add_child(car)
-		expect_true(not car.setup(files[0], files[1], files[2], null, -INF), "refused")
+		expect_true(
+			not car.setup(files[0], CarWorld.new(files[1], files[2], null, -INF)), "refused"
+		)
 		car.position.y = 5.0
 		await stage.steps(20)
 		expect_near(car.position.y, 5.0, 0.001, "and it stays where it is")

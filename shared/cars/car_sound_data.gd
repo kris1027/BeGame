@@ -62,16 +62,10 @@ func validate() -> PackedStringArray:
 	]:
 		DataRules.check_between(problems, get(field), LOUDNESS.x, LOUDNESS.y, field)
 	DataRules.check_positive(problems, engine_fade, "engine_fade")
-	DataRules.check_not_negative(problems, heavy_from, "heavy_from")
-	_check_range(problems, "wind_from", "wind_full")
-	_check_range(problems, "hit_from", "hit_full")
+	for field: String in ["heavy_from", "wind_from", "hit_from"]:
+		DataRules.check_not_negative(problems, get(field), field)
+	for field: String in ["wind_full", "hit_full"]:
+		DataRules.check_positive(problems, get(field), field)
+	DataRules.check_order(problems, wind_from, wind_full, "wind_from", "wind_full")
+	DataRules.check_order(problems, hit_from, hit_full, "hit_from", "hit_full")
 	return problems
-
-
-## One problem at most: broken numbers are not compared as well.
-func _check_range(problems: PackedStringArray, low: String, high: String) -> void:
-	var count := problems.size()
-	DataRules.check_not_negative(problems, get(low), low)
-	DataRules.check_positive(problems, get(high), high)
-	if problems.size() == count and get(high) <= get(low):
-		problems.append("%s must be above %s (%s), got %s" % [high, low, get(low), get(high)])

@@ -12,10 +12,7 @@ const STARTS: Dictionary[String, Vector3] = {
 const SLIDING := "wilgi"
 const TURN_EVERY := 3.0
 const TURN_TIME := 0.75
-## A ray from here to there finds the ground.
-const HIGHEST := 60.0
-const LOWEST := -20.0
-## The car starts this far above it.
+## The car starts this far above the ground.
 const LIFT := 0.05
 
 var _swap: CarSwap
@@ -39,20 +36,14 @@ func start(route: String, fleet: CarFleet, swap: CarSwap) -> bool:
 		return false
 	var car := fleet.get_cars()[0]
 	var place := STARTS[route]
-	var hit := car.get_world_3d().direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(
-			Vector3(place.x, HIGHEST, place.y),
-			Vector3(place.x, LOWEST, place.y),
-			PhysicsLayers.WORLD
-		)
-	)
-	if hit.is_empty():
+	var start_at := Vector3(place.x, 0.0, place.y)
+	start_at.y = GroundRay.height_at(car.get_world_3d(), start_at)
+	if start_at.y == -INF:
 		push_error("TestDrive: no ground at the start of %s" % route)
 		return false
-	var ground: Vector3 = hit["position"]
 	var turn := Basis(Vector3.UP, deg_to_rad(place.z))
 	swap.take(car)
-	car.place_at(Transform3D(turn, ground + Vector3.UP * LIFT))
+	car.place_at(Transform3D(turn, start_at + Vector3.UP * LIFT))
 	_swap = swap
 	_car = car
 	_slides = route == SLIDING

@@ -22,6 +22,16 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var tip_resistance: float = NAN
 ## How fast the front wheels turn.
 @export_range(10.0, 720.0, 5.0, "or_greater", "suffix:°/s") var steer_rate: float = 0.0
+## Full steering at speed asks for this share of what the tyres can give.
+@export_range(0.05, 5.0, 0.05, "or_greater", "suffix:x") var steer_grip_share: float = 0.0
+## The front wheels may always turn this much further than that.
+@export_range(0.0, 45.0, 0.5, "suffix:°") var steer_spare: float = NAN
+
+@export_group("Handbrake push")
+## The handbrake helps the car turn above this speed.
+@export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m/s") var spin_from: float = NAN
+## It stops helping when the car turns this fast.
+@export_range(0.1, 20.0, 0.1, "or_greater", "suffix:rad/s") var spin_up_to: float = 0.0
 
 @export_group("Brakes")
 ## Slowing down with the brake key.
@@ -56,6 +66,10 @@ extends Resource
 @export_range(0.0, 500.0, 1.0, "or_greater", "suffix:hp") var crash_damage: float = NAN
 ## The slowest speed at which fences and lamps break.
 @export_range(0.1, 50.0, 0.1, "or_greater", "suffix:m/s") var break_speed: float = 0.0
+## All that breaks in one step together costs at most this share of the speed.
+@export_range(0.0, 1.0, 0.05) var break_most_loss: float = NAN
+## Health lost for every part that breaks.
+@export_range(0.0, 500.0, 1.0, "or_greater", "suffix:hp") var break_damage: float = NAN
 
 
 ## Returns one plain message per broken rule, or an empty array when all is well.
@@ -67,30 +81,32 @@ func validate() -> PackedStringArray:
 		"spring_damping",
 		"normal_grip",
 		"steer_rate",
+		"steer_grip_share",
+		"spin_up_to",
 		"brake",
 		"handbrake_brake",
 		"parked_brake",
 		"reverse_speed",
 		"break_speed",
+		"crash_from",
+		"landing_from",
 	]:
 		DataRules.check_positive(problems, get(field), field)
-	_check_crash_limits(problems)
+	DataRules.check_order(problems, crash_from, landing_from, "crash_from", "landing_from", true)
 	DataRules.check_between(problems, grip_firmness, 0.01, 1.0, "grip_firmness")
 	DataRules.check_between(problems, tip_resistance, 0.0, 1.0, "tip_resistance")
 	DataRules.check_between(problems, reverse_share, 0.05, 1.0, "reverse_share")
+	DataRules.check_between(problems, steer_spare, 0.0, 45.0, "steer_spare")
+	DataRules.check_between(problems, break_most_loss, 0.0, 1.0, "break_most_loss")
 	for field: String in [
-		"coast_brake", "air_level", "air_turn_damping", "air_tilt", "water_drag", "crash_damage"
+		"spin_from",
+		"coast_brake",
+		"air_level",
+		"air_turn_damping",
+		"air_tilt",
+		"water_drag",
+		"crash_damage",
+		"break_damage",
 	]:
 		DataRules.check_not_negative(problems, get(field), field)
 	return problems
-
-
-## Broken numbers are not compared as well, so each gives one problem.
-func _check_crash_limits(problems: PackedStringArray) -> void:
-	var count := problems.size()
-	DataRules.check_positive(problems, crash_from, "crash_from")
-	DataRules.check_positive(problems, landing_from, "landing_from")
-	if problems.size() == count and landing_from < crash_from:
-		problems.append(
-			"landing_from must not be below crash_from (%s), got %s" % [crash_from, landing_from]
-		)

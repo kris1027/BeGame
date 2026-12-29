@@ -26,9 +26,8 @@ func setup(
 	if game_data == null:
 		push_error("CarFleet.setup: game_data is missing")
 		return false
-	var problems := PackedStringArray()
-	_check_file(problems, feel, "the car feel file")
-	_check_file(problems, sounds, "the car sounds file")
+	var world := CarWorld.new(feel, sounds, roads, water_level)
+	var problems := world.validate()
 	if not problems.is_empty():
 		push_error("CarFleet.setup: no cars, %s" % "; ".join(problems))
 		return false
@@ -36,7 +35,7 @@ func setup(
 		# get_vehicle() logs an id it does not know.
 		var data := game_data.get_vehicle(spot.car)
 		if data != null:
-			_add_car(data, spot.place, roads, water_level)
+			_add_car(data, spot.place, world)
 	for sample in CarEffects.make_samples():
 		sample.visible = false
 		add_child(sample)
@@ -62,18 +61,11 @@ func nearest_car(point: Vector3, reach: float) -> Car:
 	return nearest
 
 
-func _add_car(data: VehicleData, place: Transform3D, roads: RoadFinder, water_level: float) -> void:
+func _add_car(data: VehicleData, place: Transform3D, world: CarWorld) -> void:
 	var car := data.scene.instantiate() as Car
 	car.name = "%s%d" % [car.name, _cars.size() + 1]
-	car.transform = place.translated(Vector3.UP * DROP_HEIGHT)
 	add_child(car)
-	if car.setup(data, feel, sounds, roads, water_level):
+	car.place_at(place.translated(Vector3.UP * DROP_HEIGHT))
+	if car.setup(data, world):
 		car.skidded.connect(_skid_marks.add_strip)
 		_cars.append(car)
-
-
-func _check_file(problems: PackedStringArray, file: Resource, what: String) -> void:
-	if file == null:
-		problems.append("%s is missing or does not load" % what)
-	else:
-		DataRules.add_part(problems, file.call(&"validate"), file.resource_path.get_file())

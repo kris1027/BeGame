@@ -12,9 +12,6 @@ const ARGUMENT := "--measure"
 const PLACE_ARGUMENT := "--measure-at="
 ## Turns the meter on for a drive, with the name of its route.
 const DRIVE_ARGUMENT := "--measure-drive="
-## A ray from here to there finds the ground.
-const HIGHEST := 60.0
-const LOWEST := -20.0
 ## Frames skipped first, while the game still loads and warms up.
 const WARM_UP_FRAMES := 120
 const MEASURED_FRAMES := 600
@@ -72,16 +69,13 @@ func _physics_process(_delta: float) -> void:
 		return
 	if _place.is_empty():
 		return
-	var above := Vector3(_place[0], HIGHEST, _place[1])
-	var below := Vector3(_place[0], LOWEST, _place[1])
-	var hit := _player.get_world_3d().direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(above, below, PhysicsLayers.WORLD)
-	)
-	if hit.is_empty():
-		push_error("FrameMeter: no ground at %s, measuring at the start" % above)
+	var place := Vector3(_place[0], 0.0, _place[1])
+	place.y = GroundRay.height_at(_player.get_world_3d(), place)
+	if place.y == -INF:
+		push_error("FrameMeter: no ground at %s, measuring at the start" % _place)
 		return
 	var turn := Basis(Vector3.UP, deg_to_rad(_place[2]))
-	_player.place_at(Transform3D(turn, hit["position"] + Vector3.UP * 0.02))
+	_player.place_at(Transform3D(turn, place + Vector3.UP * 0.02))
 
 
 func _process(_delta: float) -> void:

@@ -136,17 +136,14 @@ func _process(_delta: float) -> void:
 ## Beside the driver's door, on the ground. Measured along the flat direction the
 ## car faces, so it also works for a car on its side.
 func _exit_place(car: Car) -> Transform3D:
-	var ahead := car.get_flat_heading()
-	var turn := Basis(Vector3.UP, atan2(-ahead.x, -ahead.z))
+	var turn := Basis(Vector3.UP, car.get_flat_yaw())
 	var middle := car.global_transform * (Vector3.UP * MIDDLE_HEIGHT)
 	var beside := middle - turn.x * EXIT_ASIDE
-	var from := beside + Vector3.UP * EXIT_FROM
-	var hit := car.get_world_3d().direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(
-			from, beside + Vector3.DOWN * EXIT_DOWN, PhysicsLayers.WORLD
-		)
+	var ground := GroundRay.height_at(
+		car.get_world_3d(), beside, beside.y + EXIT_FROM, beside.y - EXIT_DOWN
 	)
-	var ground: float = hit["position"].y if not hit.is_empty() else car.global_position.y
+	if ground == -INF:
+		ground = car.global_position.y
 	return Transform3D(turn, Vector3(beside.x, ground + EXIT_LIFT, beside.z))
 
 

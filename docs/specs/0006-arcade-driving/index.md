@@ -34,7 +34,7 @@ _The rough test car on Do Wilgi, with the driving camera. Wheels do not turn, an
 - **AC-12**: Crashes throw sparks, make a sound that fits their strength, and lower the car's health. Landing on the wheels costs health only from 8 m/s, so a normal jump over the big mound is free. Below half health the car smokes white, below a quarter dark. It drives the same at any health, and health never goes below 0.
 - **AC-13**: The camera settles behind the car by itself, the mouse looks around, and one second after the mouse stops it swings back. Holding the right mouse button looks behind. The view widens with speed. It does not turn around while you reverse.
 - **AC-14**: You hear the engine rise with speed, tyres when they slide, and wind when fast. The engine goes quiet when you get out.
-- **AC-15**: Sliding tyres leave dark marks that fade after 20 seconds, and puffs of smoke. Fast driving on grass throws dust. Rear lights get brighter while braking. Front wheels turn with the steering and all wheels roll.
+- **AC-15**: Sliding tyres leave dark marks that fade after 20 seconds, and puffs of smoke, both on hard ground only. Fast driving on grass throws dust instead. Rear lights get brighter while braking. Front wheels turn with the steering and all wheels roll.
 - **AC-16**: The driven distance is added to the player's stats. Being placed back on a street adds nothing.
 - **AC-17**: A car does not harm the hero. A rolling car pushes them aside.
 - **AC-18**: The sedan drives the whole outer loop in both directions without falling through, getting stuck, touching anything or knocking anything over.
@@ -74,6 +74,8 @@ shared/cars/
   sedan.tscn, sports.tscn   inherit car.tscn: the model and the collision boxes
   car_feel_data.gd, car_feel.tres    class CarFeelData: what all cars share
   car_sound_data.gd, car_sounds.tres    class CarSoundData: shared sounds and loudness
+  car_world.gd              class CarWorld: what all cars in one place share (feel, sounds, roads, water)
+  car_sleep.gd              class CarSleep: a still car with nobody inside falls asleep
   car_springs.gd            class CarSprings: the four rays and spring forces
   car_grip.gd               class CarGrip: side grip, engine, brakes, handbrake
   car_steering.gd           class CarSteering: steering angle, speed limit on it, slide help
@@ -113,7 +115,7 @@ Delete `shared/props/parked_sedan.tscn` and `parked_sports.tscn`. `ParkedCar` ke
 | `top_speed` | above 0, m/s | **30.5** (110 km/h) | **41.7** (150 km/h) |
 | `acceleration` | above 0, m/s² | 6 | 10 |
 | `grip` | above 0 | 1.0 | 1.2 |
-| `handbrake_grip` | 0 or more, below `grip` | 0.4 | 0.35 |
+| `handbrake_grip` | 0 or more, below `grip`, default -1 so a missing one fails | 0.4 | 0.35 |
 | `max_steer` (new) | 10 to 60° | 35 | 35 |
 | `slide_help` (new) | 0 to 1, default -1 so a missing one fails. How much of the slide angle the front wheels turn into | 0.5 | 0.35 |
 | `handbrake_spin` (new) | 0 to 20, default -1. Turning push per kilogram, in N·m | 4 | 8 |
@@ -137,11 +139,14 @@ The comment on `top_speed` says the HUD shows it. It does not, so change that li
 | `coast_brake`, `parked_brake` | 1.5, 6 m/s² | no key held, nobody inside |
 | `reverse_speed`, `reverse_share` | 9 m/s, 0.7 | top speed and share of `acceleration` in reverse |
 | `steer_rate` | 160° per second | |
+| `steer_grip_share`, `steer_spare` | 1.15, 3° | full steering at speed asks for this share of the grip, plus this angle |
+| `spin_from`, `spin_up_to` | 3 m/s, 3.2 rad/s | the handbrake push works above this speed, and up to this turning rate |
 | `air_level`, `air_turn_damping`, `air_tilt` | 6, 1, 3 | levelling, slowing the tumble, tilt by keys, all per kilogram |
 | `water_drag` | 1.2 | share of speed lost per second in water |
 | `crash_from`, `crash_damage` | 3 m/s, 25 hp | smallest crash that hurts, health per m/s above it |
 | `landing_from` | 8 m/s | smallest landing on the wheels that hurts, health per m/s above it is `crash_damage`. Above 0 and not below `crash_from` |
 | `break_speed` | 4 m/s | slowest speed that breaks things |
+| `break_most_loss`, `break_damage` | 0.4, 10 hp | most speed lost in one step by breaking things, health per part |
 
 **`FollowCameraData`** gets one new field, `settles_behind` (bool, `false` on foot, `true` in a car), and `sprint_view_angle` is renamed `rush_view_angle`. The new `drive_camera.tres`:
 
@@ -183,11 +188,11 @@ All of this runs in `Car._physics_process()`, in this order. A sleeping car retu
 The lower box starts 0.3 m above the ground, so kerbs pass under it.
 
 1. **Springs.** A ray per wheel at x ±0.80, z -1.37 and 1.43, starting 0.6 m up and going 0.68 m down along the car, against `world` and `vehicles`, without the car itself. Wheel radius 0.3, spring length 0.3. Ignore a surface that leans more than about 72° from the car's up. With `k = mass / 4 × (2π × spring_rate)²` and `c = 2 × spring_damping × √(k × mass / 4)`, the push is `k × squeeze − c × speed along the spring`, from 0 to 4 times the wheel's share of the weight. `squeeze = 0.6 − distance to the hit + g / (2π × spring_rate)²`, kept from 0 to 0.5 m. The last part (about 5 cm) is the sag at rest, so a still car stands with its origin on the ground. The push goes along the car's up, at the place the ray hit.
-2. **Steering.** `limit` is `max_steer`, and above 1 m/s the smaller of that and `atan(wheelbase × normal_grip × grip × 1.15 / v²) + 3°` (wheelbase 2.8 m), so full steering at speed asks for what the tyres can give. `slide = atan2(speed to the car's right, |v|)`. The goal is `input × limit − slide_help × slide`, kept within `± max_steer`. The help counts only above 3 m/s and without the handbrake. Left is positive, so a car that slides to its right steers right. The front wheels move toward the goal at `steer_rate`.
+2. **Steering.** `limit` is `max_steer`, and above 1 m/s the smaller of that and `atan(wheelbase × normal_grip × grip × steer_grip_share / v²) + steer_spare` (wheelbase 2.8 m), so full steering at speed asks for what the tyres can give. `slide = atan2(speed to the car's right, |v|)`. The goal is `input × limit − slide_help × slide`, kept within `± max_steer`. The help counts only above 3 m/s and without the handbrake. Left is positive, so a car that slides to its right steers right. The front wheels move toward the goal at `steer_rate`.
 3. **Side grip.** Each wheel on the ground pushes against its own sideways speed: `mass / 4 × sideways speed / step time × grip_firmness`, at most `grip × normal_grip × mass / 4 × load` (load is the spring push compared to the resting one, 0 to 1.5). With the handbrake the back wheels use `handbrake_grip` instead of `grip`.
 4. **Engine and brakes**. Each wheel on the ground pushes with `mass / 4 × a` along its own direction, so all four drive. For `a` with gas: `acceleration × (1 − (v / (1.02 × top_speed))⁵)`. S brakes above 0.5 m/s and reverses below it. W brakes while rolling backwards, and with W and S together the brake wins. With neither key `coast_brake` slows the car, with nobody inside `parked_brake`. Both, and the handbrake, fade to 0 with the last 1 m/s so the car does not jerk. The handbrake replaces all of this on the back wheels.
 5. **Where forces act.** Grip and engine push where the ray hit, moved along the car's up by `tip_resistance` of the way to the height of the centre of mass. That keeps hard corners from rolling the car.
-6. **Handbrake push.** With the handbrake held, 2 or more wheels down, `v` above 3 and turning slower than 3.2 rad/s, add a turning force of `steering input × mass × handbrake_spin` around the car's up.
+6. **Handbrake push.** With the handbrake held, 2 or more wheels down, `v` above `spin_from` and turning slower than `spin_up_to`, add a turning force of `steering input × mass × handbrake_spin` around the car's up.
 7. **Air.** With no wheel down and somebody inside, add a turning force toward upright (`air_level`), slow the tumble (`air_turn_damping`), and tilt by the keys (`air_tilt`): W nose down, S nose up, A and D roll.
 8. **Water.** While the car's origin is below the water level, push back with `water_drag × mass × velocity`.
 
@@ -195,7 +200,7 @@ The lower box starts 0.3 m above the ground, so kerbs pass under it.
 
 **Wheels**: the model has a mesh per front wheel and one for both back wheels, and their own origins are at the middle of the car. `CarLook` moves each out of the model and under a new node of the `Car` at the wheel's middle, keeping its place. They roll by `v / 0.3` and stop turning at the back with the handbrake. Front ones steer, and all follow their spring (the back pair takes the average).
 
-**Rear lights**: the `TailLights` surface gets its own copy of the material per car, and glows while braking or on the handbrake.
+**Rear lights**: the `TailLights` surface gets its own copy of the material per car, half as bright as in the model so you see it light up, and glows while braking or on the handbrake.
 
 ### Getting in and out, until feature 8
 
@@ -228,8 +233,8 @@ The district tool no longer places car scenes. It saves one `Marker3D` per car u
 
 | Trouble | Noticed when | What happens |
 |---|---|---|
-| Flipped or hanging | fewer than 2 wheels down and slower than 1 m/s for 2 seconds | the body freezes (kinematic), and over 0.6 seconds turns upright, keeps its direction and moves to 0.3 m above the ground under it (a ray on `world`), then it is let go, standing still |
-| No room for that | a box 2.1 × 1.5 × 4.9 m, turned like the car, with its middle 1.15 m above the end place, touches `world`, `vehicles` or `thin_props`. The car itself is left out | placed on the nearest street |
+| Flipped or hanging | fewer than 2 wheels down, or tilted so far that the y of its up is below 0.3 (wheels at a wall), and slower than 1 m/s for 2 seconds | the body freezes (kinematic), and over 0.6 seconds turns upright, keeps its direction and moves to 0.3 m above the ground under it (a ray on `world`), then it is let go, standing still |
+| No room for that | a box 2.1 × 1.5 × 4.9 m, turned like the car, with its middle 1.15 m above the end place, touches `world`, `vehicles` or `thin_props`. The car itself is left out. Also when the ground under its middle is over 0.3 m higher than under its wheels, because it would lie on its belly | placed on the nearest street |
 | Stuck in water | in water, gas or brake held, moved under 2 m in 4 seconds | placed on the nearest street |
 | Fell out | below y = -20 | `push_error`, placed on the nearest street |
 
@@ -244,7 +249,7 @@ A car left on its roof stays there until someone gets in.
 A new physics layer 6, `breakable`, is added to `project.godot`, `PhysicsLayers` and `design.md`. Parts keep their old layer, so the hero and the camera notice no difference: fence panels get `world` + `breakable` (33), lamps `thin_props` + `breakable` (40).
 
 - `GardenFence` makes one `BreakablePart` per panel in place of its single body. `street_lamp.tscn` turns its `Post` into one.
-- `CarBumper` runs when the car is awake and at `break_speed` or faster. It tests a box 2.0 × 0.6 × 4.8 m, middle 0.75 m up, moved ahead by 1/60 of a second of travel, against `breakable` only. For each part it calls `part.knock(velocity)` and slows the car by the part's `toughness` (fence 2500 N·s, lamp 3500 N·s) divided by mass, together at most 40% of its speed in one physics step. Each costs 10 hp.
+- `CarBumper` runs when the car is awake and at `break_speed` or faster. It tests a box 2.0 × 0.6 × 4.8 m, middle 0.75 m up, moved ahead by 1/60 of a second of travel, against `breakable` only. For each part it calls `part.knock(velocity)` and slows the car by the part's `toughness` (fence 2500 N·s, lamp 3500 N·s) divided by mass, together at most `break_most_loss` of its speed in one physics step. Each costs `break_damage`.
 - `knock()` turns the part's shape off, sends `broken`, and throws a `LoosePiece` with the car's velocity plus 2 m/s up and some spin. The fence hides that panel and the post at its +Z end (scale 0 in the `MultiMesh`), and the piece looks like the panel. A lamp's piece takes the lamp's model.
 - Loose pieces are on no layer and touch only `world`, so they never block anyone. They vanish after 20 seconds. At most 40 exist, and the oldest goes first.
 - A broken part checks once per second whether it may stand again: broken for 20 seconds, over 80 m from the current camera, its middle outside the camera's view, and nothing from `vehicles` or `people` in its space.
@@ -264,7 +269,7 @@ A new physics layer 6, `breakable`, is added to `project.godot`, `PhysicsLayers`
 ### Effects and sound
 
 - New `Palette` colors: `SMOKE_LIGHT` D9D4CC · `SMOKE_DARK` 3A3734 · `DUST` B79F78 · `SPARK` FFC860 · `SKID_MARK` 2B2826 · `TAIL_GLOW` FF5A3C.
-- Puffs and sparks are `GPUParticles3D` drawing small low poly balls, no pictures. At most 24 per emitter, and tyre, dust and spark emitters are off on sleeping cars. Smoke from damage goes on, also on a parked car.
+- Puffs and sparks are `CPUParticles3D` (on the graphics card every new source froze the game for a moment) drawing small low poly balls, no pictures. At most 24 per emitter, and tyre, dust and spark emitters are off on sleeping cars. Smoke from damage goes on, also on a parked car.
 - **Sliding** means a back wheel on the ground moves sideways faster than 3 m/s, or the handbrake is held above 3 m/s.
 - **Skid marks**: one `MultiMesh` of 600 flat strips, 0.2 m wide and up to 0.6 m long, 0.02 m above the surface, tilted with it. The newest replaces the oldest. A strip's birth time is stored with it, and the shader fades it out over 20 seconds, using a clock the script passes in. Only on hard ground.
 - **Dust**: on soft ground above 8 m/s. `RoadFinder.is_hard(point)` is true within a street's half width plus its pavement, and inside parking, tram bed and pavement areas. Asked 10 times per second per awake car.
@@ -278,10 +283,10 @@ There is no network. These are the public calls and signals.
 
 | Call | Inputs | Output | Errors |
 |---|---|---|---|
-| `Car.setup(data, feel, sounds, roads, water_level)` | `VehicleData`, `CarFeelData`, `CarSoundData`, `RoadFinder` or `null`, float | `bool` | broken data: `push_error`, `false`, the car stays asleep |
+| `Car.setup(data, world)` | `VehicleData`, `CarWorld` (`CarFeelData`, `CarSoundData`, `RoadFinder` or `null`, water level) | `bool` | broken data: `push_error`, `false`, the car stays asleep |
 | `Car.set_driven(driven)`, `.set_controls(gas, steer, handbrake)` | bool; float -1 to 1, float -1 to 1, bool | | out of range is clamped |
 | `Car.forward_speed()`, `.speed_ratio()`, `.get_health()`, `.is_in_water()` | none | float m/s, 0 to 1, float, bool | none |
-| `Car.place_at(place)` | `Transform3D` | stands still there | not finite: `push_error`, nothing changes |
+| `Car.place_at(place)` | `Transform3D` | stands still there, also in the middle of a turn upright | not finite: `push_error`, nothing changes |
 | `Car.set_shadow_only(enabled)` | bool | | |
 | `Car.crashed(strength, place)`, `.health_changed(health)`, `.placed(facing_yaw)` signals | | | |
 | `CarFleet.setup(game_data, spots, roads, water_level)` | | `bool` | unknown id: logged by `GameData`, that car is left out |
@@ -348,7 +353,7 @@ A single player game with no accounts, network or personal data. Nothing to prot
 | AC-5 | flat floor, start at 17 m/s, no gas, full steering and handbrake for 0.75 seconds. Measure the change of direction, then full gas, no steering, and the slide angle 1 second later |
 | AC-9 | the mound at (38, 118), from (38, 150) heading north, full gas. Two seconds after touching down all four wheels are down and the car's up is within 25° of straight up |
 | AC-18 | a new `tests/support/car_pilot.gd` follows the line of `automatic_car.gd` through `set_controls()`, at 14 m/s and 6 m/s in bends. Each lap has its own world with the full `CarFleet`. No contacts after the first second and no `broken` signal. The old test car and its test go away |
-| AC-20 | `FrameMeter` gets `--measure-drive=zakopianska` (from the AC-3 place, full gas) and `--measure-drive=wilgi` (from (1.5, 20), yaw 0, full gas, every 3 seconds a 0.75 second handbrake turn, left and right in turn). It places the first car, calls `CarSwap.take()`, and sends the controls itself |
+| AC-20 | `FrameMeter` gets `--measure-drive=zakopianska` (from the AC-3 place, full gas) and `--measure-drive=wilgi` (from (1.5, 20), yaw 0, full gas, every 3 seconds a 0.75 second handbrake turn, left and right in turn). It also prints the slowest frame, to find freezes. It places the first car, calls `CarSwap.take()`, and sends the controls itself |
 
 ### Critical test scenarios
 

@@ -67,7 +67,7 @@ func is_done() -> bool:
 func _steer(place: Vector2) -> float:
 	var speed := _car.linear_velocity.length()
 	var target := _line.point_at(progress + 3.5 + speed * 0.35) - place
-	var ahead := _car.get_flat_heading()
+	var ahead := Vector3.FORWARD.rotated(Vector3.UP, _car.get_flat_yaw())
 	# Left is above 0, which is the other way round seen from above.
 	var angle := -Vector2(ahead.x, ahead.z).angle_to(target)
 	var wanted := atan(CarSprings.WHEELBASE * 2.0 * sin(angle) / target.length())

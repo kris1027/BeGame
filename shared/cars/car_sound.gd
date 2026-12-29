@@ -39,9 +39,11 @@ func step(delta: float, is_sliding: bool) -> void:
 
 ## Goes quiet at once, for a car that falls asleep.
 func rest() -> void:
-	for player: Node in [_engine, _tyres, _wind]:
+	for player: AudioStreamPlayer3D in [_engine, _tyres]:
 		if player != null:
-			player.call(&"stop")
+			player.stop()
+	if _wind != null:
+		_wind.stop()
 
 
 ## The sound of a crash, as a change of speed in m/s.
@@ -98,16 +100,20 @@ func _blow_wind(delta: float) -> void:
 	var speed := _car.linear_velocity.length() if _car.is_driven() else 0.0
 	var share := clampf(inverse_lerp(_sounds.wind_from, _sounds.wind_full, speed), 0.0, 1.0)
 	var goal := maxf(_sounds.wind_db + linear_to_db(share), SILENT_DB) if share > 0.0 else SILENT_DB
-	_fade(_wind, goal, FADE_DB * delta)
+	_wind.volume_db = move_toward(_wind.volume_db, goal, FADE_DB * delta)
+	if _wind.playing != _is_heard(_wind.volume_db):
+		_wind.playing = not _wind.playing
 
 
 ## Moves the loudness of a loop, and stops it when it cannot be heard.
-func _fade(player: Node, goal: float, most: float) -> void:
-	var volume := move_toward(player.get(&"volume_db"), goal, most)
-	player.set(&"volume_db", volume)
-	var is_heard := volume > SILENT_DB
-	if is_heard != player.get(&"playing"):
-		player.call(&"play" if is_heard else &"stop")
+func _fade(player: AudioStreamPlayer3D, goal: float, most: float) -> void:
+	player.volume_db = move_toward(player.volume_db, goal, most)
+	if player.playing != _is_heard(player.volume_db):
+		player.playing = not player.playing
+
+
+func _is_heard(volume: float) -> bool:
+	return volume > SILENT_DB
 
 
 func _play_hit(stream: AudioStream, strength: float, place: Vector3) -> void:

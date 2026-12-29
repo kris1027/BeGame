@@ -8,6 +8,10 @@ const SOUNDS_PATH := "res://shared/cars/car_sounds.tres"
 ## Shared numbers that may be 0.
 const MAY_BE_ZERO: Array[String] = [
 	"tip_resistance",
+	"steer_spare",
+	"spin_from",
+	"break_most_loss",
+	"break_damage",
 	"coast_brake",
 	"air_level",
 	"air_turn_damping",
@@ -27,6 +31,7 @@ func test_shipped_files_validate() -> bool:
 func test_vehicle_rules() -> bool:
 	var fresh := VehicleData.new()
 	var broken: Dictionary[String, Array] = {
+		"handbrake_grip": [-0.1, 1.0, NAN],
 		"max_steer": [9.0, 61.0, NAN],
 		"slide_help": [-0.1, 1.1, NAN],
 		"handbrake_spin": [-0.1, 20.1, NAN],
@@ -37,7 +42,7 @@ func test_vehicle_rules() -> bool:
 	for field in broken:
 		for bad: float in broken[field] + [fresh.get(field)]:
 			_expect_problem(_sedan(), field, bad)
-	for field: String in ["slide_help", "handbrake_spin", "body_lean"]:
+	for field: String in ["handbrake_grip", "slide_help", "handbrake_spin", "body_lean"]:
 		var car := _sedan()
 		car.set(field, 0.0)
 		expect_eq(car.validate(), PackedStringArray(), "%s may be 0" % field)
@@ -56,6 +61,18 @@ func test_scene_must_be_a_car() -> bool:
 	return true
 
 
+## The street plan, the bumper and the recovery all count on this size.
+func test_no_car_is_bigger_than_parked_car_says() -> bool:
+	for id: String in ["sedan", "sports"]:
+		var vehicle := load(Shipped.VEHICLES_DIR + id + ".tres") as VehicleData
+		var car := vehicle.scene.instantiate() as Car
+		var box := (car.get_node("Lower") as CollisionShape3D).shape as BoxShape3D
+		expect_true(box.size.x <= ParkedCar.SIZE.x, "%s is not too wide" % id)
+		expect_true(box.size.z <= ParkedCar.SIZE.y, "%s is not too long" % id)
+		car.free()
+	return true
+
+
 ## Every broken or missing shared number gives one problem that names it.
 func test_feel_rules() -> bool:
 	var fresh := CarFeelData.new()
@@ -65,7 +82,7 @@ func test_feel_rules() -> bool:
 			broken.append(0.0)
 		for bad in broken:
 			_expect_problem(_feel(), field, bad)
-	for field: String in ["tip_resistance", "grip_firmness", "reverse_share"]:
+	for field: String in ["tip_resistance", "grip_firmness", "reverse_share", "break_most_loss"]:
 		_expect_problem(_feel(), field, 1.1)
 	_expect_problem(_feel(), "landing_from", _feel().crash_from - 0.1)
 	var same := _feel()

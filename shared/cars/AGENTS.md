@@ -10,9 +10,10 @@ Cars you can drive: a physics body on four springs with our own grip rules. Orde
 
 ## Code
 
-- `Car` runs its parts (`CarSprings`, `CarSteering`, `CarGrip`, `CarAir`, `CarDamage`, `CarBumper`, `CarRecovery`, `CarLook`, `CarEffects`, `CarSound`) in a fixed order in `_physics_process()`. Each part is a `RefCounted` with one job.
-- This folder knows no feature. Whoever makes a car calls `setup()` (roads and water come in there), whoever drives it calls `set_driven()` and `set_controls()`. Traffic and police are meant to use the same calls.
+- `Car` runs its parts (`CarSprings`, `CarSteering`, `CarGrip`, `CarAir`, `CarDamage`, `CarBumper`, `CarRecovery`, `CarLook`, `CarEffects`, `CarSound`, `CarSleep`) in a fixed order in `_physics_process()`. Each part is a `RefCounted` with one job.
+- This folder knows no feature. Whoever makes a car calls `setup()` with one `CarWorld` for all of them (feel, sounds, roads and water), whoever drives it calls `set_driven()` and `set_controls()`. Traffic and police are meant to use the same calls.
 - Move a car only with `place_at()`, never by setting its position. It also stops the car, ignores crashes for a moment and tells the camera through `placed`.
+- `ParkedCar.SIZE` is the size of the biggest car. The bumper, the recovery and the street plan count on it, so a bigger car starts there.
 - Parked cars sleep and cost no physics work. Any force wakes them, so a new part must do nothing while the car sleeps.
 - Health changes only the smoke, never how a car drives.
 - `Puffs` uses `CPUParticles3D` on purpose: particles on the graphics card froze the game for a moment at every new source. `CarEffects.make_samples()` gets the looks ready while the game loads.

@@ -6,9 +6,6 @@ extends RefCounted
 const FREE_SPEED := 1.0
 ## Slower than this a car does not slide.
 const SLIDE_SPEED := 3.0
-## Full steering asks for a bit more than the tyres can give.
-const GRIP_SHARE := 1.15
-const SPARE_ANGLE := deg_to_rad(3.0)
 
 ## Where the front wheels point, in radians. Left is above 0.
 var angle := 0.0
@@ -45,5 +42,6 @@ func limit() -> float:
 	var speed := absf(_car.forward_speed())
 	if speed <= FREE_SPEED:
 		return most
-	var grip := _car.feel.normal_grip * _car.data.grip * GRIP_SHARE
-	return minf(most, atan(CarSprings.WHEELBASE * grip / (speed * speed)) + SPARE_ANGLE)
+	var grip := _car.feel.normal_grip * _car.data.grip * _car.feel.steer_grip_share
+	var spare := deg_to_rad(_car.feel.steer_spare)
+	return minf(most, atan(CarSprings.WHEELBASE * grip / (speed * speed)) + spare)

@@ -87,12 +87,7 @@ func place_at(place: Transform3D) -> void:
 
 ## Draws only the hero's shadow, or the whole hero again.
 func set_shadow_only(enabled: bool) -> void:
-	for mesh in _meshes:
-		mesh.cast_shadow = (
-			GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-			if enabled
-			else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		)
+	MeshShadows.set_only(_meshes, enabled)
 
 
 ## Takes the hero out of the world while they sit in a car, or puts them back.

@@ -13,21 +13,14 @@ signal too_close_changed(too_close: bool)
 const CHEST_HEIGHT := 0.9
 ## Extra distance before the target is drawn again, so it does not flicker.
 const SHOW_MARGIN := 0.1
-## Slower than this the camera does not drift (metres per second).
-const DRIFT_MIN_SPEED := 1.0
-## At a wider angle the target runs toward the camera, which must not turn then.
-const DRIFT_MAX_ANGLE := deg_to_rad(120.0)
-## Behind a car it always turns at least at this share of the drift speed while the
-## angle is above 90°, otherwise it would hang at exactly 180°.
-const LEAST_TURN := 0.5
 
 ## All numbers for how the camera feels. `follow()` can bring others.
 @export var data: FollowCameraData
 
 var _target: CollisionObject3D
 var _blocker := CameraBlocker.new()
+var _drift := CameraDrift.new()
 var _can_look := false
-var _can_drift := true
 var _looks_back := false
 var _rush := 0.0
 var _is_too_close := false
@@ -39,7 +32,6 @@ var _feet := Vector3.ZERO
 var _height := 0.0
 ## How far the camera is from its pivot now.
 var _length := 0.0
-var _since_mouse := 0.0
 
 
 func _ready() -> void:
@@ -97,7 +89,7 @@ func set_rush(amount: float) -> void:
 
 ## Lets the camera turn behind the target by itself, or not.
 func set_drift(enabled: bool) -> void:
-	_can_drift = enabled
+	_drift.is_on = enabled
 
 
 ## Shows what is behind at once, or the front again. The mouse does not change.
@@ -117,7 +109,7 @@ func snap(facing_yaw: float) -> void:
 	_pitch = deg_to_rad(data.start_pitch)
 	_feet = _target.global_position
 	_height = _feet.y
-	_since_mouse = 0.0
+	_drift.wait()
 	fov = data.view_angle
 	_place(INF)
 
@@ -133,7 +125,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		deg_to_rad(data.min_pitch),
 		deg_to_rad(data.max_pitch)
 	)
-	_since_mouse = 0.0
+	_drift.wait()
 
 
 func _process(delta: float) -> void:
@@ -143,7 +135,9 @@ func _process(delta: float) -> void:
 	var velocity := (feet - _feet) / delta
 	_feet = feet
 	_height = lerpf(_height, feet.y, _ease_weight(data.height_rate, delta))
-	_drift(velocity, delta)
+	var look := _drift.turn(Vector2(_pitch, _yaw), velocity, data, delta)
+	_pitch = look.x
+	_yaw = look.y
 	var wanted_angle := lerpf(data.view_angle, data.rush_view_angle, _rush)
 	fov = lerpf(fov, wanted_angle, _ease_weight(data.view_angle_rate, delta))
 	_place(delta)
@@ -152,33 +146,6 @@ func _process(delta: float) -> void:
 ## How far to go toward a goal in `delta` seconds, the same at any frame rate.
 func _ease_weight(rate: float, delta: float) -> float:
 	return 1.0 - exp(-rate * delta)
-
-
-## Turns slowly toward where the target moves, when the mouse has been still.
-func _drift(velocity: Vector3, delta: float) -> void:
-	_since_mouse += delta
-	if (
-		not _can_drift
-		or _since_mouse < data.drift_delay
-		or Vector2(velocity.x, velocity.z).length() < DRIFT_MIN_SPEED
-	):
-		return
-	var heading := atan2(-velocity.x, -velocity.z)
-	var angle := angle_difference(_yaw, heading)
-	var share := absf(sin(angle))
-	if data.settles_behind:
-		if absf(angle) > PI / 2.0:
-			share = maxf(share, LEAST_TURN)
-		_pitch = _settle(_pitch, deg_to_rad(data.start_pitch), delta)
-	elif absf(angle) > DRIFT_MAX_ANGLE:
-		return
-	_yaw = rotate_toward(_yaw, heading, deg_to_rad(data.drift_speed) * share * delta)
-
-
-## Turns `angle` toward `goal`, slower the nearer it is.
-func _settle(angle: float, goal: float, delta: float) -> float:
-	var share := absf(sin(goal - angle))
-	return move_toward(angle, goal, deg_to_rad(data.drift_speed) * share * delta)
 
 
 ## Puts the camera behind the target. It comes closer at once and goes back out

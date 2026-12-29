@@ -26,7 +26,7 @@ extends Resource
 ## Sideways grip multiplier. 1.0 is normal.
 @export_range(0.05, 5.0, 0.05, "or_greater", "suffix:x") var grip: float = 0.0
 ## Rear grip while the handbrake is held. Lower slides more. Must stay below `grip`.
-@export_range(0.0, 5.0, 0.05, "or_greater", "suffix:x") var handbrake_grip: float = 0.0
+@export_range(0.0, 5.0, 0.05, "or_greater", "suffix:x") var handbrake_grip: float = -1.0
 ## Furthest the front wheels turn.
 @export_range(10.0, 60.0, 1.0, "suffix:°") var max_steer: float = 0.0
 ## How much of a slide the front wheels steer against by themselves. 0 is no help.
@@ -63,7 +63,11 @@ func validate() -> PackedStringArray:
 	DataRules.check_between(problems, slide_help, 0.0, 1.0, "slide_help")
 	DataRules.check_between(problems, handbrake_spin, 0.0, 20.0, "handbrake_spin")
 	DataRules.check_between(problems, body_lean, 0.0, 10.0, "body_lean")
-	_check_pitches(problems)
+	DataRules.check_positive(problems, engine_pitch_low, "engine_pitch_low")
+	DataRules.check_positive(problems, engine_pitch_high, "engine_pitch_high")
+	DataRules.check_order(
+		problems, engine_pitch_low, engine_pitch_high, "engine_pitch_low", "engine_pitch_high"
+	)
 	return problems
 
 
@@ -76,17 +80,3 @@ func _check_scene(problems: PackedStringArray) -> void:
 	if not root is Car:
 		problems.append("scene must have a Car as its root, got %s" % root.get_class())
 	root.free()
-
-
-## One problem at most: broken numbers are not compared as well.
-func _check_pitches(problems: PackedStringArray) -> void:
-	var count := problems.size()
-	DataRules.check_positive(problems, engine_pitch_low, "engine_pitch_low")
-	DataRules.check_positive(problems, engine_pitch_high, "engine_pitch_high")
-	if problems.size() == count and engine_pitch_high <= engine_pitch_low:
-		problems.append(
-			(
-				"engine_pitch_high must be above engine_pitch_low (%s), got %s"
-				% [engine_pitch_low, engine_pitch_high]
-			)
-		)

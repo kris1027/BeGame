@@ -3,13 +3,10 @@ extends RefCounted
 ## Knocks over what a fast car is about to touch. It looks a moment ahead, because
 ## after a hit the car would have been stopped already.
 
-## The front of the car reaches a little further than its shape.
-const BOX := Vector3(2.0, 0.6, 4.8)
+## It reaches a little further than the shape of the biggest car.
+const BOX := Vector3(ParkedCar.SIZE.x + 0.05, 0.6, ParkedCar.SIZE.y + 0.05)
 const BOX_MIDDLE := 0.75
 const LOOK_AHEAD := 1.0 / 60.0
-## Everything broken in one step together costs at most this share of the speed.
-const MOST_LOSS := 0.4
-const HEALTH_COST := 10.0
 const MOST_PARTS := 8
 
 var _car: Car
@@ -42,6 +39,6 @@ func step() -> Array[BreakablePart]:
 		parts.append(part)
 	if not parts.is_empty():
 		var loss := toughness / _car.mass / velocity.length()
-		_car.linear_velocity = velocity * (1.0 - minf(loss, MOST_LOSS))
-		_car.hurt(HEALTH_COST * parts.size())
+		_car.linear_velocity = velocity * (1.0 - minf(loss, _car.feel.break_most_loss))
+		_car.hurt(_car.feel.break_damage * parts.size())
 	return parts

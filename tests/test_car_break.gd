@@ -108,9 +108,14 @@ func test_fence_parts() -> bool:
 	var parts := fence.find_children("Panel*", "BreakablePart", false, false)
 	expect_eq(parts.size(), 5, "five panels")
 	for panel: BreakablePart in parts:
-		expect_eq(panel.collision_layer, 33, "world and breakable")
+		expect_eq(
+			panel.collision_layer,
+			PhysicsLayers.WORLD | PhysicsLayers.BREAKABLE,
+			"world and breakable"
+		)
 	var lamp := _add_lamp(stage, 60.0)
-	expect_eq(lamp.collision_layer, 40, "thin_props and breakable")
+	var lamp_layers := PhysicsLayers.THIN_PROPS | PhysicsLayers.BREAKABLE
+	expect_eq(lamp.collision_layer, lamp_layers, "thin_props and breakable")
 	part.knock(Vector3.FORWARD * 10.0)
 	part.knock(Vector3.FORWARD * 10.0)
 	expect_eq(part.find_children("*", "LoosePiece", false, false).size(), 1, "one piece only")

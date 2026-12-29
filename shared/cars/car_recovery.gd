@@ -18,8 +18,8 @@ const LOWEST_HEIGHT := -20.0
 const RETRY_TIME := 1.0
 ## A car is let go this far above the ground. Higher up it lands too hard.
 const LIFT := 0.3
-## The room a car needs, and how far its middle is above the place.
-const ROOM := Vector3(2.1, 1.5, 4.9)
+## The room the biggest car needs, and how far its middle is above the place.
+const ROOM := Vector3(ParkedCar.SIZE.x + 0.15, 1.5, ParkedCar.SIZE.y + 0.15)
 const ROOM_MIDDLE := 1.15
 ## When the wheels would hang this far above the ground, the car would lie on
 ## something again.
@@ -56,11 +56,17 @@ func turn(delta: float) -> void:
 	var share := smoothstep(0.0, 1.0, _turned)
 	_car.global_transform = _from.interpolate_with(_to, share)
 	if _turned >= 1.0:
-		_turned = -1.0
-		_car.freeze = false
+		let_go()
 		_car.linear_velocity = Vector3.ZERO
 		_car.angular_velocity = Vector3.ZERO
 		_car.calm()
+
+
+## Stops turning the car, wherever it is, and lets it move freely again.
+func let_go() -> void:
+	if is_turning():
+		_turned = -1.0
+		_car.freeze = false
 
 
 ## Looks for trouble. Call it on every step of a driven car.
@@ -102,11 +108,12 @@ func _is_stuck_in_water(delta: float) -> bool:
 
 
 func _stand_up(delta: float) -> void:
-	var heading := _car.get_flat_heading()
-	var turn_to := Basis(Vector3.UP, atan2(-heading.x, -heading.z))
+	var turn_to := Basis(Vector3.UP, _car.get_flat_yaw())
 	var middle := _car.global_transform * (Vector3.UP * ROOM_MIDDLE / 2.0)
 	var place := Transform3D(turn_to, middle)
-	var ground := _ground_at(middle, middle.y + ROOM.y, middle.y - RAY_DOWN)
+	var ground := GroundRay.height_at(
+		_car.get_world_3d(), middle, middle.y + ROOM.y, middle.y - RAY_DOWN
+	)
 	if ground == -INF:
 		_go_to_street(delta)
 		return
@@ -127,25 +134,13 @@ func _go_to_street(delta: float) -> void:
 	_retry_time -= delta
 	if _retry_time > 0.0 or _roads == null:
 		return
-	var yaw := atan2(-_car.get_flat_heading().x, -_car.get_flat_heading().z)
-	for spot in _roads.spots_near(_car.global_position, yaw):
-		var ground := _ground_at(spot.origin, RAY_TOP, LOWEST_HEIGHT)
+	for spot in _roads.spots_near(_car.global_position, _car.get_flat_yaw()):
+		var ground := GroundRay.height_at(_car.get_world_3d(), spot.origin, RAY_TOP, LOWEST_HEIGHT)
 		spot.origin.y = ground + LIFT
 		if ground > -INF and _has_room(spot):
 			_car.place_at(spot)
 			return
 	_retry_time = RETRY_TIME
-
-
-## The height of the ground at `point`, looked for from `top` down to `bottom`.
-## `-INF` when there is none.
-func _ground_at(point: Vector3, top: float, bottom: float) -> float:
-	var hit := _car.get_world_3d().direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(
-			Vector3(point.x, top, point.z), Vector3(point.x, bottom, point.z), PhysicsLayers.WORLD
-		)
-	)
-	return -INF if hit.is_empty() else (hit["position"] as Vector3).y
 
 
 func _has_room(place: Transform3D) -> bool:
@@ -166,5 +161,8 @@ func _would_hang(place: Transform3D, ground: float) -> bool:
 	var wheels := _car.get_wheels()
 	for wheel in wheels:
 		var foot := place * wheel.foot
-		total += maxf(_ground_at(foot, ground + ROOM.y, ground - RAY_DOWN), ground - RAY_DOWN)
+		total += maxf(
+			GroundRay.height_at(_car.get_world_3d(), foot, ground + ROOM.y, ground - RAY_DOWN),
+			ground - RAY_DOWN
+		)
 	return ground - total / wheels.size() > MOST_HANG

@@ -35,6 +35,25 @@ func test_gets_up() -> bool:
 	return true
 
 
+## Put somewhere else in the middle of getting up, it stays there and drives on.
+func test_place_while_getting_up() -> bool:
+	var stage := CarStage.open()
+	var place := Transform3D(Basis.from_euler(ON_ROOF), Vector3.UP * 1.6)
+	var car := stage.add_driven("sedan", place)
+	for step in 5 * CarStage.STEPS_PER_SECOND:
+		if car.freeze:
+			break
+		await stage.steps(1)
+	expect_true(car.freeze, "is getting up")
+	await stage.steps(10)
+	car.place_at(CarStage.on_floor(50.0, 0.0))
+	await stage.seconds(1.5)
+	_expect_stands(car, "placed")
+	expect_near(car.position.x, 50.0, 0.1, "stays where it was put")
+	stage.close()
+	return true
+
+
 ## A car nobody sits in stays on its roof, and gets up when somebody gets in.
 func test_waits_for_a_driver() -> bool:
 	var stage := CarStage.open()

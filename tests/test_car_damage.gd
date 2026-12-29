@@ -257,7 +257,7 @@ func test_sounds() -> bool:
 		sounds.set(field, _loop())
 	var car := data.scene.instantiate() as Car
 	stage.add_child(car)
-	car.setup(data, load(CarStage.FEEL_PATH) as CarFeelData, sounds, null, -INF)
+	car.setup(data, CarWorld.new(load(CarStage.FEEL_PATH) as CarFeelData, sounds, null, -INF))
 	await stage.seconds(0.2)
 	expect_eq(_players(car).size(), 0, "a parked car is silent")
 	car.set_driven(true)

@@ -16,11 +16,6 @@ signal health_changed(health: float)
 ## A sliding tyre rubbed the ground from one place to the next, which faces `up`.
 signal skidded(from: Vector3, to: Vector3, up: Vector3)
 
-## A car with nobody inside falls asleep below these speeds, after this long.
-const STILL_SPEED := 0.15
-const STILL_TURN := 0.15
-const SLEEP_AFTER := 0.5
-
 ## The numbers of this kind of car. Set by `setup()`, read only.
 var data: VehicleData
 ## The numbers all cars share. Set by `setup()`, read only.
@@ -33,10 +28,10 @@ var steer := 0.0
 var handbrake := false
 
 var _is_driven := false
-var _still_time := 0.0
 ## The last flat direction the car faced.
 var _heading := Vector3.FORWARD
 var _meshes: Array[MeshInstance3D] = []
+var _sleep := CarSleep.new(self)
 var _springs: CarSprings
 var _steering: CarSteering
 var _grip: CarGrip
@@ -55,35 +50,31 @@ func _ready() -> void:
 	_meshes.assign(find_children("*", "MeshInstance3D", true, false))
 
 
-## Makes the car ready to stand and drive. `roads` may be `null`. Returns `false` and
-## logs every problem when a file is broken, the car then stays asleep.
-func setup(
-	vehicle: VehicleData,
-	car_feel: CarFeelData,
-	sounds: CarSoundData,
-	roads: RoadFinder,
-	water_level: float
-) -> bool:
+## Makes the car ready to stand and drive in `world`. Returns `false` and logs every
+## problem when a file is broken, the car then stays asleep.
+func setup(vehicle: VehicleData, world: CarWorld) -> bool:
+	if world == null:
+		push_error("Car.setup: world is missing")
+		return false
 	var problems := PackedStringArray()
-	_check_file(problems, vehicle, "vehicle data")
-	_check_file(problems, car_feel, "car feel")
-	_check_file(problems, sounds, "car sounds")
+	DataRules.check_file(problems, vehicle, "vehicle data")
+	problems.append_array(world.validate())
 	if not problems.is_empty():
 		push_error("Car.setup: %s" % "; ".join(problems))
 		return false
 	data = vehicle
-	feel = car_feel
+	feel = world.feel
 	mass = data.mass_kg
 	_springs = CarSprings.new(self)
 	_steering = CarSteering.new(self)
 	_grip = CarGrip.new(self)
 	_look = CarLook.new(self)
-	_air = CarAir.new(self, water_level)
-	_recovery = CarRecovery.new(self, roads)
+	_air = CarAir.new(self, world.water_level)
+	_recovery = CarRecovery.new(self, world.roads)
 	_damage = CarDamage.new(self)
 	_bumper = CarBumper.new(self)
-	_effects = CarEffects.new(self, roads)
-	_sound = CarSound.new(self, sounds)
+	_effects = CarEffects.new(self, world.roads)
+	_sound = CarSound.new(self, world.sounds)
 	crashed.connect(_on_crashed)
 	sleeping_state_changed.connect(_on_sleeping_changed)
 	freeze = false
@@ -112,8 +103,7 @@ func set_driven(driven: bool) -> void:
 	set_controls(0.0, 0.0, false)
 	# Asleep it would not notice the keys, and not get up from its roof.
 	can_sleep = not driven
-	_still_time = 0.0
-	sleeping = false
+	_sleep.wake()
 
 
 ## Whether somebody is behind the wheel.
@@ -139,13 +129,11 @@ func speed_ratio() -> float:
 	return clampf(linear_velocity.length() / data.top_speed, 0.0, 1.0) if data != null else 0.0
 
 
-## Which way the car faces over the ground, 1 long. When it points straight up or
-## down, the last way it faced.
-func get_flat_heading() -> Vector3:
-	var flat := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z)
-	if flat.length() > 0.1:
-		_heading = flat.normalized()
-	return _heading
+## Which way the car faces over the ground, as a turn around the up axis in radians.
+## When it points straight up or down, the last way it faced.
+func get_flat_yaw() -> float:
+	_remember_heading()
+	return atan2(-_heading.x, -_heading.z)
 
 
 ## Whether the controls slow the car down now. The handbrake counts separately.
@@ -197,25 +185,22 @@ func nearest_point(point: Vector3) -> Vector3:
 
 ## Draws only the car's shadow, or the whole car again.
 func set_shadow_only(enabled: bool) -> void:
-	for mesh in _meshes:
-		mesh.cast_shadow = (
-			GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-			if enabled
-			else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		)
+	MeshShadows.set_only(_meshes, enabled)
 
 
-## Puts the car at `place`, standing still.
+## Puts the car at `place`, standing still. Also ends a turn upright.
 func place_at(place: Transform3D) -> void:
 	if not place.is_finite():
 		push_error("Car.place_at: %s is not a real place" % place)
 		return
+	# First, because a frozen body does not move at once.
+	if _recovery != null:
+		_recovery.let_go()
 	global_transform = place.orthonormalized()
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
-	_still_time = 0.0
-	sleeping = false
-	get_flat_heading()
+	_sleep.wake()
+	_remember_heading()
 	if _recovery != null:
 		_recovery.clear()
 		calm()
@@ -239,11 +224,11 @@ func _physics_process(delta: float) -> void:
 	_steering.step(delta)
 	_grip.step(delta, _springs.wheels, _steering.angle)
 	_air.step(_springs.count_down() == 0)
-	get_flat_heading()
+	_remember_heading()
 	_look.step(delta)
 	_effects.step(delta)
 	_sound.step(delta, _effects.is_sliding())
-	_sleep_when_still(delta)
+	_sleep.step(delta)
 	if _is_driven:
 		_recovery.step(delta)
 
@@ -265,20 +250,7 @@ func _on_sleeping_changed() -> void:
 		_sound.rest()
 
 
-func _sleep_when_still(delta: float) -> void:
-	var is_still := (
-		linear_velocity.length() < STILL_SPEED and angular_velocity.length() < STILL_TURN
-	)
-	_still_time = _still_time + delta if is_still and not _is_driven else 0.0
-	if _still_time >= SLEEP_AFTER:
-		_still_time = 0.0
-		linear_velocity = Vector3.ZERO
-		angular_velocity = Vector3.ZERO
-		sleeping = true
-
-
-func _check_file(problems: PackedStringArray, file: Resource, what: String) -> void:
-	if file == null:
-		problems.append("%s is missing or does not load" % what)
-	else:
-		DataRules.add_part(problems, file.call(&"validate"), what)
+func _remember_heading() -> void:
+	var flat := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z)
+	if flat.length() > 0.1:
+		_heading = flat.normalized()
