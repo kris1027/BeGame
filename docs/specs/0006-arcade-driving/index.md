@@ -1,7 +1,7 @@
 # 0006. Arcade driving: our own wheels on a physics body, with 12 real cars to take
 
 **Date**: 2026-12-25
-**Status**: Accepted
+**Status**: In Progress
 
 ## Summary
 
