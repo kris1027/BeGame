@@ -10,7 +10,7 @@ Cars you can drive: a physics body on four springs with our own grip rules. Orde
 
 ## Code
 
-- `Car` runs its parts (`CarSprings`, `CarSteering`, `CarGrip`, `CarAir`, `CarDamage`, `CarBumper`, `CarRecovery`, `CarLook`, `CarEffects`, `CarSound`, `CarSleep`) in a fixed order in `_physics_process()`. Each part is a `RefCounted` with one job.
+- `Car` runs its parts (`CarSprings`, `CarSteering`, `CarGrip`, `CarAir`, `CarDamage`, `CarBumper`, `CarRecovery`, `CarHeading`, `CarFeedback`, `CarSleep`) in a fixed order in `_physics_process()`. Each part is a `RefCounted` with one job. `CarFeedback` runs what you see and hear: `CarLook`, `CarEffects` and `CarSound`. Read from a part directly (`car.springs`, `car.steering`, `car.damage`, `car.heading`) instead of adding a call to `Car` that only passes it on.
 - This folder knows no feature. Whoever makes a car calls `setup()` with one `CarWorld` for all of them (feel, sounds, roads and water), whoever drives it calls `set_driven()` and `set_controls()`. Traffic and police are meant to use the same calls.
 - Move a car only with `place_at()`, never by setting its position. It also stops the car, ignores crashes for a moment and tells the camera through `placed`.
 - `ParkedCar.SIZE` is the size of the biggest car. The bumper, the recovery and the street plan count on it, so a bigger car starts there.
@@ -26,6 +26,6 @@ Cars you can drive: a physics body on four springs with our own grip rules. Orde
 
 ## Tests
 
-`tests/test_car_*.gd` and `tests/test_district_drive.gd`. `tests/support/car_stage.gd` gives a flat floor and counts physics steps, `car_pilot.gd` drives a car along a line. To measure speed in a build, run it with `-- --measure-drive=zakopianska` or `=wilgi` (`main/frame_meter.gd`).
+`tests/test_car_*.gd`, `test_parked_cars.gd`, `test_drive_camera.gd`, `test_breakable_parts.gd`, `test_road_finder.gd`, `test_test_drive.gd` and `test_district_drive.gd`. `tests/support/car_stage.gd` gives a flat floor and counts physics steps, `main_stage.gd` starts the real game, `car_pilot.gd` drives a car along a line. To measure speed in a build, run it with `-- --measure-drive=zakopianska` or `=wilgi` (`main/frame_meter.gd`).
 
 _Drafted by /sync from the introducing change, worth a quick human pass._
