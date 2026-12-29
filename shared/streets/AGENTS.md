@@ -18,7 +18,8 @@ One plan file turned into a finished district: streets, sloped ground, houses, t
 - **Mesh surfaces**: the first is the ground, the second is paint. `GroundBody` makes only the first one solid, when the scene loads.
 - **Things on the ground**: `PlanLayout` says where each one goes, `tools/district_builder.gd` puts them in the scene. What the map's edge, river water and tram line look like is in `tools/district_*.gd`, where they go is in the plan.
 - The same plan must always give the same district. Trees use a generator seeded with `tree_seed`.
-- The game never runs the builder. While playing it uses only the plan, `StreetFinder` (one per followed thing, it remembers its last answer) and `GroundBody`.
+- Cars in the built district are only markers with a `car_id`. `CarFleet` puts the real cars there when the game starts ([shared/cars](../cars/AGENTS.md)).
+- The game never runs the builder. While playing it uses only the plan, `StreetFinder` (one per followed thing, it remembers its last answer), `RoadFinder` (nearest free places on a street, hard or soft ground), `GroundHeight.WATER_LEVEL` and `GroundBody`.
 
 ## Tests
 

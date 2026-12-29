@@ -113,7 +113,7 @@ What a car can do sets the size of streets and yards. The values live in [`share
 | Room to be put back on its wheels | 2.1 × 4.9 m | the same | Leave it free on streets |
 | Camera | 6 m behind | the same | |
 
-- Fence panels and lamps break when a car hits them fast enough. Fence posts, walls and trees do not. A new thing that should break gets a `BreakablePart`.
+- Fence panels, with the post at one end, and lamps break when a car hits them fast enough. Walls and trees do not. A new thing that should break gets a `BreakablePart`.
 - Smoke, dust and sparks are small low poly balls in flat colors, at most 24 at a time from each source. No pictures.
 - Rear lights are dark red and light up while braking.
 - Every sound plays on the bus `Effects`. A sound that comes from a place in the world is 3D.
