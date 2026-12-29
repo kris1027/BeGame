@@ -20,7 +20,7 @@ Start with `godot --path .` and click the window if the mouse is free. Have the 
 - [x] Crash into walls again and again → sparks, light and heavy sounds, white smoke, later dark smoke. It drives the same → AC-12
 - [x] Jump the big mound again and again → the landings may spark and make a sound, but the car never smokes → AC-12
 - [x] Turn, look around with the mouse, let go for a second, hold the right mouse button, reverse → settles behind, swings back, looks behind, does not turn around in reverse. The view widens with speed → AC-13
-- [ ] Listen while you speed up, slide, go fast and get out → engine rises, tyres squeal, wind blows, engine goes quiet. Judge if you like the sounds and how loud they are → AC-14
+- [x] Listen while you speed up, slide, go fast and get out → engine rises, tyres squeal, wind blows, engine goes quiet. Judge if you like the sounds and how loud they are → AC-14
 - [x] Slide on a road, then drive fast on grass, then brake → dark marks that are gone after 20 seconds, smoke, dust, brighter rear lights, wheels that turn and roll → AC-15
 - [x] Roll a car into where the hero stands (get out while it still moves) → pushed aside, not hurt → AC-17
 

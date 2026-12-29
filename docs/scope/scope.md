@@ -28,7 +28,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 4 | Art style & UI foundation | Foundation | done |
 | 5 | Walking & camera | Release 1 | done |
 | 6 | Starter city blocks | Release 1 | done |
-| 7 | Arcade driving | Release 1 | in-progress |
+| 7 | Arcade driving | Release 1 | done |
 | 8 | Getting in and out of cars | Release 1 | planned |
 | 9 | Street network & traffic | Release 2 | planned |
 | 10 | People on the streets | Release 2 | planned |
@@ -120,7 +120,7 @@ A few streets with buildings, pavements, ramps and open space to play in. It is 
 
 Spec [0005](../specs/0005-starter-city-blocks/index.md) · code in `features/starter_blocks/`, `shared/streets/`, `shared/props/`, `tools/make_district.sh`
 
-### 7. Arcade driving · in-progress
+### 7. Arcade driving · done
 Fast, slidey and forgiving car handling with a handbrake, crashes and engine sound. This is what players will do the most.
 **Done when:** at least two cars feel clearly different, handbrake turns work, a flipped car does not leave the player stuck, and driving around is fun with no goal at all.
 - [x] Design it (spec): `/architect arcade driving`
@@ -131,7 +131,7 @@ Fast, slidey and forgiving car handling with a handbrake, crashes and engine sou
   - [x] Fences and lamps that fall over, crashes, wear and sound (AC-10 to AC-12, AC-14)
   - [x] Tyre smoke, skid marks, dust, docs and the speed check in the exported build (AC-15, AC-20)
   - [x] Landings from big jumps hurt less (AC-12, AC-19)
-- [ ] Verify it: `/check verify arcade driving` (only AC-14 is open: listen to the sounds)
+- [x] Verify it: `/check verify arcade driving`
 
 Spec [0006](../specs/0006-arcade-driving/index.md) · code in `shared/cars/`, `features/driving/`, `main/car_swap.gd`
 
